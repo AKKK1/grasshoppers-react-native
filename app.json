@@ -1,25 +1,27 @@
 {
   "expo": {
-    "name": "grasshoppers-react-native",
-    "slug": "grasshoppers-react-native",
+    "name": "Grasshoppers vs Mines",
+    "slug": "grasshoppers-vs-mines",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "icon": "./assets/game/gh_profile_avatar_david.png",
+    "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/android-icon-foreground.png",
-        "backgroundImage": "./assets/android-icon-background.png",
-        "monochromeImage": "./assets/android-icon-monochrome.png"
+        "backgroundColor": "#0A3F72",
+        "foregroundImage": "./assets/game/gh_profile_avatar_david.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/favicon.png"
-    }
+      "favicon": "./assets/game/gh_profile_avatar_david.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-font"
+    ]
   }
 }
