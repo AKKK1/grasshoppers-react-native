@@ -1,16 +1,16 @@
-import React, {ReactNode} from 'react';
+import React, {ReactNode, useState} from 'react';
 import {Image, Pressable, ScrollView, Text, View, ViewStyle} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {CharacterId} from '../game/catalog';
 import {images} from '../game/assets';
-import {characterJumpAtlases, characterPortraits} from './CharacterArt';
+import {CharacterPortrait} from './CharacterArt';
 import {Pill} from './Design';
 import {gameFonts} from './fonts';
 
 export const luxury={navy:'#09254c',ink:'#241a32',gold:'#db9d2b',ivory:'#fff4dc',cyan:'#59e5f0'} as const;
 
 export function PremiumPanel({children,style,tone='navy'}:{children:ReactNode;style?:ViewStyle;tone?:'navy'|'ivory'}){
-  const colors=tone==='navy'?['#164477','#08264c','#071735'] as const:['#fffdf2','#faedcf','#eacb98'] as const;
+  const colors=tone==='navy'?['#237da3','#0e4c79','#0b2c5d'] as const:['#fffdf2','#faedcf','#eacb98'] as const;
   return <View style={[{borderWidth:2,borderColor:'#ffdb76',borderRadius:20,padding:2,
     shadowColor:'#071329',shadowOpacity:.3,shadowRadius:8,elevation:5,marginBottom:12},style]}>
     <LinearGradient colors={colors} style={{borderRadius:16,padding:12,borderWidth:1,
@@ -46,16 +46,14 @@ export function PremiumCharacterCard({id,name,role,action,onPress,locked=false,c
   id:CharacterId;name:string;role:string;action:string;onPress:()=>void;
   locked?:boolean;currency?:'coins'|'gems';
 }){
+  const [portraitWidth,setPortraitWidth]=useState(158);
   return <PremiumPanel tone="ivory" style={{width:'48%',marginBottom:12,opacity:locked?.82:1}}>
-    <View style={{height:148,borderRadius:13,overflow:'hidden',borderWidth:2,borderColor:'#d6a64a',
+    <View onLayout={event=>setPortraitWidth(event.nativeEvent.layout.width-4)}
+      style={{height:137,borderRadius:13,overflow:'hidden',borderWidth:2,borderColor:'#d6a64a',
       backgroundColor:luxury.navy,alignItems:'center',justifyContent:'center'}}>
       <LinearGradient colors={['#207298','#0d4679','#091e49']} style={{position:'absolute',width:'100%',height:'100%'}}/>
       <View style={{position:'absolute',top:5,right:7}}><Text style={{color:'#fff3a2',fontSize:14}}>✦</Text></View>
-      <View style={{height:'96%',width:'96%',overflow:'hidden'}}>
-        <Image source={characterPortraits[id]} resizeMode={characterJumpAtlases[id]?'stretch':'contain'}
-          style={{height:characterJumpAtlases[id]?'210%':'100%',
-            width:characterJumpAtlases[id]?'210%':'100%'}}/>
-      </View>
+      <CharacterPortrait id={id} width={portraitWidth} height={133}/>
     </View>
     <Text numberOfLines={1} style={{color:'#3c281c',fontWeight:'900',fontFamily:gameFonts.bold,fontSize:15,textAlign:'center',marginTop:7}}>{name}</Text>
     <Text numberOfLines={1} style={{color:'#785f43',fontFamily:gameFonts.body,fontSize:10,textAlign:'center',marginBottom:8}}>{role}</Text>

@@ -1,0 +1,18 @@
+{
+  "version": 1,
+  "shareReward": {
+    "title": "Invite a friend, meet the Wind Courier",
+    "description": "A launch reward character for sharing Grasshoppers vs Mines on Facebook.",
+    "characterId": "courier",
+    "imageUrl": "",
+    "facebookShareUrl": "",
+    "enabled": false
+  },
+  "offers": [
+    {"id":"gold_small","section":"Gold","title":"Starter Gold","description":"1,000 Gold","priceLabel":"$1.99","asset":"coin","imageUrl":"","productId":""},
+    {"id":"gold_large","section":"Gold","title":"Treasure Gold","description":"5,000 Gold","priceLabel":"$4.99","asset":"coin","imageUrl":"","productId":""},
+    {"id":"diamonds_500","section":"Currency","title":"500 Diamonds","description":"Premium currency","priceLabel":"$4.99","asset":"diamond","imageUrl":"","productId":""},
+    {"id":"battle_pass","section":"Memberships","title":"Battle Pass","description":"Two reward tracks for this season","priceLabel":"$4.99","asset":"pass","imageUrl":"","productId":""},
+    {"id":"vip_bundle","section":"Memberships","title":"VIP Island Bundle","description":"Battle Pass + 500 Diamonds + 2,500 Gold","priceLabel":"$7.99","asset":"bundle","imageUrl":"","productId":""}
+  ]
+}

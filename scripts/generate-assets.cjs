@@ -2,7 +2,9 @@ const fs = require('fs');
 const path = require('path');
 
 const dir = path.join(__dirname, '..', 'assets', 'game');
-const files = fs.readdirSync(dir).filter(x => /\.(png|webp)$/.test(x)).sort();
+const allFiles = fs.readdirSync(dir);
+const files = allFiles.filter(x => /\.(png|webp)$/.test(x) &&
+  (x.endsWith('.webp') || !allFiles.includes(x.replace(/\.png$/, '.webp')))).sort();
 const key = x => x.replace(/\.(png|webp)$/, '').replace(/[^a-zA-Z0-9_]/g, '_');
 let code = '// Generated from assets/game. Run npm run assets after adding files.\n';
 code += 'export const images = {\n';

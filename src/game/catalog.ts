@@ -1,4 +1,4 @@
-export type GameMode = 'journey' | 'classic' | 'ranked';
+export type GameMode = 'journey' | 'classic' | 'ranked' | '2v2';
 export type ClassicDifficulty = 'easy' | 'medium' | 'hard';
 export type Bonus = 'life' | 'reveal' | 'mark';
 
@@ -39,6 +39,7 @@ export const characters = [
 
 export type CharacterId = typeof characters[number]['id'];
 export const bombProps = [
+  {id:'meadow',name:'Meadow Relic',price:0},
   {id:'obsidian',name:'Obsidian',price:0},
   {id:'frost',name:'Frost Crystal',price:1000},
   {id:'jade',name:'Jungle Jade',price:1000},
@@ -51,6 +52,7 @@ export const bombProps = [
   {id:'moss_relic',name:'Moss Relic',price:1000},
 ] as const;
 export const flagProps = [
+  {id:'meadow',name:'Meadow Banner',price:0},
   {id:'obsidian',name:'Royal Ruby',price:0},
   {id:'frost',name:'Cyan Crystal',price:1000},
   {id:'jade',name:'Jungle Leaf',price:1000},

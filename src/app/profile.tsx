@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Share, Text, View} from 'react-native';
+import {Image, Share, Text, View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import * as Clipboard from 'expo-clipboard';
 import {router} from 'expo-router';
@@ -7,18 +7,21 @@ import {Page, Panel, Pill, txt} from '../ui/Design';
 import {characterById} from '../game/catalog';
 import {useGame} from '../game/store';
 import {CharacterAvatar} from '../ui/CharacterArt';
+import {images} from '../game/assets';
 
 export default function Profile(){
   const {state}=useGame(),p=state.profile;
+  const rank=p.rankedRating<900?'Bronze':p.rankedRating<1100?'Silver':
+    p.rankedRating<1300?'Gold':p.rankedRating<1500?'Diamond':'Champion';
   const [copied,setCopied]=useState(false);
   const copy=async()=>{await Clipboard.setStringAsync(p.playerCode);setCopied(true)};
-  const achievement=(title:string,done:boolean,detail:string,icon:string)=><View style={{width:'48%',borderWidth:2,
+  const achievement=(title:string,done:boolean,detail:string)=><View style={{width:'48%',borderWidth:2,
     borderColor:done?'#f7d273':'#7289a2',backgroundColor:'#0c2854',
     borderRadius:17,marginBottom:10,overflow:'hidden',opacity:done?1:.8}}>
     <LinearGradient colors={done?['#20578b','#0b3164','#071d45']:['#314760','#1a2c49','#101e35']}
       style={{padding:10,alignItems:'center',minHeight:127}}>
-      <Text style={{fontSize:33,color:done?'#ffe39a':'#aab9c8',textShadowColor:done?'#f6ae47':'transparent',
-        textShadowRadius:done?5:0}}>{icon}</Text>
+      <Image source={done?images.ui_trophy_achieved_v3:images.ui_trophy_locked_v3}
+        style={{width:41,height:41}} resizeMode="contain"/>
       <Text style={[txt(13,'#fff0c7'),{textAlign:'center',marginTop:3}]}>{title}</Text>
       <Text style={{color:'#b5d9ec',fontSize:10,textAlign:'center',marginTop:2}}>{detail}</Text>
       <Text style={{color:done?'#8af4f5':'#b5becd',fontSize:10,fontWeight:'900',marginTop:5}}>
@@ -44,6 +47,21 @@ export default function Profile(){
         style={{height:39,marginTop:12}}/>
     </Panel>
     <Panel>
+      <Text style={txt(18,'#fff0c1')}>Ranked 1v1</Text>
+      <Text style={{color:'#ffe38d',fontSize:24,fontWeight:'900',marginTop:7}}>
+        {rank} · {p.rankedRating} RP</Text>
+      <Text style={{color:'#c1eaf1',fontSize:12,marginTop:4}}>
+        {p.rankedWins} wins · {p.rankedLosses} losses · Elo-style practice rating</Text>
+      {p.rankedHistory.slice(0,3).map((result,i)=><View key={i}
+        style={{flexDirection:'row',justifyContent:'space-between',marginTop:8,
+          paddingTop:7,borderTopWidth:1,borderColor:'#ffffff30'}}>
+        <Text style={{color:result.won?'#aef4c4':'#ffd0b4',fontWeight:'900'}}>
+          {result.won?'WON':'LOST'} vs {result.opponent}</Text>
+        <Text style={{color:result.delta>=0?'#aef4c4':'#ffd0b4',fontWeight:'900'}}>
+          {result.delta>=0?'+':''}{result.delta} RP</Text>
+      </View>)}
+    </Panel>
+    <Panel>
       <Text style={txt(17,'#fff0c1')}>Player code</Text>
       <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:8}}>
         <Text style={txt(21,'#ffe79b')}>{p.playerCode}</Text>
@@ -64,10 +82,10 @@ export default function Profile(){
     </Panel>
     <Text style={[txt(21,'#fff0c1'),{marginBottom:10}]}>✦ Achievements</Text>
     <View style={{flexDirection:'row',justifyContent:'space-between',flexWrap:'wrap'}}>
-      {achievement('First Leap',p.wins>=1,'Win one match','♛')}
-      {achievement('Island Explorer',p.completedStages>=30,'Clear 30 stages','✧')}
-      {achievement('Treasure Keeper',p.ownedSkins.length>=3,'Own 3 heroes','◆')}
-      {achievement('Swift Hopper',p.fastestWin!=null&&p.fastestWin<120,'Win under 2 min','⌛')}
+      {achievement('First Leap',p.wins>=1,'Win one match')}
+      {achievement('Island Explorer',p.completedStages>=30,'Clear 30 stages')}
+      {achievement('Treasure Keeper',p.ownedSkins.length>=3,'Own 3 heroes')}
+      {achievement('Swift Hopper',p.fastestWin!=null&&p.fastestWin<120,'Win under 2 min')}
     </View>
   </Page>;
 }

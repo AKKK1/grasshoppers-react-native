@@ -1,15 +1,29 @@
 import React, {memo, useCallback, useEffect, useRef, useState} from 'react';
-import {Animated, Easing, Image, Pressable, Text, View} from 'react-native';
-import {router} from 'expo-router';
+import {Animated, Easing, Image, Pressable, Switch, Text, View} from 'react-native';
+import {router, useFocusEffect} from 'expo-router';
+import {useAudioPlayer} from 'expo-audio';
+import * as Haptics from 'expo-haptics';
 import {Art, Label, Scene, Tap, at} from '../ui/Design';
 import {images, islandArt, spriteFrames, tileArt} from '../game/assets';
-import {Cell, Match, clearedFraction} from '../game/engine';
+import {Cell, Match, clearedFraction, zoneProgress} from '../game/engine';
 import {Bonus, CharacterId, islands} from '../game/catalog';
 import {useGame} from '../game/store';
 import {CharacterAvatar, characterJumpAtlases} from '../ui/CharacterArt';
 import {selectedBombArt, selectedFlagArt} from '../game/equipment';
+import {showRewardedReviveAd} from '../game/rewardedAd';
+import {gameFonts} from '../ui/fonts';
 
 const numberColors=['','#62dcff','#9bfb72','#ffe174','#ff9a67','#e7a1ff','#ff7794','#ffffff','#ffcb6b'];
+function standingColor(cell:Cell){
+  if(cell.status==='flagged')return '#ffdb75';
+  if(cell.status==='revealed'&&cell.count>0)return numberColors[Math.min(8,cell.count)];
+  return cell.status==='revealed'?'#fff3be':'#80f1ee';
+}
+const boardFrames=[images.board_frame_meadow_v3,images.board_frame_magma_v4,
+  images.board_frame_frost_v4,images.board_frame_amethyst_v4,
+  images.board_frame_coral_v4,images.board_frame_sahara_v4,
+  images.board_frame_sakura_v3,images.board_frame_storm_v3,
+  images.board_frame_amber_v3,images.board_frame_celestial_v3];
 const jumpHops=(distance:number)=>Math.min(4,Math.max(1,Math.ceil(distance/4)));
 const jumpDuration=(distance:number)=>distance<=4?245+distance*9:
   Math.min(520,280+jumpHops(distance)*52);
@@ -18,20 +32,45 @@ const Tile=memo(function Tile({cell,size,closed,opened,flagImage,bombImage,onOpe
   cell:Cell;size:number;closed:any;opened:any;flagImage:any;bombImage:any;onOpen:(x:number,y:number)=>void;
   onFlag:(x:number,y:number)=>void;flagMode:boolean;
 }){
+  const [revealMotion]=useState(()=>new Animated.Value(cell.status==='revealed'?1:0));
+  useEffect(()=>{
+    if(cell.status==='revealed'){
+      Animated.timing(revealMotion,{toValue:1,duration:165,
+        easing:Easing.out(Easing.cubic),useNativeDriver:true}).start();
+    }else revealMotion.setValue(0);
+  },[cell.status,revealMotion]);
   return <Pressable onPress={()=>flagMode?onFlag(cell.x,cell.y):onOpen(cell.x,cell.y)}
     onLongPress={()=>onFlag(cell.x,cell.y)} delayLongPress={330}
     {...({onContextMenu:(e:any)=>{e.preventDefault?.();onFlag(cell.x,cell.y)}} as any)}
     style={{width:size,height:size,alignItems:'center',justifyContent:'center'}}>
-    <Image source={cell.status==='revealed'?opened:closed} resizeMode="stretch"
+    <Image source={opened} resizeMode="stretch"
       style={{position:'absolute',width:size,height:size}}/>
+    <Animated.Image source={closed} resizeMode="stretch" pointerEvents="none"
+      style={{position:'absolute',width:size,height:size,
+        opacity:revealMotion.interpolate({inputRange:[0,1],outputRange:[1,0]}),
+        transform:[{scale:revealMotion.interpolate({inputRange:[0,1],outputRange:[1,1.08]})}]}}/>
     <View pointerEvents="none" style={{position:'absolute',width:size-2,height:size-2,
       borderRadius:size*.13,borderWidth:cell.status==='revealed'?1:1.2,
       borderColor:cell.status==='revealed'?'#0a1723cc':'#fff2ae66',
       backgroundColor:cell.status==='revealed'?'#061b2b33':'#fff8d406'}}/>
-    {cell.status==='flagged'&&<Image source={flagImage} resizeMode="contain"
-      style={{width:size*.79,height:size*.79}}/>}
-    {cell.status==='revealed'&&cell.mine&&<Image source={bombImage} resizeMode="contain"
-      style={{width:size*.80,height:size*.80}}/>}
+    {cell.status==='flagged'&&<View pointerEvents="none" style={{position:'absolute',
+      width:size-2,height:size-2,borderWidth:Math.max(2,size*.075),borderColor:'#fff1a5',
+      borderRadius:size*.13,backgroundColor:'#fbe6a51a',alignItems:'center',justifyContent:'center',
+      shadowColor:'#ffd166',shadowOpacity:1,shadowRadius:7}}>
+      {[0,1,2,3].map(i=><View key={i} style={{position:'absolute',
+        left:i%2?undefined:1,right:i%2?1:undefined,
+        top:i<2?1:undefined,bottom:i>=2?1:undefined,
+        width:size*.15,height:size*.15,borderRadius:3,
+        backgroundColor:'#ffe9a4',borderWidth:1,borderColor:'#9c5a19'}}/>)}
+      <Image source={flagImage} resizeMode="contain" style={{width:size*.78,height:size*.78}}/>
+    </View>}
+    {cell.status==='revealed'&&cell.mine&&<View pointerEvents="none"
+      style={{width:size-1,height:size-1,borderRadius:size*.14,borderWidth:2,
+        borderColor:cell.exploded?'#fff0a1':'#ffad65',backgroundColor:'#a51f30aa',
+        alignItems:'center',justifyContent:'center',shadowColor:'#ff6b26',
+        shadowOpacity:1,shadowRadius:8}}>
+      <Image source={bombImage} resizeMode="contain" style={{width:size*.94,height:size*.94}}/>
+    </View>}
     {cell.status==='revealed'&&!cell.mine&&cell.count>0&&<View pointerEvents="none"
       style={{minWidth:size*.64,height:size*.70,borderRadius:size*.12,
         backgroundColor:'#071928c9',borderWidth:1,borderColor:'#d9efff44',
@@ -97,21 +136,40 @@ function Jumper({match,tile}:{match:Match;tile:number}) {
   const [idle]=useState(()=>new Animated.Value(0));
   const [frame,setFrame]=useState(0);
   const timers=useRef<ReturnType<typeof setTimeout>[]>([]);
+  const jumping=useRef(false);
   const lastSerial=useRef(hopper.serial);
   useEffect(()=>{
     const breath=Animated.loop(Animated.sequence([
-      Animated.timing(idle,{toValue:1,duration:1200,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
-      Animated.timing(idle,{toValue:0,duration:1200,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
+      Animated.timing(idle,{toValue:1,duration:820,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
+      Animated.timing(idle,{toValue:0,duration:940,easing:Easing.inOut(Easing.sin),useNativeDriver:true}),
+      Animated.delay(500),
+      Animated.timing(idle,{toValue:2,duration:230,easing:Easing.out(Easing.quad),useNativeDriver:true}),
+      Animated.timing(idle,{toValue:0,duration:330,easing:Easing.inOut(Easing.quad),useNativeDriver:true}),
+      Animated.delay(920),
+      Animated.timing(idle,{toValue:3,duration:180,easing:Easing.out(Easing.quad),useNativeDriver:true}),
+      Animated.timing(idle,{toValue:0,duration:270,easing:Easing.inOut(Easing.quad),useNativeDriver:true}),
+      Animated.delay(1200),
     ]));
     breath.start();return()=>breath.stop();
   },[idle]);
   useEffect(()=>{
+    let settleTimer:ReturnType<typeof setTimeout>|undefined;
+    const interval=setInterval(()=>{
+      if(jumping.current)return;
+      setFrame(1);
+      settleTimer=setTimeout(()=>{if(!jumping.current)setFrame(0)},170);
+    },4700);
+    return()=>{clearInterval(interval);if(settleTimer)clearTimeout(settleTimer)};
+  },[]);
+  useEffect(()=>{
     timers.current.forEach(clearTimeout);timers.current=[];
     if(lastSerial.current===hopper.serial){
       positionX.setValue(hopper.x*tile);positionY.setValue(hopper.y*tile);
+      jumping.current=false;
       return;
     }
     lastSerial.current=hopper.serial;
+    jumping.current=true;
     const distance=Math.abs(hopper.x-hopper.fromX)+Math.abs(hopper.y-hopper.fromY);
     const duration=jumpDuration(distance);
     const hops=jumpHops(distance),hopTime=duration/hops;
@@ -154,7 +212,7 @@ function Jumper({match,tile}:{match:Match;tile:number}) {
       ]))),
       Animated.timing(phase,{toValue:1,duration,easing:Easing.linear,useNativeDriver:true}),
     ]);
-    motion.start();
+    motion.start(({finished})=>{if(finished)jumping.current=false});
     return()=>{timers.current.forEach(clearTimeout);motion.stop()};
   },[hopper.serial,hopper.x,hopper.y,hopper.fromX,hopper.fromY,match.skin,tile,phase,positionX,positionY,height]);
   const atlas=characterJumpAtlases[match.skin];
@@ -201,7 +259,10 @@ function Jumper({match,tile}:{match:Match;tile:number}) {
       width:avatarW,height:avatarH,
       transform:[{translateX:positionX},{translateY:Animated.add(positionY,height)}]}}>
       <Animated.View style={{width:'100%',height:'100%',transform:[
-        {translateY:idle.interpolate({inputRange:[0,1],outputRange:[0,-tile*.025]})},
+        {translateX:idle.interpolate({inputRange:[0,1,2,3],outputRange:[0,0,tile*.055,0]})},
+        {translateY:idle.interpolate({inputRange:[0,1,2,3],outputRange:[0,-tile*.045,0,tile*.035]})},
+        {rotate:idle.interpolate({inputRange:[0,1,2,3],outputRange:['0deg','-1deg','3deg','0deg']})},
+        {scaleY:idle.interpolate({inputRange:[0,1,2,3],outputRange:[1,1.025,1,.94]})},
         {scaleX:phase.interpolate({inputRange:squash,outputRange:[1,1.1,.97,.97,1,1.13,1]})},
         {scaleY:phase.interpolate({inputRange:squash,outputRange:[1,.83,1.08,1.06,1,.79,1]})},
         {rotate:phase.interpolate({inputRange:[0,.18,.45,.76,.9,1],outputRange:dx<0?
@@ -220,8 +281,49 @@ function Jumper({match,tile}:{match:Match;tile:number}) {
   </>;
 }
 
+function RivalMarker({match,tile}:{match:Match;tile:number}){
+  const hopper=match.botHopper;
+  const [positionX]=useState(()=>new Animated.Value((hopper?.x??9)*tile));
+  const [positionY]=useState(()=>new Animated.Value((hopper?.y??20)*tile));
+  const [bounce]=useState(()=>new Animated.Value(0));
+  useEffect(()=>{
+    if(!hopper)return;
+    bounce.setValue(0);
+    const move=Animated.parallel([
+      Animated.timing(positionX,{toValue:hopper.x*tile,duration:370,
+        easing:Easing.inOut(Easing.quad),useNativeDriver:true}),
+      Animated.timing(positionY,{toValue:hopper.y*tile,duration:370,
+        easing:Easing.inOut(Easing.quad),useNativeDriver:true}),
+      Animated.sequence([
+        Animated.timing(bounce,{toValue:1,duration:170,useNativeDriver:true}),
+        Animated.timing(bounce,{toValue:0,duration:200,useNativeDriver:true}),
+      ]),
+    ]);
+    move.start();return()=>move.stop();
+  },[hopper,tile,bounce,positionX,positionY]);
+  if(!hopper||!match.botSkin)return null;
+  return <Animated.View pointerEvents="none" style={{position:'absolute',
+    left:-tile*.18,top:-tile*.65,width:tile*1.36,height:tile*1.36,
+    transform:[{translateX:positionX},{translateY:positionY},
+      {translateY:bounce.interpolate({inputRange:[0,1],outputRange:[0,-tile*.9]})}]}}>
+    <CharacterAvatar id={match.botSkin} size={tile*1.36}/>
+  </Animated.View>;
+}
+
 export default function MatchScreen(){
   const {state,dispatch}=useGame(),match=state.match;
+  useFocusEffect(useCallback(()=>{
+    dispatch({type:'pause',paused:false});
+  },[dispatch]));
+  const [confirmExit,setConfirmExit]=useState(false);
+  const [showSettings,setShowSettings]=useState(false);
+  const [leaveLoss,setLeaveLoss]=useState(false);
+  const [adNotice,setAdNotice]=useState('');
+  const [tilePulse]=useState(()=>new Animated.Value(0));
+  const jumpSfx=useAudioPlayer(require('../../assets/audio/jump.wav'));
+  const flagSfx=useAudioPlayer(require('../../assets/audio/flag.wav'));
+  const winSfx=useAudioPlayer(require('../../assets/audio/win.wav'));
+  const lastWinPlayed=useRef<number|null>(null);
   const [flagMode,setFlagMode]=useState(false),[zoom,setZoom]=useState(1);
   const pinchDistance=useRef<number|null>(null);
   const [buddyFloat]=useState(()=>new Animated.Value(0));
@@ -232,17 +334,46 @@ export default function MatchScreen(){
     ]));
     motion.start();return()=>motion.stop();
   },[buddyFloat]);
-  const open=useCallback((x:number,y:number)=>dispatch({type:'reveal',x,y}),[dispatch]);
-  const flag=useCallback((x:number,y:number)=>dispatch({type:'flag',x,y}),[dispatch]);
+  useEffect(()=>{
+    const motion=Animated.loop(Animated.sequence([
+      Animated.timing(tilePulse,{toValue:1,duration:750,easing:Easing.inOut(Easing.sin),
+        useNativeDriver:true}),
+      Animated.timing(tilePulse,{toValue:0,duration:750,easing:Easing.inOut(Easing.sin),
+        useNativeDriver:true}),
+    ]));motion.start();return()=>motion.stop();
+  },[tilePulse]);
+  const open=useCallback((x:number,y:number)=>{
+    dispatch({type:'reveal',x,y});
+    if(state.profile.soundEffectsEnabled)void jumpSfx.seekTo(0).then(()=>jumpSfx.play());
+    if(state.profile.hapticsEnabled)void Haptics.selectionAsync();
+  },[dispatch,jumpSfx,state.profile.soundEffectsEnabled,state.profile.hapticsEnabled]);
+  const flag=useCallback((x:number,y:number)=>{
+    dispatch({type:'flag',x,y});
+    if(state.profile.soundEffectsEnabled)void flagSfx.seekTo(0).then(()=>flagSfx.play());
+    if(state.profile.hapticsEnabled)void Haptics.selectionAsync();
+  },[dispatch,flagSfx,state.profile.soundEffectsEnabled,state.profile.hapticsEnabled]);
+  useEffect(()=>{
+    if(!match?.ended||!match.victory||!state.profile.soundEffectsEnabled||
+      lastWinPlayed.current===match.id)return;
+    lastWinPlayed.current=match.id;
+    void winSfx.seekTo(0).then(()=>winSfx.play());
+    if(state.profile.hapticsEnabled)void Haptics.notificationAsync(
+      Haptics.NotificationFeedbackType.Success);
+  },[match?.id,match?.ended,match?.victory,state.profile.soundEffectsEnabled,
+    state.profile.hapticsEnabled,winSfx]);
   useEffect(()=>{if(state.ready&&!match)router.replace('/')},[state.ready,match]);
   if(!match) return <Scene>{s=><Label s={s} text="Loading board…" x={30} y={450} w={375} h={50}/>}</Scene>;
   const boardIsland=match.mode==='journey'?match.island:state.profile.selectedBoard;
   const art=islandArt[boardIsland],tiles=tileArt[boardIsland];
-  const bombImage=selectedBombArt(match.mode==='journey'?'obsidian':state.profile.selectedBomb);
-  const flagImage=selectedFlagArt(match.mode==='journey'?'obsidian':state.profile.selectedFlag);
+  const bombImage=selectedBombArt(match.mode==='journey'?'meadow':state.profile.selectedBomb);
+  const flagImage=selectedFlagArt(match.mode==='journey'?'meadow':state.profile.selectedFlag);
   const progress=Math.round(clearedFraction(match)*100);
-  const rivalProgress=Math.round((match.rivalCleared??0)/(match.cols*match.rows-match.mines)*100);
-  const buddySkin:CharacterId=match.skin==='gogo'?'david':'gogo';
+  const zones=zoneProgress(match),competitive=match.mode==='ranked'||match.mode==='2v2';
+  const reviveOffer=match.mode==='ranked'&&match.ended&&!match.awarded&&
+    !match.victory&&(match.attemptsLeft??1)<=0&&!(match.rewardedRevivesUsed??0);
+  const classicOffer=match.mode==='classic'&&match.ended&&!match.awarded&&
+    !match.victory&&!(match.classicRevivesUsed??0);
+  const buddySkin:CharacterId=match.botSkin??(match.skin==='gogo'?'david':'gogo');
   const time=`${String(Math.floor(match.time/60)).padStart(2,'0')}:${String(match.time%60).padStart(2,'0')}`;
   return <Scene background="#102a45">{s=>{
     const spaceW=427*s.sx,spaceH=780*s.sy;
@@ -252,8 +383,13 @@ export default function MatchScreen(){
     return <>
       <Art s={s} source={art.bg} x={0} y={0} w={435} h={975}/>
       <View style={[at(s,0,0,435,975),{backgroundColor:'#0c183860'}]}/>
-      <Tap s={s} x={7} y={4} w={47} h={44} onPress={()=>{dispatch({type:'exit'});router.replace('/')}}>
-        <Image source={images.gh_icon_back_gloss} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
+      <Image pointerEvents="none" source={boardFrames[boardIsland]} resizeMode="stretch"
+        style={at(s,0,92,435,798) as any}/>
+      <Tap s={s} x={7} y={4} w={47} h={44} onPress={()=>{
+        if(match.ended){dispatch({type:'exit'});router.replace('/');}
+        else setConfirmExit(true);
+      }}>
+        <Image source={images.ui_icon_back_v3} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
       </Tap>
       <View style={[at(s,65,4,50,43),{borderRadius:15,borderWidth:2,borderColor:'#77eaff',
         backgroundColor:'#10345bdd',overflow:'hidden',alignItems:'center',justifyContent:'center'}]} pointerEvents="none">
@@ -268,20 +404,37 @@ export default function MatchScreen(){
           <CharacterAvatar id={buddySkin} size={Math.min(46*s.sx,39*s.sy)}/>
         </Animated.View>
       </View>
-      <Label s={s} text={match.mode==='ranked'?'BOT':'BUDDY'} x={316} y={34} w={48} h={13} size={9} color="#fff0c3"/>
-      <Tap s={s} x={382} y={4} w={45} h={44} onPress={()=>router.push('/settings')}>
-        <Image source={images.gh_icon_settings_gloss} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
+      <Label s={s} text={competitive?`BOT · ${match.botName??'Rival'}`:'BUDDY'}
+        x={283} y={34} w={96} h={13} size={9} color="#fff0c3"/>
+      <Tap s={s} x={382} y={4} w={45} h={44} onPress={()=>{
+        if(!competitive)dispatch({type:'pause',paused:true});
+        setShowSettings(true);
+      }}>
+        <Image source={images.ui_icon_settings_v3} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
       </Tap>
       <View style={[at(s,19,51,397,42),{backgroundColor:'#171529ec',borderColor:islands[boardIsland].glow,
         borderWidth:2,borderRadius:14,alignItems:'center',justifyContent:'center'}]}>
-        <Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:(match.mode==='ranked'?11:13)*s.sx}}>
-          {match.mode==='classic'?'CLASSIC':match.mode==='ranked'?'RANKED · BOT PRACTICE':
+        {competitive?<View style={{width:'100%',height:'100%',flexDirection:'row'}}>
+          {([
+            ['RIVAL · 40%',zones.rival,'#f59dce','40%'],
+            [zones.centerUnlocked?'SHARED':'LOCKED',zones.center,'#fbe483','20%'],
+            ['YOU · 40%',zones.own,'#83ecfb','40%'],
+          ] as [string,number,string,string][]).map(([title,value,color,width])=><View key={title}
+            style={{width,paddingHorizontal:4,justifyContent:'center'}}>
+            <Text numberOfLines={1} style={{color:'white',fontSize:8*s.sx,fontWeight:'900',textAlign:'center'}}>
+              {title} {Math.round(value*100)}%</Text>
+            <View style={{height:5,borderRadius:3,backgroundColor:'#34445c',overflow:'hidden',marginTop:3}}>
+              <View style={{height:5,width:`${value*100}%`,backgroundColor:color}}/>
+            </View>
+          </View>)}
+        </View>:<><Text numberOfLines={1} style={{color:'white',fontWeight:'900',fontSize:13*s.sx}}>
+          {match.mode==='classic'?'CLASSIC':
             `${islands[match.island].name.toUpperCase()} · ${match.stage}/30`}
-          {'  '}· {match.mode==='ranked'?`YOU ${progress}% · BOT ${rivalProgress}%`:`${progress}%`} · ♥ {match.lives}
+          {'  '}· {progress}% · ♥ {match.lives}
         </Text>
         <View style={{height:5,width:'93%',borderRadius:3,backgroundColor:'#34445c',overflow:'hidden'}}>
           <View style={{height:5,width:`${progress}%`,backgroundColor:islands[boardIsland].glow}}/>
-        </View>
+        </View></>}
       </View>
       <View onTouchMove={event=>{
           const touches=event.nativeEvent.touches;
@@ -307,20 +460,50 @@ export default function MatchScreen(){
             closed={tiles.closed} opened={tiles.opened} flagImage={flagImage} bombImage={bombImage}
             onOpen={open} onFlag={flag} flagMode={flagMode}/>)}
         </View>
+        {competitive&&!zones.centerUnlocked&&<View pointerEvents="none" style={{position:'absolute',
+          left:0,top:zones.centerStart*tile,width:boardW,height:(zones.ownStart-zones.centerStart)*tile,
+          backgroundColor:'#08162bc4',borderTopWidth:2,borderBottomWidth:2,borderColor:'#ffd46b99',
+          alignItems:'center',justifyContent:'center'}}>
+          <Text style={{color:'#fff0a6',fontSize:11,fontWeight:'900',textAlign:'center'}}>
+            CLEAR 75% OF YOUR ZONE</Text>
+        </View>}
+        {competitive&&!zones.rivalUnlocked&&<View pointerEvents="none" style={{position:'absolute',
+          left:0,top:0,width:boardW,height:zones.centerStart*tile,
+          backgroundColor:'#08162ba8',borderBottomWidth:2,borderColor:'#ff9bb188',
+          alignItems:'center',justifyContent:'center'}}>
+          <Text style={{color:'#ffe2df',fontSize:11,fontWeight:'900',textAlign:'center'}}>
+            {zones.centerUnlocked?'CLEAR SHARED ZONE':'RIVAL ZONE LOCKED'}</Text>
+        </View>}
+        {competitive&&[zones.centerStart,zones.ownStart].map((row,i)=><View key={row}
+          pointerEvents="none" style={{position:'absolute',left:0,top:row*tile-1,
+            width:boardW,height:2,backgroundColor:i?'#ffe493aa':'#ffb9d6aa',
+            shadowColor:i?'#ff9ac7':'#ffdb68',shadowOpacity:.95,shadowRadius:6}}/>)}
         {match.hopper.serial>0&&<ImpactTile key={match.hopper.serial}
           cell={match.cells[match.hopper.y*match.cols+match.hopper.x]}
           tile={tile} closed={tiles.closed} glow={islands[boardIsland].glow}
           duration={jumpImpactDelay(Math.abs(match.hopper.x-match.hopper.fromX)+
             Math.abs(match.hopper.y-match.hopper.fromY))}/>}
         <Jumper match={match} tile={tile}/>
+        {competitive&&<RivalMarker match={match} tile={tile}/>}
+        <Animated.View pointerEvents="none" style={{position:'absolute',
+          left:match.hopper.x*tile+1,top:match.hopper.y*tile+1,
+          width:tile-2,height:tile-2,borderWidth:2.5,borderRadius:Math.max(4,tile*.13),
+          borderColor:standingColor(match.cells[match.hopper.y*match.cols+match.hopper.x]),
+          backgroundColor:'#ffffff0b',shadowColor:standingColor(
+            match.cells[match.hopper.y*match.cols+match.hopper.x]),
+          shadowOpacity:1,shadowRadius:10,opacity:tilePulse.interpolate({inputRange:[0,1],
+            outputRange:[.68,1]})}}/>
       </View>
       <View style={[at(s,9,889,417,75),{borderRadius:21,borderWidth:2,borderColor:islands[boardIsland].glow,
         backgroundColor:'#151429ee',flexDirection:'row',justifyContent:'space-around',alignItems:'center'}]}>
         <Pressable onPress={()=>setFlagMode(!flagMode)} style={{alignItems:'center',opacity:flagMode?1:.72}}>
-          <Image source={images.gh_obsidian_flag} resizeMode="contain" style={{width:37*s.sx,height:39*s.sy}}/>
+          <Image source={flagImage} resizeMode="contain" style={{width:37*s.sx,height:39*s.sy}}/>
           <Text style={{color:flagMode?'#ffdc58':'white',fontSize:10*s.sx,fontWeight:'900'}}>FLAG</Text>
         </Pressable>
-        {([['life','♥ +1'],['reveal','4 TILES'],['mark','BOMB']] as [Bonus,string][]).map(([power,title])=><Pressable key={power}
+        {match.mode==='ranked'&&<Text style={{color:'#ffe0a1',fontSize:12*s.sx,
+          fontWeight:'900',textAlign:'center',maxWidth:270*s.sx}}>
+          PURE SKILL · HOLD OR RIGHT CLICK TO FLAG</Text>}
+        {match.mode!=='ranked'&&([['life','♥ +1'],['reveal','4 TILES'],['mark','BOMB']] as [Bonus,string][]).map(([power,title])=><Pressable key={power}
           disabled={!match.bonuses.includes(power)||match.used.includes(power)||match.ended}
           onPress={()=>dispatch({type:'power',power})} style={{alignItems:'center',opacity:match.bonuses.includes(power)&&!match.used.includes(power)?.95:.35}}>
           <Image source={power==='life'?images.gh_obsidian_power_life:
@@ -329,15 +512,150 @@ export default function MatchScreen(){
           <Text style={{color:'white',fontSize:9*s.sx,fontWeight:'900'}}>{title}</Text>
         </Pressable>)}
       </View>
-      {match.ended&&<View style={[at(s,37,339,361,245),{borderWidth:3,borderColor:'#ffdf62',
+      {reviveOffer&&!leaveLoss&&<View style={[at(s,37,340,361,245),{
+        borderWidth:3,borderColor:'#ffdf62',backgroundColor:'#102a51f7',borderRadius:25,
+        padding:18,alignItems:'center',justifyContent:'center'}]}>
+        <Image source={images.ui_stun_v4} resizeMode="contain" style={{width:58,height:58}}/>
+        <Text style={{fontWeight:'900',fontSize:21,color:'#fff0b7',marginTop:5}}>
+          THREE ATTEMPTS USED</Text>
+        <Text style={{color:'#d6f5ff',fontSize:12,textAlign:'center',marginTop:6}}>
+          Watch a rewarded ad to continue with one attempt.</Text>
+        {adNotice&&<Text style={{color:'#ffd3aa',fontSize:11,marginTop:4}}>{adNotice}</Text>}
+        <Pressable onPress={async()=>{
+          const rewarded=await showRewardedReviveAd();
+          if(rewarded)dispatch({type:'adRevive'});
+          else setAdNotice('Rewarded ads are not configured yet.');
+        }} style={{backgroundColor:'#ffca44',borderRadius:12,paddingHorizontal:18,
+          paddingVertical:9,marginTop:10}}>
+          <Text style={{color:'#4d301b',fontWeight:'900'}}>WATCH AD TO CONTINUE</Text>
+        </Pressable>
+        <Pressable onPress={()=>dispatch({type:'declineRevive'})} style={{padding:8}}>
+          <Text style={{color:'#d4e6ee',fontWeight:'800'}}>ACCEPT DEFEAT</Text>
+        </Pressable>
+      </View>}
+      {classicOffer&&!leaveLoss&&<View style={[at(s,37,330,361,275),{
+        borderWidth:3,borderColor:'#ffdf62',backgroundColor:'#102a51f7',borderRadius:25,
+        padding:17,alignItems:'center',justifyContent:'center'}]}>
+        <Image source={bombImage} resizeMode="contain" style={{width:57,height:57}}/>
+        <Text style={{fontFamily:gameFonts.display,fontSize:25,color:'#fff0b7'}}>
+          ONE MORE CHANCE?</Text>
+        <Text style={{color:'#d6f5ff',fontSize:12,textAlign:'center',marginVertical:7}}>
+          Continue this Classic game with one life.</Text>
+        {!!state.message&&<Text style={{color:'#ffe3a3',fontSize:11}}>{state.message}</Text>}
+        {!!adNotice&&<Text style={{color:'#ffe3a3',fontSize:11}}>{adNotice}</Text>}
+        <View style={{flexDirection:'row',gap:9,marginTop:9}}>
+          <Pressable onPress={()=>dispatch({type:'goldRevive'})}
+            style={{backgroundColor:'#ffd13c',padding:10,borderRadius:12}}>
+            <Text style={{color:'#54300e',fontWeight:'900'}}>200 GOLD</Text>
+          </Pressable>
+          <Pressable onPress={async()=>{
+            const rewarded=await showRewardedReviveAd();
+            if(rewarded)dispatch({type:'classicAdRevive'});
+            else setAdNotice('Rewarded ads are not configured yet.');
+          }} style={{backgroundColor:'#239bc7',padding:10,borderRadius:12}}>
+            <Text style={{color:'white',fontWeight:'900'}}>WATCH AD</Text>
+          </Pressable>
+        </View>
+        <Pressable onPress={()=>dispatch({type:'declineClassicRevive'})} style={{padding:10}}>
+          <Text style={{color:'#c8dce6',fontWeight:'800'}}>ACCEPT DEFEAT</Text>
+        </Pressable>
+      </View>}
+      {match.ended&&!reviveOffer&&!classicOffer&&!leaveLoss&&<View style={[at(s,37,339,361,245),{borderWidth:3,borderColor:'#ffdf62',
         backgroundColor:'#102a51f5',borderRadius:25,padding:18,alignItems:'center',justifyContent:'center'}]}>
-        <Text style={{fontWeight:'900',fontSize:28,color:'#fff0b7'}}>{match.victory?'VICTORY!':'GAME OVER'}</Text>
+        <Text style={{fontWeight:'900',fontSize:28,color:'#fff0b7'}}>
+          {match.mode==='ranked'?(match.victory?'RANKED WIN':'RANKED LOSS'):
+            match.victory?'VICTORY!':'GAME OVER'}</Text>
         <Text style={{color:'white',fontWeight:'800',fontSize:16,marginVertical:12}}>Score {match.score} · {time}</Text>
+        {match.mode==='ranked'&&match.ratingDelta!=null&&<Text
+          style={{color:match.ratingDelta>=0?'#a5f7c8':'#ffb8ae',fontSize:18,
+            fontWeight:'900',marginBottom:7}}>
+          {match.ratingDelta>=0?'+':''}{match.ratingDelta} RP · {match.ratingBefore} → {match.ratingAfter}
+        </Text>}
         <Text style={{color:'#bceeff',fontWeight:'800',textAlign:'center',marginBottom:18}}>{state.message}</Text>
         <Pressable onPress={()=>{dispatch({type:'exit'});router.replace(match.mode==='journey'?'/journey':'/')}}
           style={{backgroundColor:'#ffd622',borderRadius:13,paddingHorizontal:35,paddingVertical:11}}>
           <Text style={{fontWeight:'900',color:'#4a2b17'}}>CONTINUE</Text>
         </Pressable>
+        {!match.victory&&<Pressable onPress={()=>{
+          if(match.mode==='ranked'){dispatch({type:'exit'});router.replace('/online?mode=ranked')}
+          else dispatch({type:'retry'});
+        }} style={{backgroundColor:'#1a91bd',borderRadius:13,paddingHorizontal:32,
+          paddingVertical:9,marginTop:8}}>
+          <Text style={{fontWeight:'900',color:'white'}}>PLAY AGAIN</Text>
+        </Pressable>}
+      </View>}
+      {!match.ended&&(match.stunSeconds??0)>0&&<View style={[at(s,37,347,361,237),{
+        borderWidth:3,borderColor:'#ffca77',backgroundColor:'#102a51f5',
+        borderRadius:25,padding:18,alignItems:'center',justifyContent:'center'}]}>
+        <Image source={images.ui_stun_v4} resizeMode="contain"
+          style={{width:76*s.sx,height:71*s.sy,marginBottom:3}}/>
+        <Text style={{fontWeight:'900',fontSize:24,color:'#fff0b7'}}>STUNNED</Text>
+        <Text style={{color:'#d6f5ff',fontSize:17,fontWeight:'800',marginTop:11}}>
+          Back in {match.stunSeconds}s · {match.attemptsLeft} attempts left</Text>
+        <Text style={{color:'#b8d9e8',fontSize:12,textAlign:'center',marginTop:8}}>
+          Your rival keeps clearing tiles while you recover.</Text>
+        <Pressable onPress={()=>dispatch({type:'surrender'})}
+          style={{backgroundColor:'#eadcc6',borderRadius:13,paddingHorizontal:26,
+            paddingVertical:10,marginTop:18}}>
+          <Text style={{fontWeight:'900',color:'#543224'}}>SURRENDER</Text>
+        </Pressable>
+      </View>}
+      {confirmExit&&<View style={[at(s,36,342,363,250),{borderWidth:3,
+        borderColor:'#ffe49a',backgroundColor:'#102a51fb',borderRadius:25,
+        padding:20,alignItems:'center',justifyContent:'center'}]}>
+        <Text style={{fontSize:23,color:'#fff0b7',fontWeight:'900',textAlign:'center'}}>
+          ABANDON MATCH?</Text>
+        <Text style={{color:'#c9e7f3',textAlign:'center',marginTop:9}}>
+          Leaving now counts as a loss.</Text>
+        <View style={{flexDirection:'row',gap:12,marginTop:19}}>
+          <Pressable onPress={()=>setConfirmExit(false)} style={{backgroundColor:'#1a8dca',
+            borderRadius:12,paddingHorizontal:22,paddingVertical:11}}>
+            <Text style={{color:'white',fontWeight:'900'}}>KEEP PLAYING</Text>
+          </Pressable>
+          <Pressable onPress={()=>{setConfirmExit(false);setLeaveLoss(true);
+            dispatch({type:'surrender'});}} style={{backgroundColor:'#ffca44',
+            borderRadius:12,paddingHorizontal:22,paddingVertical:11}}>
+            <Text style={{color:'#4d301b',fontWeight:'900'}}>LEAVE</Text>
+          </Pressable>
+        </View>
+      </View>}
+      {leaveLoss&&<View style={[at(s,57,371,321,178),{borderWidth:3,
+        borderColor:'#ffe49a',backgroundColor:'#102a51fc',borderRadius:24,
+        padding:18,alignItems:'center',justifyContent:'center'}]}>
+        <Text style={{fontSize:24,color:'#fff0b7',fontWeight:'900',textAlign:'center'}}>
+          YOU LOSE THE GAME</Text>
+        <Text style={{color:'#c9e7f3',textAlign:'center',marginTop:7}}>
+          Leaving the match counts as a loss.</Text>
+        <Pressable onPress={()=>{dispatch({type:'exit'});router.replace('/')}}
+          style={{backgroundColor:'#ffca44',borderRadius:12,paddingHorizontal:35,
+            paddingVertical:10,marginTop:16}}>
+          <Text style={{color:'#4d301b',fontWeight:'900'}}>HOME</Text>
+        </Pressable>
+      </View>}
+      {showSettings&&<View style={[at(s,0,0,435,975),{backgroundColor:'#061b37c9',
+        alignItems:'center',justifyContent:'center'}]}>
+        <View style={{width:348*s.sx,borderWidth:3,borderColor:'#ffe4a1',
+          borderRadius:25,backgroundColor:'#0b3762',padding:20,
+          shadowColor:'#06162a',shadowOpacity:.8,shadowRadius:18,elevation:18}}>
+          <Text style={{fontSize:27*s.sx,fontWeight:'900',color:'#fff1b2',
+            textAlign:'center',marginBottom:4}}>MATCH SETTINGS</Text>
+          <Text style={{color:'#c7eaf4',fontSize:12*s.sx,textAlign:'center',marginBottom:15}}>
+            {competitive?'The match keeps running.':'Solo match paused.'}</Text>
+          {([['Music','musicEnabled'],['Sound effects','soundEffectsEnabled'],
+            ['Haptics','hapticsEnabled']] as const).map(([title,key])=><View key={key}
+            style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',
+              paddingVertical:8,borderBottomWidth:1,borderBottomColor:'#ffffff29'}}>
+            <Text style={{color:'#fff1c5',fontSize:16*s.sx,fontWeight:'800'}}>{title}</Text>
+            <Switch value={state.profile[key]} onValueChange={()=>dispatch({type:'toggleSetting',key})}
+              trackColor={{false:'#355574',true:'#36b8bd'}} thumbColor="#ffe19b"/>
+          </View>)}
+          <Pressable onPress={()=>{setShowSettings(false);
+            if(!competitive)dispatch({type:'pause',paused:false});}}
+            style={{backgroundColor:'#ffd13c',borderRadius:14,alignItems:'center',
+              paddingVertical:12,marginTop:20,borderWidth:2,borderColor:'#fff0ad'}}>
+            <Text style={{fontSize:17,fontWeight:'900',color:'#56310f'}}>BACK TO MATCH</Text>
+          </Pressable>
+        </View>
       </View>}
     </>;
   }}</Scene>;

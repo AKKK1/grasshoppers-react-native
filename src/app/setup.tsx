@@ -31,7 +31,7 @@ export default function Setup(){
     <View style={[at(s,0,90,435,885),{backgroundColor:'#082342b5'}]}/>
     <Hud s={s}/>
     <Tap s={s} x={18} y={105} w={45} h={43} onPress={()=>router.back()}>
-      <Image source={images.gh_icon_back_gloss} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
+      <Image source={images.ui_icon_back_v3} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
     </Tap>
     <Label s={s} text={journey?`${islands[island].name} · Stage ${stage}`:ranked?'Ranked · choose bonuses':'Classic Minesweeper'}
       x={64} y={103} w={350} h={49} size={22}/>

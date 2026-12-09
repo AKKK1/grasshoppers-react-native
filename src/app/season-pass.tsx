@@ -1,38 +1,65 @@
 import React from 'react';
-import {Text, View} from 'react-native';
+import {Image, Text, View} from 'react-native';
+import {LinearGradient} from 'expo-linear-gradient';
+import {router} from 'expo-router';
 import {Page, Panel, Pill, txt} from '../ui/Design';
 import {useGame} from '../game/store';
+import {images} from '../game/assets';
 
 export default function SeasonPass(){
   const {state,dispatch}=useGame(),p=state.profile;
   const tier=Math.min(20,Math.floor(p.xp/200));
   return <Page title="Season Pass">
-    <Panel>
-      <Text style={txt(22)}>Season rewards</Text>
-      <Text style={[txt(14,'#dceeff'),{marginVertical:8}]}>Tier {tier} / 20 · Each tier requires 200 XP</Text>
-      <View style={{height:16,backgroundColor:'#10243d',borderRadius:9,overflow:'hidden'}}>
-        <View style={{width:`${p.xp%200/2}%`,height:'100%',backgroundColor:'#ffce29'}}/>
+    <Panel style={{borderColor:'#ffe69a',backgroundColor:'#0b587bcf'}}>
+      <View style={{flexDirection:'row',alignItems:'center',gap:12}}>
+        <Image source={images.gh_home_season_icon} resizeMode="contain"
+          style={{width:60,height:58}}/>
+        <View style={{flex:1}}><Text style={txt(22,'#fff2c7')}>Season rewards</Text>
+          <Text style={txt(12,'#d0f5f4')}>FREE & PREMIUM TRACKS</Text></View>
       </View>
-      <Pill title={p.battlePass?'PREMIUM ACTIVE':'UNLOCK PREMIUM · ◆ 900'}
-        onPress={()=>dispatch({type:'battlePass'})} style={{height:44,marginTop:13}}/>
+      <Text style={[txt(14,'#dceeff'),{marginVertical:8}]}>Tier {tier} / 20 · Each tier requires 200 XP</Text>
+      <View style={{height:16,backgroundColor:'#fff7d1',borderRadius:9,overflow:'hidden',
+        borderWidth:1,borderColor:'#dbb36b'}}>
+        <LinearGradient colors={['#b4fff1','#25d7db','#078eb4']}
+          style={{width:`${p.xp%200/2}%`,height:'100%'}}/>
+      </View>
+      <Pill title={p.battlePass?'PREMIUM ACTIVE':'UNLOCK PREMIUM · $4.99'}
+        onPress={()=>router.push('/offer')} style={{height:44,marginTop:13}}/>
     </Panel>
     <View style={{flexDirection:'row',gap:10,marginBottom:10}}>
       <Text style={[txt(17),{flex:1,textAlign:'center'}]}>FREE</Text>
       <Text style={[txt(17,'#ffe373'),{flex:1,textAlign:'center'}]}>PREMIUM</Text>
     </View>
-    {Array.from({length:20},(_,i)=><View key={i} style={{flexDirection:'row',gap:10}}>
-      <Panel style={{flex:1,opacity:i<tier?1:.65}}>
-        <Text style={txt(13)}>Tier {i+1}</Text><Text style={txt(17,'#ffdf68')}>◎ {100+i*25}</Text>
+    {Array.from({length:20},(_,i)=><View key={i} style={{flexDirection:'row',gap:8,marginBottom:9}}>
+      <View style={{flex:1,opacity:i<tier?1:.65,borderWidth:2,borderColor:'#ffe49d',
+        borderRadius:18,overflow:'hidden'}}>
+        <LinearGradient colors={['#fffdf1','#f9eac9','#e6c996']}
+          style={{padding:9,alignItems:'center'}}>
+        <Text style={txt(13,'#744314')}>TIER {i+1}</Text>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4}}>
+          <Image source={images.gh_figma_coin} resizeMode="contain" style={{width:32,height:32}}/>
+          <Text style={txt(17,'#583717')}>{100+i*25}</Text>
+        </View>
         <Pill title={p.claimedFreeTiers.includes(i+1)?'CLAIMED':i<tier?'CLAIM':'Earn XP'}
           onPress={()=>dispatch({type:'claimPass',tier:i+1,lane:'free'})}
-          style={{height:29,marginTop:6}}/>
-      </Panel>
-      <Panel style={{flex:1,opacity:p.battlePass?1:.5,borderColor:'#d89bff'}}>
-        <Text style={txt(13)}>Tier {i+1}</Text><Text style={txt(17,'#e5b4ff')}>◆ {5+i*2}</Text>
+          style={{height:30,marginTop:6,width:'100%'}}/>
+        </LinearGradient>
+      </View>
+      <View style={{flex:1,opacity:p.battlePass?1:.7,borderWidth:2,
+        borderColor:'#9fe8e7',borderRadius:18,overflow:'hidden'}}>
+        <LinearGradient colors={['#167b9d','#0b5279','#13365d']}
+          style={{padding:9,alignItems:'center'}}>
+        <Text style={txt(13,'#fff0b7')}>TIER {i+1} {p.battlePass?'':'· LOCKED'}</Text>
+        <View style={{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:4}}>
+          <Image source={images.gh_figma_diamond_v2} resizeMode="contain"
+            style={{width:32,height:32}}/>
+          <Text style={txt(17,'#fff2c9')}>{5+i*2}</Text>
+        </View>
         <Pill title={!p.battlePass?'LOCKED':p.claimedPremiumTiers.includes(i+1)?'CLAIMED':i<tier?'CLAIM':'Earn XP'}
           kind="violet" onPress={()=>dispatch({type:'claimPass',tier:i+1,lane:'premium'})}
-          style={{height:29,marginTop:6}}/>
-      </Panel>
+          style={{height:30,marginTop:6,width:'100%'}}/>
+        </LinearGradient>
+      </View>
     </View>)}
     <Text style={txt(13,'#ffeeb0')}>{state.message}</Text>
   </Page>;

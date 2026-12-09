@@ -2,6 +2,7 @@ import {images} from './assets';
 import {PropId} from './catalog';
 
 export const bombArt:Partial<Record<PropId,number>>={
+  meadow:images.ui_bomb_meadow_v4,
   obsidian:images.board_bomb_01_classic_obsidian,
   frost:images.board_bomb_02_frost_crystal,
   jade:images.board_bomb_03_jungle_jade,
@@ -15,6 +16,7 @@ export const bombArt:Partial<Record<PropId,number>>={
 };
 
 export const flagArt:Partial<Record<PropId,number>>={
+  meadow:images.ui_flag_meadow_v4,
   obsidian:images.board_flag_01_royal_ruby,
   frost:images.board_flag_02_cyan_crystal,
   jade:images.board_flag_03_jungle_leaf,

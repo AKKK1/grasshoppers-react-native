@@ -6,6 +6,7 @@ import {Page, Panel, txt} from '../ui/Design';
 const rows:[string,string,string][]=[
   ['Profile','Avatar, records and achievements','/profile'],
   ['Match history','Ranked 1v1 and 2v2 results','/history'],
+  ['Leaderboard','Global, local and friends rankings','/leaderboard'],
   ['Settings','Account and privacy','/settings'],
   ['Season Pass','Free and premium reward track','/season-pass'],
 ];

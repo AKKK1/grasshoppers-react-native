@@ -2,14 +2,95 @@ import React, {useEffect, useState} from 'react';
 import {Animated, Image, ImageStyle, Text, View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
-import {Art, BottomNav, Hud, Label, Scene, Tap, at} from '../ui/Design';
+import {Art, BottomNav, Scene, SceneSize, Tap, at} from '../ui/Design';
 import {images, islandArt} from '../game/assets';
-import {maxIslandUnlocked} from '../game/catalog';
+import {islands,maxIslandUnlocked} from '../game/catalog';
 import {useGame} from '../game/store';
+import {CharacterAvatar} from '../ui/CharacterArt';
 import {gameFonts} from '../ui/fonts';
+import {claimableMissions} from '../game/missions';
 
-const modes=[['Journey',images.gh_icon_journey],['Ranked',images.gh_icon_ranked],
-  ['Classic',images.gh_icon_classic],['2v2',images.gh_icon_2v2]] as const;
+const modes=[['Journey',images.ui_icon_journey_v3],['Ranked',images.ui_icon_ranked_v3],
+  ['Classic',images.ui_icon_classic_v3],['2v2',images.ui_icon_2v2_v3]] as const;
+const today=()=>new Date().toLocaleDateString('en-CA');
+function Sparkles({s}:{s:SceneSize}){
+  const [drift]=useState(()=>new Animated.Value(0));
+  useEffect(()=>{const loop=Animated.loop(Animated.timing(drift,{toValue:1,duration:3900,useNativeDriver:true}));
+    loop.start();return()=>loop.stop()},[drift]);
+  return <>{[[39,314],[79,537],[134,439],[195,521],[258,332],[342,547],[382,436],
+    [93,678],[350,652]].map(([x,y],i)=><Animated.View key={i} pointerEvents="none"
+    style={[at(s,x,y,3+i%3,3+i%3),{borderRadius:10,
+      backgroundColor:i%3?'#ffe4a3':'#a7faff',shadowColor:i%3?'#ffb841':'#36e9ff',
+      shadowRadius:8,shadowOpacity:1,
+      opacity:drift.interpolate({inputRange:[0,.22,.78,1],outputRange:[0,.9,.7,0]}),
+      transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-(26+i%4*10)*s.sy]})},
+        {translateX:drift.interpolate({inputRange:[0,1],outputRange:[0,(i%2?8:-8)*s.sx]})}]}
+    ]}/> )}</>;
+}
+function GlossCard({s,x,y,w,h,colors,children,border='#ffe9a5',radius=19}:{s:SceneSize;
+  x:number;y:number;w:number;h:number;colors:readonly [string,string,...string[]];
+  children?:React.ReactNode;border?:string;radius?:number}){
+  return <View style={[at(s,x,y,w,h),{borderRadius:radius,overflow:'hidden',borderWidth:2,
+    borderColor:border,shadowColor:'#7c461c',shadowOpacity:.38,shadowRadius:8,elevation:6}]}>
+    <LinearGradient colors={colors} style={{flex:1}}/>
+    <View pointerEvents="none" style={{position:'absolute',left:10,right:10,top:3,height:2,
+      backgroundColor:'#ffffffbb',borderRadius:4}}/>
+    {children}
+  </View>;
+}
+function HomeHud({s,skin,coins,gems}:{s:SceneSize;skin:string;coins:number;gems:number}){
+  return <>
+    <GlossCard s={s} x={15} y={18} w={61} h={62} colors={['#fff6c7','#ffd352','#c7831a']}
+      radius={20}/>
+    <Tap s={s} x={19} y={22} w={53} h={54} onPress={()=>router.push('/profile')}
+      style={{borderRadius:16,overflow:'hidden',backgroundColor:'#1d6091',
+        alignItems:'center',justifyContent:'center'}}>
+      <CharacterAvatar id={skin as any} size={49*s.sx}/>
+    </Tap>
+    <GlossCard s={s} x={84} y={24} w={124} h={47} colors={['#fffef3','#f9e5bd','#e9c88c']}/>
+    <Art s={s} source={images.gh_figma_coin} x={86} y={26} w={43} h={43} fit="contain"/>
+    <Text style={[at(s,128,34,57,28),{fontFamily:gameFonts.bold,color:'#253847',
+      fontSize:17*s.sx,textAlign:'center'}]}>{coins>=1000?`${(coins/1000).toFixed(1)}K`:coins}</Text>
+    <Tap s={s} x={180} y={33} w={25} h={29} onPress={()=>router.push('/shop')}>
+      <Image source={images.ui_icon_plus_v3} resizeMode="contain" style={{width:'100%',height:'100%'}}/>
+    </Tap>
+    <GlossCard s={s} x={215} y={24} w={125} h={47} colors={['#fffef3','#f9e5bd','#e9c88c']}/>
+    <Art s={s} source={images.gh_figma_diamond_v2} x={219} y={28} w={43} h={39} fit="contain"/>
+    <Text style={[at(s,260,34,58,28),{fontFamily:gameFonts.bold,color:'#253847',
+      fontSize:17*s.sx,textAlign:'center'}]}>{gems.toLocaleString()}</Text>
+    <Tap s={s} x={313} y={33} w={25} h={29} onPress={()=>router.push('/shop')}>
+      <Image source={images.ui_icon_plus_v3} resizeMode="contain" style={{width:'100%',height:'100%'}}/>
+    </Tap>
+    <Tap s={s} x={355} y={17} w={63} h={62} onPress={()=>router.push('/settings')}>
+      <Image source={images.ui_icon_settings_v3} resizeMode="contain" style={{width:'100%',height:'100%'}}/>
+    </Tap>
+  </>;
+}
+function Reward({s,x,y,source,title,route,active}:{s:SceneSize;x:number;y:number;source:number;
+  title:string;route:string;active:boolean}){
+  const [pulse]=useState(()=>new Animated.Value(0));
+  useEffect(()=>{if(!active){pulse.setValue(0);return;}
+    const loop=Animated.loop(Animated.sequence([
+      Animated.timing(pulse,{toValue:1,duration:950,useNativeDriver:true}),
+      Animated.timing(pulse,{toValue:0,duration:1150,useNativeDriver:true}),
+    ]));loop.start();return()=>loop.stop()},[active,pulse]);
+  return <>
+    <GlossCard s={s} x={x} y={y} w={78} h={77}
+      colors={['#fffefa','#fff2d5','#f2d39a']} border="#e9ab55" radius={17}/>
+    <Tap s={s} x={x} y={y} w={78} h={77} onPress={()=>router.push(route as any)}
+      style={{alignItems:'center',justifyContent:'center'}}>
+      <Animated.Image source={source} resizeMode="contain" style={{width:73*s.sx,height:61*s.sy,
+        transform:[{translateY:pulse.interpolate({inputRange:[0,1],outputRange:[0,-3*s.sy]})},
+          {rotate:pulse.interpolate({inputRange:[0,1],outputRange:['-2deg','2deg']})}]}}/>
+      <Text style={{fontFamily:gameFonts.bold,color:'#173b50',fontSize:12*s.sx,
+        marginTop:-11*s.sy}}>{title}</Text>
+      {active&&<Animated.View pointerEvents="none" style={{position:'absolute',right:4,top:3,
+        width:13,height:13,borderRadius:7,backgroundColor:'#e82841',borderWidth:2,
+        borderColor:'#fff5c4',transform:[{scale:pulse.interpolate({inputRange:[0,1],
+          outputRange:[.95,1.17]})}]}}/>}
+    </Tap>
+  </>;
+}
 export default function Home(){
   const {state}=useGame(),p=state.profile;
   const [mode,setMode]=useState(0),[float]=useState(()=>new Animated.Value(0));
@@ -24,67 +105,90 @@ export default function Home(){
     a.start();b.start();return()=>{a.stop();b.stop()};
   },[float,sway]);
   const island=maxIslandUnlocked(p.completedStages),art=islandArt[island];
-  const go=()=>mode===0?router.push('/journey'):mode===1?router.push('/setup?mode=ranked'):
+  const go=()=>mode===0?router.push('/journey'):mode===1?router.push('/online?mode=ranked'):
     mode===2?router.push('/setup?mode=classic'):router.push('/online?mode=2v2');
+  const xp=Math.max(0,Math.min(100,(p.xp%200)/2));
   return <Scene background="#3dbbdf">{s=><>
     <Art s={s} source={art.bg} x={0} y={0} w={435} h={975}/>
-    <Animated.Image source={art.island} resizeMode="contain" style={[at(s,64,269,308,322) as ImageStyle,
-      {transform:[{translateY:float.interpolate({inputRange:[0,1],outputRange:[0,16*s.sy]})}]}]}/>
-    <Animated.Image source={images.gh_home_balloon} resizeMode="contain" style={[at(s,22,238,132,161) as ImageStyle,
-      {transform:[{translateY:sway.interpolate({inputRange:[0,1],outputRange:[0,10*s.sy]})},
-        {rotate:sway.interpolate({inputRange:[0,1],outputRange:['-2deg','3deg']})}]}]}/>
-    {[[73,446],[347,409],[309,575],[50,558]].map(([x,y],i)=><Animated.Text key={i} pointerEvents="none"
-      style={[at(s,x,y,24,24),{color:i%2?'#fff9cf':'#ffe693',fontSize:18*s.sx,
-        textShadowColor:'#ffffff',textShadowRadius:7,
-        opacity:float.interpolate({inputRange:[0,.5,1],outputRange:i%2?[.15,.9,.15]:[.75,.18,.75]})}]}>✦</Animated.Text>)}
-    <Hud s={s}/>
-    <Tap s={s} x={17} y={109} w={401} h={70} onPress={()=>router.push('/season-pass')}
-      style={{borderRadius:22,overflow:'hidden',borderWidth:3,borderColor:'#ffe27e',
-        shadowColor:'#3f1359',shadowOpacity:.5,shadowRadius:8,elevation:7}}>
-      <LinearGradient colors={['#eeb8ff','#9b33de','#421064']} style={{flex:1}}/>
-      <View pointerEvents="none" style={{position:'absolute',left:12,right:12,top:3,height:2,backgroundColor:'#ffffffaa'}}/>
+    
+    <Animated.Image source={images.gh_home_balloon} resizeMode="contain"
+      style={[at(s,12,178,151,170) as ImageStyle,{transform:[
+        {translateY:sway.interpolate({inputRange:[0,1],outputRange:[0,9*s.sy]})},
+        {rotate:sway.interpolate({inputRange:[0,1],outputRange:['-2deg','2deg']})}]}]}/>
+    <Art s={s} source={images.gh_home_logo_v4} x={159} y={178} w={248} h={124} fit="contain"/>
+    <Animated.Image source={art.island} resizeMode="contain"
+      style={[at(s,-18,255,471,402) as ImageStyle,{transform:[
+        {translateY:float.interpolate({inputRange:[0,1],outputRange:[0,11*s.sy]})}]}]}/>
+    <Sparkles s={s}/>
+    <HomeHud s={s} skin={p.selectedSkin} coins={p.coins} gems={p.gems}/>
+    <Tap s={s} x={28} y={93} w={379} h={73} onPress={()=>router.push('/season-pass')}
+      style={{borderRadius:20,borderWidth:3,borderColor:'#fff0ad',overflow:'hidden',
+        shadowColor:'#2f376f',shadowOpacity:.5,shadowRadius:8,elevation:7}}>
+      <LinearGradient colors={['#56eced','#0c979d','#0d537a']} style={{flex:1}}/>
+      <View pointerEvents="none" style={{position:'absolute',top:4,left:12,right:12,
+        height:2,backgroundColor:'#ffffffcc'}}/>
+      <Image source={images.gh_home_season_icon} resizeMode="contain"
+        style={{position:'absolute',left:6,top:2,width:75*s.sx,height:67*s.sy}}/>
+      <Text style={{position:'absolute',left:89*s.sx,top:12*s.sy,
+        fontFamily:gameFonts.display,fontSize:25*s.sx,color:'#fff1b3',
+        textShadowColor:'#603214',textShadowRadius:3}}>SEASON PASS</Text>
+      <View style={{position:'absolute',left:90*s.sx,top:49*s.sy,width:241*s.sx,
+        height:13*s.sy,borderRadius:8,backgroundColor:'#072f51',borderWidth:1,
+        borderColor:'#fff1b5',overflow:'hidden'}}>
+        <LinearGradient colors={['#92fff3','#0ccde1','#0a8fc3']}
+          style={{width:`${Math.min(100,p.level*5)}%`,height:'100%'}}/>
+      </View>
+      <Text style={{position:'absolute',right:13,top:18*s.sy,color:'#fff3c2',
+        fontFamily:gameFonts.bold,fontSize:24*s.sx}}>›</Text>
     </Tap>
-    <Art s={s} source={images.gh_home_season_icon} x={28} y={115} w={72} h={61} fit="contain"/>
-    <Label s={s} text="Season Pass" x={108} y={127} w={246} h={34} size={24}/>
-    <Label s={s} text="›" x={363} y={127} w={29} h={33} size={31}/>
-    {[[images.gh_icon_daily,'Daily','/rewards'],[images.gh_home_mystery_chest_v2,'Mystery','/rewards'],
-      [images.gh_icon_events,'Events','/more']].map(([source,title,route],i)=><Tap key={title as string}
-        s={s} x={125+i*100} y={189} w={94} h={69} onPress={()=>router.push(route as any)}
-        style={{borderWidth:2,borderColor:'#ffe9a2',borderRadius:16,overflow:'hidden',
-          alignItems:'center',justifyContent:'center',shadowColor:'#072247',shadowOpacity:.4,elevation:5}}>
-        <LinearGradient colors={['#fffaf0','#ecf5ed','#9ce8ee']} style={{position:'absolute',width:'100%',height:'100%'}}/>
-        <Image source={source as any} resizeMode="contain" style={{width:43*s.sx,height:40*s.sy}}/>
-        <Text style={{fontSize:11*s.sx,fontWeight:'900',fontFamily:gameFonts.bold,color:'#143960'}}>{title as string}</Text>
-      </Tap>)}
-    <Art s={s} source={art.plate} x={33} y={549} w={368} h={105}/>
-    <Tap s={s} x={32} y={548} w={369} h={105} onPress={()=>router.push('/journey')}/>
-    <View style={[at(s,52,658,345,27),{backgroundColor:'#fff6d5',borderRadius:13,overflow:'hidden',borderWidth:2,borderColor:'#dca548',elevation:4}]}>
-      <LinearGradient colors={['#52e7ee','#0a7ed7']} style={{height:'100%',width:`${Math.max(3,(p.completedStages%30)/30*100)}%`}}/>
-    </View>
-    <Label s={s} text={`${p.completedStages%30}/30`} x={135} y={659} w={170} h={25} size={16}/>
-    {modes.map(([title,icon],i)=><Tap key={title} s={s} x={18+i*100} y={699} w={97} h={51}
-      onPress={()=>setMode(i)} style={{borderRadius:16,overflow:'hidden',
-        borderWidth:2,borderColor:mode===i?'#fff6b7':'#d7b47a',
-        flexDirection:'row',alignItems:'center',justifyContent:'center',elevation:4}}>
-      <LinearGradient colors={mode===i?['#fff3ac','#ffd426','#e79d0e']:['#fffdf4','#f3e5ca','#dfc596']}
+    <Reward s={s} x={347} y={309} source={images.ui_icon_daily_v3} title="Daily"
+      route="/rewards?kind=daily" active={p.lastDaily!==today()}/>
+    <Reward s={s} x={347} y={399} source={images.ui_icon_missions_v4} title="Missions"
+      route="/missions" active={claimableMissions(p).length>0}/>
+    <Reward s={s} x={347} y={489} source={images.ui_icon_events_v3} title="Events"
+      route="/more" active={false}/>
+    <GlossCard s={s} x={82} y={622} w={271} h={57}
+      colors={['#fffef4ef','#fff0d9ef','#b6e9e8ef']} border="#ffe5a2" radius={23}/>
+    <Tap s={s} x={83} y={622} w={269} h={57} onPress={()=>router.push('/journey')}>
+      <Image source={images.ui_icon_journey_v3} resizeMode="contain"
+        style={{position:'absolute',left:6*s.sx,top:5*s.sy,width:47*s.sx,height:46*s.sy}}/>
+      <Text style={{position:'absolute',left:53*s.sx,top:4*s.sy,width:208*s.sx,
+        textAlign:'center',fontFamily:gameFonts.display,fontSize:16*s.sx,color:'#af1882',
+        textShadowColor:'#fffdf6',textShadowRadius:2}}>PLAY THIS ISLAND ›</Text>
+      <Text numberOfLines={1} style={{position:'absolute',left:57*s.sx,top:25*s.sy,
+        width:202*s.sx,textAlign:'center',fontFamily:gameFonts.bold,
+        fontSize:10*s.sx,color:'#23465a'}}>LV {p.level} · {islands[island].name.toUpperCase()} · {p.islandProgress[island]??0}/30</Text>
+      <View style={{position:'absolute',left:60*s.sx,top:41*s.sy,width:194*s.sx,
+        height:10*s.sy,borderWidth:1,borderColor:'#cc9e55',borderRadius:10,
+        backgroundColor:'#fff9df',overflow:'hidden'}}>
+        <LinearGradient colors={['#9dfff4','#18d4e9','#058ab6']}
+          style={{width:`${xp}%`,height:'100%'}}/>
+      </View>
+    </Tap>
+    {modes.map(([title,icon],i)=><Tap key={title} s={s} x={18+i*100} y={692} w={97} h={69}
+      onPress={()=>setMode(i)} style={{borderRadius:17,overflow:'hidden',
+        borderWidth:2,borderColor:mode===i?'#fff5a5':'#d5a35a',
+        alignItems:'center',justifyContent:'center',elevation:5,
+        shadowColor:mode===i?'#ffc430':'#4b5c79',shadowOpacity:.5,shadowRadius:7}}>
+      <LinearGradient colors={mode===i?['#fff6b2','#ffdb53','#eea91c']:
+        ['#fffefa','#f9ebce','#e2ceaa']}
         style={{position:'absolute',width:'100%',height:'100%'}}/>
-      <Image source={icon} style={{width:22*s.sx,height:24*s.sy}} resizeMode="contain"/>
-      <Text style={{fontSize:12*s.sx,fontWeight:'900',fontFamily:gameFonts.bold,color:'#4c2d1b'}}>{title}</Text>
+      <Image source={icon} style={{width:60*s.sx,height:54*s.sy,marginTop:-8*s.sy}}
+        resizeMode="contain"/>
+      <Text style={{fontSize:12*s.sx,fontFamily:gameFonts.bold,color:'#243b4c',
+        marginTop:-10*s.sy}}>{title}</Text>
     </Tap>)}
-    <Tap s={s} x={24} y={765} w={387} h={75} onPress={go}
-      style={{borderRadius:29,overflow:'hidden',borderWidth:3,borderColor:'#fff7bd',elevation:9,
-        shadowColor:'#a6570c',shadowOpacity:.6,shadowRadius:10}}>
-      <LinearGradient colors={['#fffbd2','#ffe638','#ffbe05','#e89b0b']} style={{flex:1,justifyContent:'center',alignItems:'center'}}>
-        <View pointerEvents="none" style={{position:'absolute',top:3,left:20,right:20,height:2,backgroundColor:'#ffffffbc'}}/>
-        <Text style={{fontWeight:'900',fontFamily:gameFonts.display,fontSize:33*s.sx,color:'#45270d'}}>▷  PLAY</Text>
+    <Tap s={s} x={48} y={779} w={339} h={90} onPress={go}
+      style={{borderRadius:31,overflow:'hidden',borderWidth:3,borderColor:'#fff8bf',
+        shadowColor:'#ffc32a',shadowOpacity:.75,shadowRadius:15,elevation:10}}>
+      <LinearGradient colors={['#fffbbd','#ffe436','#ffc008','#e99205']}
+        style={{flex:1,alignItems:'center',justifyContent:'center'}}>
+        <View style={{position:'absolute',left:16,right:16,top:4,height:2,
+          backgroundColor:'#fffef5'}}/>
+        <Text style={{fontFamily:gameFonts.display,fontSize:43*s.sx,color:'#5a2f11',
+          textShadowColor:'#fff8d1',textShadowRadius:3}}>PLAY</Text>
       </LinearGradient>
     </Tap>
-    {[[25,'Create room'],[229,'Join by code']].map(([x,title])=><Tap key={title as string}
-      s={s} x={x as number} y={849} w={181} h={43} onPress={()=>router.push('/online?mode=room')}
-      style={{borderRadius:15,overflow:'hidden',borderWidth:2,borderColor:'#fff0b6',justifyContent:'center',elevation:4}}>
-      <LinearGradient colors={['#65d7ef','#138fd0','#0753a1']} style={{position:'absolute',width:'100%',height:'100%'}}/>
-      <Text style={{textAlign:'center',color:'white',fontWeight:'900',fontFamily:gameFonts.bold,fontSize:16*s.sx}}>{title}</Text>
-    </Tap>)}
     <BottomNav s={s}/>
   </>}</Scene>;
 }

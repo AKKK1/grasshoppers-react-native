@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Image, Pressable, Text, View} from 'react-native';
+import {Image, Linking, Pressable, Text, View} from 'react-native';
+import {router} from 'expo-router';
 import {Page, Pill} from '../ui/Design';
 import {images, islandArt} from '../game/assets';
 import {bombProps, flagProps, characters, islands} from '../game/catalog';
@@ -7,21 +8,71 @@ import {useGame} from '../game/store';
 import {selectedBombArt, selectedFlagArt} from '../game/equipment';
 import {PremiumCharacterCard, PremiumPanel, PremiumTabs, PremiumTitle} from '../ui/Premium';
 import {gameFonts} from '../ui/fonts';
+import {StoreOffer,useStoreContent} from '../game/storefront';
+import {CharacterAvatar} from '../ui/CharacterArt';
 
-type Tab='Featured'|'Characters'|'Boards'|'Bombs'|'Flags';
-const tabs:Tab[]=['Featured','Characters','Boards','Bombs','Flags'];
+type Tab='Featured'|'Characters'|'Boards'|'Bombs'|'Flags'|'Gold'|'Passes';
+const tabs:Tab[]=['Featured','Characters','Boards','Bombs','Flags','Gold','Passes'];
+function OfferTile({offer,onPress}:{offer:StoreOffer;onPress:()=>void}){
+  const art=offer.asset==='coin'?images.gh_figma_coin:offer.asset==='diamond'?
+    images.gh_figma_diamond_v2:offer.asset==='pass'?images.gh_home_season_icon:
+      images.gh_home_mystery_chest_v2;
+  return <PremiumPanel tone="ivory" style={{width:'48%'}}>
+    <Image source={offer.imageUrl?{uri:offer.imageUrl}:art} resizeMode="contain"
+      style={{width:'100%',height:105}}/>
+    <Text numberOfLines={2} style={{color:'#402c22',fontFamily:gameFonts.bold,
+      fontSize:14,height:36,textAlign:'center'}}>{offer.title}</Text>
+    <Text numberOfLines={2} style={{color:'#765d46',fontSize:11,height:32,
+      textAlign:'center'}}>{offer.description}</Text>
+    <Pill title={offer.priceLabel} onPress={onPress} style={{height:35}}/>
+  </PremiumPanel>;
+}
 export default function Shop(){
   const {state,dispatch}=useGame(),p=state.profile;
   const [tab,setTab]=useState<Tab>('Featured');
+  const [page,setPage]=useState(0),[shopMessage,setShopMessage]=useState('');
+  const content=useStoreContent();
+  const offer=(id:string)=>content.offers.find(item=>item.id===id);
+  const allCharacters=characters.slice(2);
+  const count=tab==='Characters'?allCharacters.length:tab==='Boards'?islands.length:
+    tab==='Bombs'?bombProps.length:tab==='Flags'?flagProps.length:0;
+  const pages=Math.ceil(count/6);
+  const preview=()=>setShopMessage('Store checkout opens when the App Store and Google Play product IDs are connected.');
   const characterCards=<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
-    {characters.slice(2).map(c=><PremiumCharacterCard key={c.id} id={c.id} name={c.name} role={c.role}
+    {allCharacters.slice(page*6,(page+1)*6).map(c=><PremiumCharacterCard key={c.id} id={c.id} name={c.name} role={c.role}
       action={p.ownedSkins.includes(c.id)?'OWNED':c.price.toLocaleString()}
       currency={p.ownedSkins.includes(c.id)?undefined:c.currency}
       onPress={()=>dispatch({type:'buySkin',id:c.id})}/>)}
   </View>;
   return <Page title="Shop" active="Shop">
-    <PremiumTabs tabs={tabs} selected={tab} onSelect={setTab}/>
+    <PremiumTabs tabs={tabs} selected={tab} onSelect={next=>{setTab(next);setPage(0)}}/>
+    {pages>1&&<View style={{flexDirection:'row',justifyContent:'space-between',
+      alignItems:'center',marginBottom:9}}>
+      <Pressable disabled={page===0} onPress={()=>setPage(page-1)}
+        style={{opacity:page===0?.4:1,backgroundColor:'#0d4670',borderRadius:10,
+          paddingHorizontal:15,paddingVertical:2}}><Text style={{color:'#fff0b0',fontSize:22}}>‹</Text></Pressable>
+      <Text style={{fontFamily:gameFonts.bold,color:'#fff0bd',fontSize:13}}>
+        {tab.toUpperCase()} · {page+1}/{pages}</Text>
+      <Pressable disabled={page>=pages-1} onPress={()=>setPage(page+1)}
+        style={{opacity:page>=pages-1?.4:1,backgroundColor:'#0d4670',borderRadius:10,
+          paddingHorizontal:15,paddingVertical:2}}><Text style={{color:'#fff0b0',fontSize:22}}>›</Text></Pressable>
+    </View>}
     {tab==='Featured'&&<>
+      <PremiumPanel tone="navy">
+        <View style={{flexDirection:'row',alignItems:'center'}}>
+          <Image source={images.gh_home_mystery_chest_v2}
+            style={{width:112,height:104}} resizeMode="contain"/>
+          <View style={{flex:1,marginLeft:5}}>
+            <Text style={{fontFamily:gameFonts.display,fontSize:23,color:'#ffe593',
+              textShadowColor:'#d97d2b',textShadowRadius:5}}>VIP Island Bundle</Text>
+            <Text style={{color:'#c8f3fa',fontSize:11,marginTop:3}}>
+              {offer('vip_bundle')?.description??'Battle Pass + 500 Diamonds + 2,500 Gold'}</Text>
+            <Text style={{color:'#fff3c9',fontFamily:gameFonts.bold,fontSize:14,marginTop:7}}>{offer('vip_bundle')?.priceLabel??'$7.99'}</Text>
+          </View>
+        </View>
+        <Pill title="VIEW SPECIAL OFFER" onPress={()=>router.push('/offer')}
+          style={{height:42,marginTop:8}}/>
+      </PremiumPanel>
       <PremiumPanel tone="navy">
         <View style={{flexDirection:'row',alignItems:'center',marginBottom:8}}>
           <Image source={images.gh_home_season_icon} style={{width:82,height:78}} resizeMode="contain"/>
@@ -40,37 +91,86 @@ export default function Shop(){
           <Text style={{color:'#d8f8ff',fontWeight:'900'}}>✧ Free</Text>
           <Text style={{color:'white'}}>Gold  ·  Gems  ·  Rewards</Text>
         </View>
-        <Pill title={p.battlePass?'ACTIVATED':'BUY BATTLE PASS · ◆ 900'}
-          onPress={()=>dispatch({type:'battlePass'})} style={{height:42}}/>
+        <Pill title={p.battlePass?'ACTIVATED':`BATTLE PASS · ${offer('battle_pass')?.priceLabel??'$4.99'}`}
+          onPress={()=>router.push('/offer')} style={{height:42}}/>
+      </PremiumPanel>
+      <PremiumPanel tone="ivory">
+        <View style={{flexDirection:'row',alignItems:'center'}}>
+          <Image source={images.gh_figma_diamond_v2} style={{width:65,height:65}} resizeMode="contain"/>
+          <View style={{flex:1,marginLeft:7}}>
+            <Text style={{fontWeight:'900',fontSize:19,color:'#3c315c'}}>500 Diamonds</Text>
+            <Text style={{fontSize:12,color:'#665472'}}>Store pack · {offer('diamonds_500')?.priceLabel??'$4.99'}</Text>
+          </View>
+        </View>
+        <Pill title="VIEW OFFER" onPress={()=>router.push('/offer')}
+          kind="violet" style={{height:39,marginTop:6}}/>
       </PremiumPanel>
       <PremiumTitle title="Island heroes" light/>
-      {characterCards}
+      <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
+        {characters.slice(2,6).map(c=><PremiumCharacterCard key={c.id} id={c.id}
+          name={c.name} role={c.role}
+          action={p.ownedSkins.includes(c.id)?'OWNED':c.price.toLocaleString()}
+          currency={p.ownedSkins.includes(c.id)?undefined:c.currency}
+          onPress={()=>dispatch({type:'buySkin',id:c.id})}/>)}
+      </View>
+      <Pill title="SEE ALL CHARACTERS" kind="cream" onPress={()=>setTab('Characters')}
+        style={{height:42,marginBottom:12}}/>
+      <PremiumPanel tone="navy">
+        <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
+          {content.shareReward.imageUrl?<Image source={{uri:content.shareReward.imageUrl}}
+            resizeMode="contain" style={{width:72,height:78}}/>:
+            <CharacterAvatar id={(characters.find(c=>c.id===content.shareReward.characterId)?.id??'courier')}
+              size={72}/>}
+          <View style={{flex:1}}>
+            <Text style={{fontFamily:gameFonts.display,color:'#fff0b6',fontSize:19}}>
+              {content.shareReward.title}</Text>
+            <Text style={{color:'#c7edf3',fontSize:11,marginTop:4}}>
+              {content.shareReward.description}</Text>
+          </View>
+        </View>
+        <Pill title={content.shareReward.enabled?'SHARE ON FACEBOOK':'FACEBOOK REWARD · COMING SOON'}
+          kind="blue" onPress={async()=>{
+            if(!content.shareReward.enabled||!/^https:\/\//.test(content.shareReward.facebookShareUrl)){
+              setShopMessage('Facebook sharing needs a configured URL and reward verification.');return;}
+            await Linking.openURL(content.shareReward.facebookShareUrl);
+            setShopMessage('Share opened. The reward will unlock after the server verifies the post.');
+          }} style={{height:41,marginTop:10}}/>
+      </PremiumPanel>
     </>}
     {tab==='Characters'&&characterCards}
-    {tab==='Boards'&&islands.map((island,i)=><PremiumPanel key={island.name} tone="ivory">
-      <View style={{flexDirection:'row',alignItems:'center'}}>
-      <Image source={islandArt[i].island} style={{width:88,height:100}} resizeMode="contain"/>
-      <View style={{flex:1,marginLeft:8}}>
-        <Text style={{fontWeight:'900',fontSize:15,color:'#4c301d'}}>{island.name}</Text>
-        <Text style={{fontSize:11,color:'#71573f',marginBottom:8}}>Buy for 1,000 gold or clear stage 30</Text>
-        <Pill title={p.ownedBoards.includes(i)?'OWNED':'BUY · 1,000'}
-          onPress={()=>dispatch({type:'buyBoard',island:i})} style={{height:33}}/>
-      </View>
-      </View>
-    </PremiumPanel>)}
-    {(tab==='Bombs'||tab==='Flags')&&(tab==='Bombs'?bombProps:flagProps).map(item=>{
+    {tab==='Boards'&&<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
+      {islands.slice(page*6,(page+1)*6).map((island,index)=><PremiumPanel key={island.name} tone="ivory"
+        style={{width:'48%'}}>
+        <Image source={islandArt[page*6+index].island} style={{width:'100%',height:115}} resizeMode="contain"/>
+        <Text numberOfLines={2} style={{fontWeight:'900',fontSize:14,color:'#4c301d',
+          textAlign:'center',height:38}}>{island.name}</Text>
+        <Text style={{fontSize:10,color:'#71573f',textAlign:'center',marginBottom:7}}>
+          1,000 gold or stage 30</Text>
+        <Pill title={p.ownedBoards.includes(page*6+index)?'OWNED':'BUY · 1,000'}
+          onPress={()=>dispatch({type:'buyBoard',island:page*6+index})} style={{height:34,width:'100%'}}/>
+      </PremiumPanel>)}
+    </View>}
+    {(tab==='Bombs'||tab==='Flags')&&<View style={{flexDirection:'row',
+      flexWrap:'wrap',justifyContent:'space-between'}}>
+      {(tab==='Bombs'?bombProps:flagProps).slice(page*6,(page+1)*6).map(item=>{
       const kind=tab==='Bombs'?'bomb':'flag',owned=p[kind==='bomb'?'ownedBombs':'ownedFlags'].includes(item.id);
-      return <PremiumPanel key={item.id} tone="ivory"><View style={{flexDirection:'row',alignItems:'center'}}>
+      return <PremiumPanel key={item.id} tone="ivory" style={{width:'48%'}}>
         <Image source={kind==='bomb'?selectedBombArt(item.id):selectedFlagArt(item.id)}
-          style={{width:70,height:75}} resizeMode="contain"/>
-        <View style={{flex:1,marginLeft:8}}>
-          <Text style={{fontWeight:'900',fontSize:16,color:'#4c301d'}}>{item.name}</Text>
-          <Text style={{color:'#785e41',fontSize:11,marginBottom:5}}>Classic and ranked loadout</Text>
+          style={{width:'100%',height:105}} resizeMode="contain"/>
+          <Text numberOfLines={2} style={{fontWeight:'900',fontSize:14,color:'#4c301d',
+            textAlign:'center',height:38}}>{item.name}</Text>
+          <Text style={{color:'#785e41',fontSize:10,marginBottom:7}}>Classic · Ranked · 2v2</Text>
           <Pill title={owned?'OWNED':`BUY · ${item.price}`}
-            onPress={()=>dispatch({type:'buyProp',kind,id:item.id})} style={{height:32}}/>
-        </View>
-      </View></PremiumPanel>;
-    })}
+            onPress={()=>dispatch({type:'buyProp',kind,id:item.id})}
+            style={{height:34,width:'100%'}}/>
+      </PremiumPanel>;
+    })}</View>}
+    {(tab==='Gold'||tab==='Passes')&&<View style={{flexDirection:'row',flexWrap:'wrap',
+      justifyContent:'space-between'}}>
+      {content.offers.filter(item=>tab==='Passes'?item.section==='Memberships':
+        item.section==='Gold'||item.section==='Currency')
+        .map(item=><OfferTile key={item.id} offer={item} onPress={preview}/>)}
+    </View>}
     <PremiumPanel tone="ivory" style={{marginTop:6,marginBottom:20}}>
       <Pressable onPress={()=>dispatch({type:'daily'})}>
         <Text style={{fontWeight:'900',color:'#4c301d',fontSize:17}}>✦ Daily bonus</Text>
@@ -78,5 +178,7 @@ export default function Shop(){
       </Pressable>
     </PremiumPanel>
     {state.message&&<Text style={{color:'#fff3b5',fontWeight:'900',textAlign:'center',marginBottom:20}}>{state.message}</Text>}
+    {!!shopMessage&&<Text style={{color:'#fff3b5',fontFamily:gameFonts.bold,
+      textAlign:'center',marginBottom:16}}>{shopMessage}</Text>}
   </Page>;
 }
