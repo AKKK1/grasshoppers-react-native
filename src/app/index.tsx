@@ -112,12 +112,12 @@ export default function Home(){
     <Art s={s} source={art.bg} x={0} y={0} w={435} h={975}/>
     
     <Animated.Image source={images.gh_home_balloon} resizeMode="contain"
-      style={[at(s,12,178,151,170) as ImageStyle,{transform:[
+      style={[at(s,-18,190,151,170) as ImageStyle,{transform:[
         {translateY:sway.interpolate({inputRange:[0,1],outputRange:[0,9*s.sy]})},
         {rotate:sway.interpolate({inputRange:[0,1],outputRange:['-2deg','2deg']})}]}]}/>
-    <Art s={s} source={images.gh_home_logo_v4} x={159} y={178} w={248} h={124} fit="contain"/>
+    <Art s={s} source={images.gh_home_logo_v4} x={280} y={178} w={198} h={62} fit="contain"/>
     <Animated.Image source={art.island} resizeMode="contain"
-      style={[at(s,-18,255,471,402) as ImageStyle,{transform:[
+      style={[at(s,-18,235,471,402) as ImageStyle,{transform:[
         {translateY:float.interpolate({inputRange:[0,1],outputRange:[0,11*s.sy]})}]}]}/>
     <Sparkles s={s}/>
     <HomeHud s={s} skin={p.selectedSkin} coins={p.coins} gems={p.gems}/>
@@ -141,11 +141,11 @@ export default function Home(){
       <Text style={{position:'absolute',right:13,top:18*s.sy,color:'#fff3c2',
         fontFamily:gameFonts.bold,fontSize:24*s.sx}}>›</Text>
     </Tap>
-    <Reward s={s} x={347} y={309} source={images.ui_icon_daily_v3} title="Daily"
+    <Reward s={s} x={347} y={259} source={images.ui_icon_daily_v3} title="Daily"
       route="/rewards?kind=daily" active={p.lastDaily!==today()}/>
-    <Reward s={s} x={347} y={399} source={images.ui_icon_missions_v4} title="Missions"
+    <Reward s={s} x={347} y={349} source={images.ui_icon_missions_v4} title="Missions"
       route="/missions" active={claimableMissions(p).length>0}/>
-    <Reward s={s} x={347} y={489} source={images.ui_icon_events_v3} title="Events"
+    <Reward s={s} x={347} y={439} source={images.ui_icon_events_v3} title="Events"
       route="/more" active={false}/>
     <GlossCard s={s} x={82} y={622} w={271} h={57}
       colors={['#fffef4ef','#fff0d9ef','#b6e9e8ef']} border="#ffe5a2" radius={23}/>
