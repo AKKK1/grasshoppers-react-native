@@ -1,0 +1,9 @@
+[build]
+  command = "npx expo export -p web"
+  publish = "dist"
+
+[build.environment]
+  # These are non-secret server defaults ("default", a port, and a local host).
+  # Netlify scans their common values across source and dependency metadata.
+  # Keep scanning enabled for actual credentials such as REDIS_PASSWORD and API_TOKEN.
+  SECRETS_SCAN_OMIT_KEYS = "REDIS_USERNAME,API_PORT,API_HOST"
