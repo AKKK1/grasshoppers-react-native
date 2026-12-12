@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {Pressable, Text, View} from 'react-native';
+import {Pressable, View} from 'react-native';
+import {Text} from '../ui/language';
 import {Page, Panel, txt} from '../ui/Design';
 import {CharacterAvatar} from '../ui/CharacterArt';
 import {RankEntry, LeaderboardScope, fetchLeaderboard, rankApiConfigured} from '../game/rankApi';

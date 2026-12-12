@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Image, Pressable, ScrollView, Text, View} from 'react-native';
+import {Image, Pressable, ScrollView, View} from 'react-native';
+import {Text} from '../ui/language';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import {at, Scene, SceneSize} from '../ui/Design';

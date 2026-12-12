@@ -1,5 +1,6 @@
 import React, {useEffect, useState} from 'react';
-import {Animated, Image, ImageStyle, Text, View} from 'react-native';
+import {Animated, Image, ImageStyle, View} from 'react-native';
+import {Text} from '../ui/language';
 import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import {Art, BottomNav, Scene, SceneSize, Tap, at} from '../ui/Design';

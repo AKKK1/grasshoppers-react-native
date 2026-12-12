@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Image, Text, View} from 'react-native';
+import {Image, View} from 'react-native';
+import {Text} from '../ui/language';
 import {router,useLocalSearchParams} from 'expo-router';
 import {Art, Hud, Label, Pill, Scene, Tap, at} from '../ui/Design';
 import {images, islandArt} from '../game/assets';

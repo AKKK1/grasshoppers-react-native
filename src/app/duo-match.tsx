@@ -1,5 +1,6 @@
 import React, {useEffect, useRef, useState} from 'react';
-import {Animated, Image, Pressable, Switch, Text, View} from 'react-native';
+import {Animated, Image, Pressable, Switch, Text as NativeText, View} from 'react-native';
+import {Text} from '../ui/language';
 import {router} from 'expo-router';
 import {Art, Label, Scene, at} from '../ui/Design';
 import {images, islandArt, tileArt} from '../game/assets';
@@ -140,10 +141,10 @@ export default function DuoMatch(){
               style={{width:tile*.85,height:tile*.85}}/>}
             {cell.exploded&&<Image source={bombArt} resizeMode="contain"
               style={{width:tile*.9,height:tile*.9}}/>}
-            {cell.status==='revealed'&&!cell.exploded&&cell.count>0&&<Text
+            {cell.status==='revealed'&&!cell.exploded&&cell.count>0&&<NativeText
               style={{fontSize:Math.max(10,tile*.54),fontFamily:gameFonts.bold,
                 color:numberColors[Math.min(cell.count,6)],textShadowColor:'#061124',
-                textShadowRadius:2}}>{cell.count}</Text>}
+                textShadowRadius:2}}>{cell.count}</NativeText>}
           </Pressable>)}
           {!snapshot.progress.centerUnlocked&&<View pointerEvents="none" style={{position:'absolute',
             left:0,top:10*tile,width,height:6*tile,backgroundColor:'#07152bb9',

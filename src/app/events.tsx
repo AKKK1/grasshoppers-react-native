@@ -1,5 +1,6 @@
 import React from 'react';
-import {Image,Text,View} from 'react-native';
+import {Image, View} from 'react-native';
+import {Text} from '../ui/language';
 import {router} from 'expo-router';
 import {Page,Panel,Pill,txt} from '../ui/Design';
 import {images,islandArt} from '../game/assets';

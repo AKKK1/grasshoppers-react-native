@@ -1,5 +1,6 @@
 import React, {ReactNode, useEffect, useRef, useState} from 'react';
-import {Animated, Easing, Image, ImageSourcePropType, ImageStyle, Pressable, ScrollView, Text, View, ViewStyle} from 'react-native';
+import {Animated, Easing, Image, ImageSourcePropType, ImageStyle, Pressable, ScrollView, View, ViewStyle} from 'react-native';
+import {Text} from './language';
 import {LinearGradient} from 'expo-linear-gradient';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {router} from 'expo-router';

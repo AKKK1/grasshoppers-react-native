@@ -1,5 +1,6 @@
 import React from 'react';
-import {Text} from 'react-native';
+import {} from 'react-native';
+import {Text} from '../ui/language';
 import {Page,Panel,txt} from '../ui/Design';
 
 const sections:[string,string][]=[

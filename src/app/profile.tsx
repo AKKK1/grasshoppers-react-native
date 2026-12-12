@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Image, Share, Text, View} from 'react-native';
+import {Image, Share, View} from 'react-native';
+import {Text} from '../ui/language';
 import {LinearGradient} from 'expo-linear-gradient';
 import * as Clipboard from 'expo-clipboard';
 import {router} from 'expo-router';

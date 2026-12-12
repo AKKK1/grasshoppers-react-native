@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Pressable, Switch, Text, TextInput, View} from 'react-native';
+import {Pressable, Switch, TextInput, View} from 'react-native';
+import {Text} from '../ui/language';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Page, Panel, Pill, txt} from '../ui/Design';
 import {useGame} from '../game/store';
@@ -8,6 +9,7 @@ export default function Settings(){
   const {fromMatch}=useLocalSearchParams<{fromMatch?:string}>();
   const {state,dispatch}=useGame(),p=state.profile;
   const [name,setName]=useState(p.displayName);
+  const [languageOpen,setLanguageOpen]=useState(false);
   const level=(title:string,key:'musicVolume'|'effectsVolume'|'vfxLevel')=><View
     style={{marginTop:14}}>
     <View style={{flexDirection:'row',justifyContent:'space-between'}}>
@@ -35,6 +37,28 @@ export default function Settings(){
         trackColor={{false:'#314867',true:'#39adba'}} thumbColor={p[key]?'#ffe28d':'#a9b6c7'}/>
     </View>;
   return <Page title="Settings">
+    <Panel>
+      <Pressable accessibilityRole="button" accessibilityState={{expanded:languageOpen}}
+        onPress={()=>setLanguageOpen(open=>!open)}
+        style={{minHeight:46,borderRadius:13,borderWidth:2,
+          borderColor:'#fff0a2',backgroundColor:'#15446c',paddingHorizontal:13,
+          flexDirection:'row',alignItems:'center',justifyContent:'space-between'}}>
+        <Text style={{color:'white',fontWeight:'900',fontSize:16}}>
+          {p.language==='ka'?'ქართული':p.language==='ru'?'РУССКИЙ':'ENGLISH'}</Text>
+        <Text style={{color:'#ffe5a1',fontSize:18}}>{languageOpen?'⌃':'⌄'}</Text>
+      </Pressable>
+      {languageOpen&&<View style={{gap:7,marginTop:8}}>
+        {([['en','ENGLISH'],['ka','ქართული'],['ru','РУССКИЙ']] as const).map(([language,label])=><Pressable
+          key={language} accessibilityRole="button" accessibilityState={{selected:p.language===language}}
+          onPress={()=>{dispatch({type:'setLanguage',language});setLanguageOpen(false)}}
+          style={{minHeight:42,borderRadius:11,borderWidth:2,
+            borderColor:p.language===language?'#fff0a2':'#74cfdf',
+            backgroundColor:p.language===language?'#b27416':'#15446c',
+            alignItems:'center',justifyContent:'center'}}>
+          <Text style={{color:'white',fontWeight:'900',fontSize:16}}>{label}</Text>
+        </Pressable>)}
+      </View>}
+    </Panel>
     <Panel><Text style={txt(18)}>Sound & feedback</Text>
       {row('Music','Background soundtrack', 'musicEnabled')}
       {row('Sound effects','Moves and rewards', 'soundEffectsEnabled')}

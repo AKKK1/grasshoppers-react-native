@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useMemo, useRef, useState} from 'react';
-import {Animated, Easing, Image, Platform, Text, View} from 'react-native';
+import {Animated, Easing, Image, Platform, View} from 'react-native';
+import {Text} from '../ui/language';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Page, Panel, Pill, txt} from '../ui/Design';
 import {Bonus} from '../game/catalog';

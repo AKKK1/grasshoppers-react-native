@@ -1,5 +1,6 @@
 import React from 'react';
-import {Image, Pressable, Text} from 'react-native';
+import {Image, Pressable} from 'react-native';
+import {Text} from '../ui/language';
 import {router} from 'expo-router';
 import {Page, Panel, txt} from '../ui/Design';
 import {images} from '../game/assets';

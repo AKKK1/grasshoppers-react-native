@@ -1,6 +1,7 @@
 // ეს ფაილი აწყობს მატჩის ეკრანს: დაფას, შეხებებს, ანიმაციებსა და ფანჯრებს. თამაშის მდგომარეობა და წესები ცალკე მოდულებიდან მოდის.
 import React, {memo, useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
-import {Animated, Easing, Image, Pressable, Switch, Text, View} from 'react-native';
+import {Animated, Easing, Image, Pressable, Switch, Text as NativeText, View} from 'react-native';
+import {Text} from '../ui/language';
 import {router, useFocusEffect} from 'expo-router';
 import {useAudioPlayer} from 'expo-audio';
 import * as Haptics from 'expo-haptics';
@@ -101,9 +102,9 @@ const Tile=memo(function Tile({cell,size,closed,opened,flagImage,bombImage,onOpe
       style={{minWidth:size*.64,height:size*.70,borderRadius:size*.12,
         backgroundColor:'#071928c9',borderWidth:1,borderColor:'#d9efff44',
         alignItems:'center',justifyContent:'center'}}>
-      <Text style={{fontSize:size*.58,lineHeight:size*.67,
+      <NativeText style={{fontSize:size*.58,lineHeight:size*.67,
         fontWeight:'900',color:numberColors[Math.min(8,cell.count)],
-        textShadowColor:'#000',textShadowRadius:2}}>{cell.count}</Text>
+        textShadowColor:'#000',textShadowRadius:2}}>{cell.count}</NativeText>
     </View>}
   </Pressable>;
 });

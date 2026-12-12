@@ -1,5 +1,6 @@
 import React, {useState} from 'react';
-import {Image, Pressable, Text, View} from 'react-native';
+import {Image, Pressable, View} from 'react-native';
+import {Text} from '../ui/language';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Page, Pill} from '../ui/Design';
 import {images, islandArt} from '../game/assets';

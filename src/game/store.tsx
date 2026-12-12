@@ -8,10 +8,14 @@ import {DailyStats,MissionId,dailyMissions,emptyDailyStats,localDate,missionProg
 import {rankApiConfigured, submitRankedResult} from './rankApi';
 import {passRequiredLevel,passTierCount,unlockedPassTiers} from './pass';
 import {currentIslandIndex,islandOrderVersion,oldIslandIndex} from './islandOrder';
+import {findPromoCode,testPromosEnabled} from './promos';
+import {GameLanguage,LanguageContext} from '../ui/language';
 
 export type Profile = {
   playerCode:string; displayName:string; nameChangesUsed:number;nameCards:number;
+  language:GameLanguage;
   coins:number; gems:number; xp:number; level:number; completedStages:number;islandProgress:number[];
+  redeemedPromoCodes:string[];
   islandOrderVersion:number;
   stageStars:number[][];
   wins:number; losses:number; fastestWin:number|null; selectedSkin:CharacterId;
@@ -42,7 +46,9 @@ export type Profile = {
 type State = {ready:boolean; profile:Profile; match:Match|null; message:string|null};
 const initialProfile:Profile = {
   playerCode:'',displayName:'Explorer',nameChangesUsed:0,nameCards:0,
-  coins:66600,gems:4570,xp:2000,level:11,completedStages:0,
+  language:'en',
+  coins:5000,gems:100,xp:0,level:1,completedStages:0,
+  redeemedPromoCodes:[],
   islandOrderVersion,
   islandProgress:Array(islands.length).fill(0),wins:0,losses:0,
   monthlyWins:{},bestMonthlyWins:0,dailyLoginTotal:0,dailyLoginStreak:0,
@@ -75,6 +81,8 @@ type Action =
   | {type:'goldRevive'} | {type:'classicAdRevive'} | {type:'declineClassicRevive'}
   | {type:'doubleClassicCoins'}
   | {type:'doubleOfflineXp'} | {type:'setDisplayName';name:string} | {type:'buyNameCard'}
+  | {type:'redeemPromo';code:string}
+  | {type:'setLanguage';language:GameLanguage}
   | {type:'retry'}
   | {type:'rankSync';matchId:number;rating:number;delta:number}
   | {type:'tick'} | {type:'exit'} | {type:'surrender'} | {type:'clearMessage'}
@@ -188,6 +196,17 @@ function reducer(state:State,action:Action):State {
       (!state.match||state.match.mode==='event'&&state.match.ended&&state.match.awarded)?
       {...state,match:createMatch('event',p.selectedSkin,1,p.eventWins+1,'medium',[]),message:null}:state;
     case 'completeTutorial':return {...state,profile:{...p,tutorialSeen:true}};
+    case 'setLanguage':return {...state,profile:{...p,language:action.language}};
+    case 'redeemPromo': {
+      if(!testPromosEnabled)return {...state,message:'Promo codes are unavailable in this build'};
+      const promo=findPromoCode(action.code);
+      if(!promo)return {...state,message:'Invalid promo code'};
+      if(p.redeemedPromoCodes.includes(promo.code))
+        return {...state,message:'This promo code was already used'};
+      return {...state,profile:{...p,coins:p.coins+promo.coins,gems:p.gems+promo.gems,
+        redeemedPromoCodes:[...p.redeemedPromoCodes,promo.code]},
+        message:`Promo claimed: +${promo.coins.toLocaleString()} gold · +${promo.gems.toLocaleString()} diamonds`};
+    }
     case 'setDisplayName': {
       const name=action.name.trim().replace(/\s+/g,' ');
       if(name.length<3||name.length>20)return {...state,message:'Name must be 3–20 characters'};
@@ -419,6 +438,10 @@ export function GameProvider({children}:{children:React.ReactNode}) {
       const migratedMatch=restoredMatch&&legacyOrder?{
         ...restoredMatch,island:currentIslandIndex(restoredMatch.island)}:restoredMatch;
       dispatch({type:'boot',profile:{...initialProfile,...saved?.profile,
+        language:saved?.profile?.language==='ka'||saved?.profile?.language==='ru'?
+          saved.profile.language:'en',
+        redeemedPromoCodes:Array.isArray(saved?.profile?.redeemedPromoCodes)?
+          saved.profile.redeemedPromoCodes:[],
         islandOrderVersion,
         ownedBoards:[...new Set([0,...ownedBoards])],
         selectedBoard:ownedBoards.includes(selectedBoard)?selectedBoard:0,
@@ -488,6 +511,8 @@ export function GameProvider({children}:{children:React.ReactNode}) {
     const timer=setInterval(()=>dispatch({type:'tick'}),1000);return()=>clearInterval(timer);},
     [matchId,matchEnded]);
   const value=useMemo(()=>({state,dispatch}),[state]);
-  return <GameContext.Provider value={value}>{children}</GameContext.Provider>;
+  return <GameContext.Provider value={value}>
+    <LanguageContext.Provider value={state.profile.language}>{children}</LanguageContext.Provider>
+  </GameContext.Provider>;
 }
 export function useGame() {const value=useContext(GameContext);if(!value)throw Error('GameProvider missing');return value;}

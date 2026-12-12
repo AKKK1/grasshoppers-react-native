@@ -1,5 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react';
-import {Image, Pressable, Share, Text, TextInput, View} from 'react-native';
+import {Image, Pressable, Share, TextInput, View} from 'react-native';
+import {Text} from '../ui/language';
 import {router,useLocalSearchParams} from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import {Page, Panel, Pill, txt} from '../ui/Design';

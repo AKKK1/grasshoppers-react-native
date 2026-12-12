@@ -1,5 +1,6 @@
 import React,{useState} from 'react';
-import {Text,View} from 'react-native';
+import {View} from 'react-native';
+import {Text} from '../ui/language';
 import {Page, Panel, Pill, txt} from '../ui/Design';
 import {useGame} from '../game/store';
 
