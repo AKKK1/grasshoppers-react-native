@@ -1,5 +1,5 @@
 import React from 'react';
-import {Switch, Text, View} from 'react-native';
+import {Pressable, Switch, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Page, Panel, Pill, txt} from '../ui/Design';
 import {useGame} from '../game/store';
@@ -7,7 +7,22 @@ import {useGame} from '../game/store';
 export default function Settings(){
   const {fromMatch}=useLocalSearchParams<{fromMatch?:string}>();
   const {state,dispatch}=useGame(),p=state.profile;
-  const row=(title:string,description:string,key:'musicEnabled'|'soundEffectsEnabled'|'hapticsEnabled')=>
+  const level=(title:string,key:'musicVolume'|'effectsVolume'|'vfxLevel')=><View
+    style={{marginTop:14}}>
+    <View style={{flexDirection:'row',justifyContent:'space-between'}}>
+      <Text style={txt(14,'#fff0c0')}>{title}</Text>
+      <Text style={txt(14,'#b6f2f3')}>{Math.round(p[key]*100)}%</Text>
+    </View>
+    <View style={{flexDirection:'row',gap:5,marginTop:7}}>
+      {Array.from({length:11},(_,i)=><Pressable key={i} accessibilityRole="button"
+        accessibilityLabel={`${title} ${i*10} percent`}
+        onPress={()=>dispatch({type:'setLevel',key,value:i/10})}
+        style={{flex:1,height:20,borderRadius:4,borderWidth:1,borderColor:'#d5e9d5',
+          backgroundColor:i/10<=p[key]?'#67e3e1':'#173956'}}/>)}
+    </View>
+  </View>;
+  const row=(title:string,description:string,key:'musicEnabled'|'soundEffectsEnabled'|
+    'hapticsEnabled'|'showPlayerCharacter'|'showRivalCharacter')=>
     <View style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',
       paddingVertical:9,borderBottomWidth:1,borderBottomColor:'#fff5cf29'}}>
       <View style={{flex:1,marginRight:10}}>
@@ -23,8 +38,23 @@ export default function Settings(){
       {row('Music','Background soundtrack', 'musicEnabled')}
       {row('Sound effects','Moves and rewards', 'soundEffectsEnabled')}
       {row('Haptics','Touch feedback', 'hapticsEnabled')}
-      <Text style={{color:'#a9c9d9',fontSize:11,marginTop:9}}>
-        Sound effects and touch feedback work in matches. Background music needs a soundtrack.</Text>
+      {level('Music volume','musicVolume')}
+      {level('Effects volume','effectsVolume')}
+      {level('VFX intensity','vfxLevel')}
+      <Text style={[txt(15,'#fff0c0'),{marginTop:17}]}>Match music theme</Text>
+      <View style={{flexDirection:'row',gap:9,marginTop:8}}>
+        {([1,2] as const).map(value=><Pressable key={value}
+          onPress={()=>dispatch({type:'setMusicTheme',value})}
+          style={{flex:1,height:40,borderRadius:12,backgroundColor:p.musicTheme===value?
+            '#21abc2':'#19466a',borderWidth:2,borderColor:p.musicTheme===value?
+            '#ffe69e':'#72cbd5',alignItems:'center',justifyContent:'center'}}>
+          <Text style={txt(14,'#fff4cf')}>THEME {value}</Text>
+        </Pressable>)}
+      </View>
+    </Panel>
+    <Panel><Text style={txt(18)}>Board characters</Text>
+      {row('Show my character','Keep the tile outline when hidden','showPlayerCharacter')}
+      {row('Show rival character','Hide the opponent on the board','showRivalCharacter')}
     </Panel>
     <Panel><Text style={txt(18)}>Account</Text>
       <Text style={{color:'#c9e7fa',marginTop:9}}>Local profile · {p.playerCode}</Text>
@@ -46,7 +76,9 @@ export default function Settings(){
     </Panel>
     <Panel><Text style={txt(18)}>Privacy</Text>
       <Text style={{color:'#c9e7fa',marginVertical:8}}>
-        Game progress is stored locally. This build does not upload account data.</Text>
+        Read how local progress and online leaderboard data are handled.</Text>
+      <Pill title="VIEW PRIVACY NOTICE" kind="blue" onPress={()=>router.push('/privacy')}
+        style={{height:42}}/>
     </Panel>
     {fromMatch==='1'&&state.match&&<Panel>
       <Text style={txt(16,'#fff0c0')}>

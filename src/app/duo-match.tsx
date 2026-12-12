@@ -11,15 +11,16 @@ import {islands} from '../game/catalog';
 import {gameFonts} from '../ui/fonts';
 
 const numberColors=['','#55d9ff','#a5f572','#ffe073','#ff9a6c','#d9a1ff','#ff7394'];
-const boardFrames=[images.board_frame_meadow_v3,images.board_frame_magma_v4,
-  images.board_frame_frost_v4,images.board_frame_amethyst_v4,
-  images.board_frame_coral_v4,images.board_frame_sahara_v4,
-  images.board_frame_sakura_v3,images.board_frame_storm_v3,
-  images.board_frame_amber_v3,images.board_frame_celestial_v3];
+const boardFrames=[images.board_frame_meadow_v3_slim,images.board_frame_magma_v4_slim,
+  images.board_frame_frost_v4_slim,images.board_frame_amethyst_v4_slim,
+  images.board_frame_coral_v4_slim,images.board_frame_sahara_v4_slim,
+  images.board_frame_sakura_v3_slim,images.board_frame_storm_v3_slim,
+  images.board_frame_amber_v3_slim,images.board_frame_celestial_v3_slim];
 
 export default function DuoMatch(){
   const {state,dispatch}=useGame(),p=state.profile;
   const [snapshot,setSnapshot]=useState<DuoSnapshot|null>(latestDuoSnapshot());
+  const [clockNow,setClockNow]=useState(Date.now);
   const [flagMode,setFlagMode]=useState(false),[showSettings,setShowSettings]=useState(false);
   const [confirmLeave,setConfirmLeave]=useState(false);
   const socket=getDuoSocket();
@@ -32,6 +33,20 @@ export default function DuoMatch(){
     socket?.on('match:state',onState);
     return()=>{socket?.off('match:state',onState)};
   },[socket]);
+  useEffect(()=>{
+    if(!snapshot?.ended)return;
+    dispatch({type:'recordDuo',roomId:snapshot.roomId,
+      won:snapshot.winner==='own'?true:snapshot.winner==='rival'?false:null,
+      ownScore:snapshot.scores.own,rivalScore:snapshot.scores.rival});
+  },[snapshot?.ended,snapshot?.roomId,snapshot?.winner,
+    snapshot?.scores.own,snapshot?.scores.rival,dispatch]);
+  useEffect(()=>{
+    if(!snapshot?.startsAt)return;
+    const startsAt=snapshot.startsAt;
+    const timer=setInterval(()=>{const now=Date.now();setClockNow(now);
+      if(now>startsAt+380)clearInterval(timer)},100);
+    return()=>clearInterval(timer);
+  },[snapshot?.startsAt]);
   const changeZoom=(next:number)=>{zoomValue.current=Math.max(1,Math.min(2.1,next));
     zoom.setValue(zoomValue.current);
     if(zoomValue.current===1){panValue.current={x:0,y:0};pan.setValue({x:0,y:0})}
@@ -40,19 +55,21 @@ export default function DuoMatch(){
   const boardIsland=p.selectedBoard,art=islandArt[boardIsland],tiles=tileArt[boardIsland];
   const flagArt=selectedFlagArt(p.selectedFlag),bombArt=selectedBombArt(p.selectedBomb);
   return <Scene background="#071f3d">{s=>{
-    const tile=Math.min(416*s.sx/(snapshot?.cols||14),724*s.sy/(snapshot?.rows||26));
+    const tile=Math.min(391*s.sx/(snapshot?.cols||14),746*s.sy/(snapshot?.rows||26));
     const width=tile*(snapshot?.cols||14),height=tile*(snapshot?.rows||26);
     return <>
       <Art s={s} source={art.bg} x={0} y={0} w={435} h={975}/>
       <View style={[at(s,0,0,435,975),{backgroundColor:'#0718308a'}]}/>
       <Image source={boardFrames[boardIsland]} resizeMode="stretch" pointerEvents="none"
-        style={at(s,0,106,435,770) as any}/>
+        style={{position:'absolute',left:0,
+          top:119*s.sy+(746*s.sy-height)/2-50*s.sy,width:s.width,
+          height:height+100*s.sy}}/>
       <Pressable onPress={()=>setConfirmLeave(true)} style={[at(s,9,7,42,42),{
         alignItems:'center',justifyContent:'center'}]}>
         <Image source={images.ui_icon_back_v3} resizeMode="contain"
           style={{width:'100%',height:'100%'}}/>
       </Pressable>
-      <Label s={s} text={snapshot?`${Math.floor(snapshot.seconds/60)}:${String(snapshot.seconds%60).padStart(2,'0')}`:'2v2'}
+      <Label s={s} text={snapshot?`${Math.floor(snapshot.seconds/60)}:${String(snapshot.seconds%60).padStart(2,'0')}`:'ROOM'}
         x={162} y={9} w={110} h={35} size={21} color="#fff0bc"/>
       <Pressable onPress={()=>setShowSettings(true)} style={at(s,385,7,42,42)}>
         <Image source={images.ui_icon_settings_v3} resizeMode="contain" style={{width:'100%',height:'100%'}}/>
@@ -71,7 +88,7 @@ export default function DuoMatch(){
             fontFamily:gameFonts.bold}}>{team==='own'?'YOU':'RIVAL'} {snapshot.scores[team]}</Text>
         </View>):<Text style={{color:'white'}}>Connecting players…</Text>}
       </View>
-      <View style={[at(s,8,116,419,746),{overflow:'hidden'}]}
+      <View style={[at(s,8,119,419,746),{overflow:'hidden'}]}
         onTouchStart={event=>{
           const t=event.nativeEvent.touches;
           lastTouch.current=t.length>=2?{x:0,y:0,distance:Math.hypot(
@@ -113,6 +130,10 @@ export default function DuoMatch(){
             style={{width:tile,height:tile,alignItems:'center',justifyContent:'center'}}>
             <Image source={cell.status==='revealed'?tiles.opened:tiles.closed}
               resizeMode="stretch" style={{position:'absolute',width:tile,height:tile}}/>
+            {boardIsland===6&&cell.status==='revealed'&&<View pointerEvents="none"
+              style={{position:'absolute',width:tile-2,height:tile-2,
+                borderRadius:Math.max(2,tile*.12),backgroundColor:'#f4e9de',
+                borderColor:'#b67c89',borderWidth:1}}/>}
             {cell.status==='flagged'&&<Image source={flagArt} resizeMode="contain"
               style={{width:tile*.85,height:tile*.85}}/>}
             {cell.exploded&&<Image source={bombArt} resizeMode="contain"
@@ -151,7 +172,7 @@ export default function DuoMatch(){
             Pinch with two fingers or scroll to zoom · drag to move</Text>
         </View>
       </View>
-      {!snapshot&&<Label s={s} text="Waiting for the four players…" x={25} y={455} w={385} h={48}/>} 
+      {!snapshot&&<Label s={s} text="Loading private match…" x={25} y={455} w={385} h={48}/>}
       {snapshot?.ended&&<View style={[at(s,37,343,361,237),{borderRadius:24,
         borderWidth:3,borderColor:'#ffe5a0',backgroundColor:'#0b2b52f7',
         alignItems:'center',justifyContent:'center',padding:20}]}>
@@ -162,6 +183,27 @@ export default function DuoMatch(){
         <Pressable onPress={leave} style={{backgroundColor:'#ffcf45',borderRadius:13,
           paddingHorizontal:25,paddingVertical:10}}><Text style={{fontFamily:gameFonts.bold,
           color:'#573513'}}>CONTINUE</Text></Pressable>
+      </View>}
+      {snapshot?.startsAt&&clockNow<snapshot.startsAt+380&&<View
+        style={[at(s,0,0,435,975),{backgroundColor:'#071c3899',
+          alignItems:'center',justifyContent:'center'}]}>
+        <Text style={{fontFamily:gameFonts.display,color:'#fff0ae',fontSize:22*s.sx,
+          textAlign:'center',maxWidth:405*s.sx,marginBottom:6}}>
+          {snapshot.players.filter(player=>player.team==='own').map(player=>player.name).join(' + ')}
+          {' VS '}
+          {snapshot.players.filter(player=>player.team==='rival').map(player=>player.name).join(' + ')}
+        </Text>
+        <Text style={{fontFamily:gameFonts.bold,color:'#bfeff6',fontSize:14*s.sx,
+          textAlign:'center',maxWidth:405*s.sx,marginBottom:23}}>
+          {snapshot.players.filter(player=>player.team==='own').map(player=>`${player.rating} RP`).join(' · ')}
+          {'   VS   '}
+          {snapshot.players.filter(player=>player.team==='rival').map(player=>`${player.rating} RP`).join(' · ')}
+        </Text>
+        <Text style={{fontFamily:gameFonts.display,color:'#fff0ae',
+          fontSize:clockNow<snapshot.startsAt?88*s.sx:61*s.sx,
+          textShadowColor:'#ffc436',textShadowRadius:17}}>
+          {clockNow<snapshot.startsAt?
+            Math.max(1,Math.ceil((snapshot.startsAt-clockNow)/1000)):'GO!'}</Text>
       </View>}
       {showSettings&&<View style={[at(s,0,0,435,975),{backgroundColor:'#061b37d9',
         justifyContent:'center',alignItems:'center'}]}>
@@ -185,7 +227,8 @@ export default function DuoMatch(){
       {confirmLeave&&<View style={[at(s,37,350,361,215),{borderWidth:3,
         borderColor:'#ffe4a0',borderRadius:23,backgroundColor:'#0a2a51f8',
         alignItems:'center',justifyContent:'center',padding:19}]}>
-        <Text style={{fontFamily:gameFonts.display,color:'#fff0bb',fontSize:22}}>LEAVE 2v2?</Text>
+        <Text style={{fontFamily:gameFonts.display,color:'#fff0bb',fontSize:22}}>
+          LEAVE {snapshot?.players.length===2?'1v1':'2v2'}?</Text>
         <Text style={{color:'#d4edf4',textAlign:'center',marginVertical:13}}>
           Your team loses if you disconnect.</Text>
         <View style={{flexDirection:'row',gap:12}}>

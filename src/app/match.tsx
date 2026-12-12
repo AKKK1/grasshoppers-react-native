@@ -1,18 +1,21 @@
 // ეს ფაილი აწყობს მატჩის ეკრანს: დაფას, შეხებებს, ანიმაციებსა და ფანჯრებს. თამაშის მდგომარეობა და წესები ცალკე მოდულებიდან მოდის.
-import React, {memo, useCallback, useEffect, useRef, useState} from 'react';
+import React, {memo, useCallback, useEffect, useLayoutEffect, useRef, useState} from 'react';
 import {Animated, Easing, Image, Pressable, Switch, Text, View} from 'react-native';
 import {router, useFocusEffect} from 'expo-router';
 import {useAudioPlayer} from 'expo-audio';
 import * as Haptics from 'expo-haptics';
 import {Art, Label, Scene, Tap, at} from '../ui/Design';
 import {images, islandArt, spriteFrames, tileArt} from '../game/assets';
-import {Cell, Match, clearedFraction, zoneProgress} from '../game/engine';
+import {Cell, Match, clearedFraction, playerClearedPercent, safeRemaining, zoneProgress} from '../game/engine';
+import {rankedClearMultiplier} from '../game/rating';
 import {Bonus, CharacterId, islands} from '../game/catalog';
 import {useGame} from '../game/store';
-import {CharacterAvatar, characterJumpAtlases} from '../ui/CharacterArt';
+import {CharacterAvatar, characterJumpAtlases,characterPortraits} from '../ui/CharacterArt';
 import {selectedBombArt, selectedFlagArt} from '../game/equipment';
 import {showRewardedReviveAd} from '../game/rewardedAd';
 import {gameFonts} from '../ui/fonts';
+import {configureAudio} from '../game/audio';
+import {whamFrames} from '../game/whamFrames';
 
 // ინდექსი უდრის უჯრაზე გამოსატან რიცხვს; 0-ისთვის ფერი არ გვჭირდება, რადგან ის ეკრანზე არ იწერება.
 const numberColors=['','#62dcff','#9bfb72','#ffe174','#ff9a67','#e7a1ff','#ff7794','#ffffff','#ffcb6b'];
@@ -23,26 +26,28 @@ function standingColor(cell:Cell){
   return cell.status==='revealed'?'#fff3be':'#80f1ee';
 }
 // დაფის ჩარჩოების სია. ინდექსი შეესაბამება boardIsland-ის მნიშვნელობას.
-const boardFrames=[images.board_frame_meadow_v3,images.board_frame_magma_v4,
-  images.board_frame_frost_v4,images.board_frame_amethyst_v4,
-  images.board_frame_coral_v4,images.board_frame_sahara_v4,
-  images.board_frame_sakura_v3,images.board_frame_storm_v3,
-  images.board_frame_amber_v3,images.board_frame_celestial_v3];
+const boardFrames=[images.board_frame_meadow_v3_slim,images.board_frame_magma_v4_slim,
+  images.board_frame_frost_v4_slim,images.board_frame_amethyst_v4_slim,
+  images.board_frame_coral_v4_slim,images.board_frame_sahara_v4_slim,
+  images.board_frame_sakura_v3_slim,images.board_frame_storm_v3_slim,
+  images.board_frame_amber_v3_slim,images.board_frame_celestial_v3_slim];
 // მანძილის მიხედვით ითვლის ნახტომების რაოდენობას (1–4), მთლიან ხანგრძლივობას და დარტყმის ეფექტის დაწყების დროს.
-const jumpHops=(distance:number)=>Math.min(4,Math.max(1,Math.ceil(distance/4)));
-const jumpDuration=(distance:number)=>distance<=4?245+distance*9:
-  Math.min(520,280+jumpHops(distance)*52);
-const jumpImpactDelay=(distance:number)=>jumpDuration(distance)-(jumpHops(distance)===1?56:18);
+// Keep movement responsive to rapid taps: one short arc follows the latest reveal.
+const jumpHops=(_distance:number)=>1;
+const jumpDuration=(distance:number)=>Math.min(190,118+distance*5);
+const jumpImpactDelay=(_distance:number)=>0;
+const introStartedAt=new Map<number,number>();
+const INTRO_DURATION_MS=8000;
 // ერთი უჯრის კომპონენტი. memo ეხმარება React-ს გამოტოვოს ხელახლა დახატვა, როცა გადაცემული პარამეტრები არ შეცვლილა.
-const Tile=memo(function Tile({cell,size,closed,opened,flagImage,bombImage,onOpen,onFlag,flagMode}:{
+const Tile=memo(function Tile({cell,size,closed,opened,flagImage,bombImage,onOpen,onFlag,flagMode,sakura}:{
   cell:Cell;size:number;closed:any;opened:any;flagImage:any;bombImage:any;onOpen:(x:number,y:number)=>void;
-  onFlag:(x:number,y:number)=>void;flagMode:boolean;
+  onFlag:(x:number,y:number)=>void;flagMode:boolean;sakura:boolean;
 }){
   // თუ უჯრა უკვე გახსნილია, ანიმაცია დასრულებული მდგომარეობიდან იწყება. გახსნისას დახურული ზედაპირი ქრება.
   const [revealMotion]=useState(()=>new Animated.Value(cell.status==='revealed'?1:0));
   useEffect(()=>{
     if(cell.status==='revealed'){
-      Animated.timing(revealMotion,{toValue:1,duration:165,
+      Animated.timing(revealMotion,{toValue:1,duration:90,
         easing:Easing.out(Easing.cubic),useNativeDriver:true}).start();
     }else revealMotion.setValue(0);
   },[cell.status,revealMotion]);
@@ -54,6 +59,10 @@ const Tile=memo(function Tile({cell,size,closed,opened,flagImage,bombImage,onOpe
     {/* გახსნილი ტექსტურა ქვემოთაა; დახურული ფენა გახსნისას გამჭვირვალე ხდება და ოდნავ იზრდება. */}
     <Image source={opened} resizeMode="stretch"
       style={{position:'absolute',width:size,height:size}}/>
+    {sakura&&<Animated.View pointerEvents="none" style={{position:'absolute',
+      width:size-3,height:size-3,borderRadius:size*.12,
+      backgroundColor:'#f4e9de',borderWidth:1,borderColor:'#b67c89',
+      opacity:revealMotion}}/>}
     <Animated.Image source={closed} resizeMode="stretch" pointerEvents="none"
       style={{position:'absolute',width:size,height:size,
         opacity:revealMotion.interpolate({inputRange:[0,1],outputRange:[1,0]}),
@@ -106,7 +115,7 @@ function ImpactTile({cell,tile,closed,glow,duration}:{
     let active=true;
     const animation=Animated.sequence([
       Animated.delay(duration),
-      Animated.timing(breakValue,{toValue:1,duration:145,
+      Animated.timing(breakValue,{toValue:1,duration:105,
         easing:Easing.out(Easing.cubic),useNativeDriver:true}),
     ]);
     animation.start(({finished})=>{if(active&&finished)setVisible(false)});
@@ -138,6 +147,24 @@ function ImpactTile({cell,tile,closed,glow,duration}:{
       width:tile*.06,height:tile*.65,backgroundColor:'#fff4c8',borderRadius:3,
       opacity:breakValue.interpolate({inputRange:[0,.12,.48,1],outputRange:[0,1,.5,0]}),
       transform:[{rotate:'-48deg'}]}}/>
+  </View>;
+}
+
+// Explosion-only comic frames. The overlay never captures touches or delays the board.
+function ExplosionWham({x,y,tile}:{x:number;y:number;tile:number}){
+  const [frame,setFrame]=useState(0);
+  useEffect(()=>{
+    const timer=setInterval(()=>setFrame(previous=>{
+      if(previous>=whamFrames.length-1){clearInterval(timer);return whamFrames.length}
+      return previous+1;
+    }),38);
+    return()=>clearInterval(timer);
+  },[]);
+  if(frame>=whamFrames.length)return null;
+  const width=tile*4.1,height=width*180/320;
+  return <View pointerEvents="none" style={{position:'absolute',left:x*tile-width/2+tile/2,
+    top:y*tile-height/2+tile/2,width,height,opacity:.9}}>
+    <Image source={whamFrames[frame]} resizeMode="contain" style={{width,height}}/>
   </View>;
 }
 
@@ -193,17 +220,17 @@ function Jumper({match,tile}:{match:Match;tile:number}) {
     const distance=Math.abs(hopper.x-hopper.fromX)+Math.abs(hopper.y-hopper.fromY);
     const duration=jumpDuration(distance);
     const hops=jumpHops(distance),hopTime=duration/hops;
-    const takeoff=hops===1?38:12,landing=hops===1?56:18,flight=hopTime-takeoff-landing;
+    const takeoff=12,landing=18,flight=hopTime-takeoff-landing;
     const apex=tile*(hops===1?.52+Math.min(7,distance)*.065:.45);
     phase.stopAnimation();phase.setValue(0);
     positionX.stopAnimation();positionY.stopAnimation();height.stopAnimation();
     // კადრების განრიგი დამოკიდებულია სკინზე: ზოგს კადრები ერთ სურათში აქვს, სხვებს ცალკე სურათებად.
-    if(characterJumpAtlases[match.skin]||match.skin==='david')
+    if(characterJumpAtlases[match.skin])
       Array.from({length:hops},(_,hop)=>hop).forEach(hop=>{
         [[0,1],[takeoff/hopTime,2],[(takeoff+flight*.8)/hopTime,3],[.97,0]].forEach(([t,f])=>
           timers.current.push(setTimeout(()=>setFrame(f),hop*hopTime+hopTime*t)));
       });
-    else if(match.skin!=='gogo')
+    else
       [[0,1],[.12,2],[.22,3],[.32,4],[.46,5],[.60,6],[.72,7],[.82,2],[.91,1],[1,0]].forEach(([t,f])=>
         timers.current.push(setTimeout(()=>setFrame(f),duration*t)));
     // გრძელი გზისას ქმნის შუალედურ წერტილებს, რათა პერსონაჟმა რამდენიმე ნახტომი გააკეთოს.
@@ -240,8 +267,8 @@ function Jumper({match,tile}:{match:Match;tile:number}) {
   },[hopper.serial,hopper.x,hopper.y,hopper.fromX,hopper.fromY,match.skin,tile,phase,positionX,positionY,height]);
   // ირჩევს სკინის სურათებსა და ზომას. avatarW და avatarH პერსონაჟის ზომას უჯრის ზომასთან აკავშირებს.
   const atlas=characterJumpAtlases[match.skin];
-  const frames=spriteFrames[match.skin as keyof typeof spriteFrames]??spriteFrames.david;
-  const avatarW=tile*1.12,avatarH=tile*1.30;
+  const frames=spriteFrames[match.skin as keyof typeof spriteFrames];
+  const avatarW=tile*.96,avatarH=tile*1.08;
   const dx=(hopper.x-hopper.fromX)*tile,dy=(hopper.y-hopper.fromY)*tile;
   const distance=Math.abs(hopper.x-hopper.fromX)+Math.abs(hopper.y-hopper.fromY);
   const lift=tile*(distance>=4?.85:.6);
@@ -295,12 +322,12 @@ function Jumper({match,tile}:{match:Match;tile:number}) {
           ['0deg','4deg','6deg','-2deg','0deg','0deg']:['0deg','-4deg','-6deg','2deg','0deg','0deg']})},
       ]}}>
         {/* ერთი დიდი სურათიდან იჭრება მიმდინარე კადრი; სხვა სკინებისთვის გამოიყენება ცალკეული სურათები. */}
-        {(atlas||match.skin==='david')?<View style={{width:avatarW,height:avatarH,overflow:'hidden',
+        {atlas?<View style={{width:avatarW,height:avatarH,overflow:'hidden',
           transform:[{scaleX:dx<0?-1:1}]}}>
-          <Image source={atlas??images.hero_david_jump_v2} resizeMode="stretch" style={{position:'absolute',
+          <Image source={atlas} resizeMode="stretch" style={{position:'absolute',
             width:avatarW*2,height:avatarH*2,left:-(frame%2)*avatarW,
             top:-Math.floor(frame/2)*avatarH}}/>
-        </View>:<Image source={frames[match.skin==='gogo'?0:frame]}
+        </View>:<Image source={frames?.[frame]??characterPortraits[match.skin]}
           resizeMode="contain" style={{width:'100%',height:'100%',
           transform:[{scaleX:dx<0?-1:1}]}}/>}
       </Animated.View>
@@ -341,6 +368,27 @@ function RivalMarker({match,tile}:{match:Match;tile:number}){
 // მატჩის მთავარი ეკრანი: თამაშის მდგომარეობას კითხულობს და მოთამაშის მოქმედებებს dispatch-ით აგზავნის.
 export default function MatchScreen(){
   const {state,dispatch}=useGame(),match=state.match;
+  const [countdown,setCountdown]=useState(()=>match&&['ranked','event'].includes(match.mode)?2:-1);
+  const [exitFade]=useState(()=>new Animated.Value(0));
+  const leaving=useRef(false);
+  const leaveTo=useCallback((route:string)=>{
+    if(leaving.current)return;
+    leaving.current=true;
+    Animated.timing(exitFade,{toValue:1,duration:220,easing:Easing.inOut(Easing.quad),
+      useNativeDriver:true}).start(()=>{dispatch({type:'exit'});router.replace(route as any)});
+  },[dispatch,exitFade]);
+  const countdownMatchId=match?.id;
+  const countdownMode=match?.mode;
+  useEffect(()=>{
+    if(countdownMatchId==null||!['ranked','event'].includes(countdownMode||'')){
+      const clear=setTimeout(()=>setCountdown(-1),0);return()=>clearTimeout(clear);
+    }
+    const kickoff=setTimeout(()=>setCountdown(2),0);
+    const first=setTimeout(()=>setCountdown(1),700);
+    const second=setTimeout(()=>setCountdown(0),1400);
+    const end=setTimeout(()=>setCountdown(-1),2050);
+    return()=>{clearTimeout(kickoff);clearTimeout(first);clearTimeout(second);clearTimeout(end)};
+  },[countdownMatchId,countdownMode]);
   // ამ ეკრანზე დაბრუნებისას მატჩს პაუზიდან ხსნის.
   useFocusEffect(useCallback(()=>{
     dispatch({type:'pause',paused:false});
@@ -354,65 +402,39 @@ export default function MatchScreen(){
   // ხმის რესურსები. ქვემოთ open, flag და მოგების ეფექტი განსაზღვრავს, რომელი ხმა როდის ირთვება.
   const jumpSfx=useAudioPlayer(require('../../assets/audio/klinGGGG.wav'));
 
-  const jumpSfxalternite=useAudioPlayer(require('../../assets/audio/jump.wav'));
-
   const flagSfx=useAudioPlayer(require('../../assets/audio/Flagbm.wav'));
-  const flagSfxalternite=useAudioPlayer(require('../../assets/audio/flag.wav'));
-
-
   const winSfx=useAudioPlayer(require('../../assets/audio/winA.wav'));
-
-  const winSfxalternite=useAudioPlayer(require('../../assets/audio/win.wav'));
-
   const bombSfx=useAudioPlayer(require('../../assets/audio/bombA.wav'));
   const matchMusic=useAudioPlayer(require('../../assets/audio/match-theme.mp3'));
-  const startSfx=useAudioPlayer(require('../../assets/audio/fulltheme.mp3'));
-  const introStartedFor=useRef<Match['id']|null>(null);
+  const alternateMusic=useAudioPlayer(require('../../assets/audio/fulltheme.mp3'));
+  const startSfx=useAudioPlayer(require('../../assets/audio/Match-start.mp3'));
   const [introFinishedFor,setIntroFinishedFor]=useState<Match['id']|null>(null);
   const audioMatchId=match?.id;
   const activeAudioMatch=!!match&&!match.ended;
   const effectsEnabled=state.profile.soundEffectsEnabled;
   const introResolved=audioMatchId!=null&&introFinishedFor===audioMatchId;
 
-  // სტარტის ხმა ერთხელ იწყება. თუ ეკრანს დავტოვებთ, იმავე მატჩში
-  // დაწყებული ხმა გაგრძელდება, დასრულებული კი ხელახლა აღარ ჩაირთვება.
+  // The start cue plays once. The loop track begins eight seconds after the
+  // cue starts, independently of audio completion events and match timing.
   useFocusEffect(useCallback(()=>{
     if(!activeAudioMatch||audioMatchId==null||introResolved)return;
-    if(!effectsEnabled){
-      setIntroFinishedFor(audioMatchId);
-      return;
+    if(!effectsEnabled){setIntroFinishedFor(audioMatchId);return;}
+    const alreadyStarted=introStartedAt.get(audioMatchId);
+    const startedAt=alreadyStarted??Date.now();
+    if(alreadyStarted==null){
+      introStartedAt.set(audioMatchId,startedAt);
+      configureAudio(startSfx,state.profile.musicVolume,false);
+      void startSfx.seekTo(0).then(()=>startSfx.play()).catch(error=>
+        console.warn('Match start sound:',error));
     }
-    let active=true,armed=false,finished=false;
-    const finishIntro=()=>{
-      if(!active||finished)return;
-      finished=true;
-      setIntroFinishedFor(audioMatchId);
-    };
-    const subscription=startSfx.addListener('playbackStatusUpdate',status=>{
-      if(armed&&status.didJustFinish)finishIntro();
-    });
-    const playIntro=()=>{
-      if(!active)return;
-      introStartedFor.current=audioMatchId;
-      armed=true;
-      startSfx.play();
-    };
-    startSfx.loop=false;
-    startSfx.volume=.8;
-    if(introStartedFor.current===audioMatchId){
-      playIntro();
-    }else{
-      void startSfx.seekTo(0).then(playIntro).catch(error=>{
-        console.warn('Match start sound:',error);
-        finishIntro();
-      });
-    }
+    const remaining=Math.max(0,INTRO_DURATION_MS-(Date.now()-startedAt));
+    const timer=setTimeout(()=>setIntroFinishedFor(audioMatchId),remaining);
     return()=>{
-      active=false;
-      subscription.remove();
+      clearTimeout(timer);
       startSfx.pause();
     };
-  },[activeAudioMatch,audioMatchId,introResolved,effectsEnabled,startSfx]));
+  },[activeAudioMatch,audioMatchId,introResolved,effectsEnabled,startSfx,
+    state.profile.musicVolume]));
 
   // ლუპი იწყება დასრულების სიგნალის შემდეგ, არა ფიქსირებული ტაიმერით.
   // გამორთული Sound effects-ის შემთხვევაში სტარტის ხმას გამოვტოვებთ.
@@ -420,21 +442,27 @@ export default function MatchScreen(){
     (introResolved||!effectsEnabled);
   useFocusEffect(useCallback(()=>{
     if(!playMatchMusic||audioMatchId==null)return;
-    matchMusic.loop=true;
-    matchMusic.volume=.25;
-    matchMusic.play();
-    return()=>{matchMusic.pause()};
-  },[matchMusic,playMatchMusic,audioMatchId]));
+    const player=state.profile.musicTheme===2?alternateMusic:matchMusic;
+    configureAudio(player,state.profile.musicVolume,true);
+    player.play();
+    return()=>{player.pause()};
+  },[matchMusic,alternateMusic,playMatchMusic,audioMatchId,
+    state.profile.musicTheme,state.profile.musicVolume]));
 
   // ვინახავთ მოთამაშის არჩეულ უჯრას, სანამ თამაშის მდგომარეობა განახლდება.
   const pendingBlast=useRef<{
     matchId:Match['id'];index:number;cells:Match['cells'];
   }|null>(null);
+  const [blast,setBlast]=useState<{matchId:number;index:number;serial:number}|null>(null);
 
   const lastWinPlayed=useRef<number|null>(null);
-  // დროშის რეჟიმი და დაფის მასშტაბი. pinchDistance ინახავს წინა ორ თითს შორის მანძილს.
+  // The frame and viewport keep their natural size. Only the board content zooms and pans.
   const [flagMode,setFlagMode]=useState(false),[zoom,setZoom]=useState(1);
-  const pinchDistance=useRef<number|null>(null);
+  const zoomValue=useRef(1),pan=useRef(new Animated.ValueXY()).current;
+  const panValue=useRef({x:0,y:0});
+  const lastTouch=useRef<{x:number;y:number;distance:number|null}|null>(null);
+  const mousePointer=useRef<{x:number;y:number}|null>(null);
+  const dragged=useRef(false);
   const [buddyFloat]=useState(()=>new Animated.Value(0));
   // ზედა ზოლში მარჯვენა ავატარის რხევა.
   useEffect(()=>{
@@ -454,9 +482,15 @@ export default function MatchScreen(){
     ]));motion.start();return()=>motion.stop();
   },[tilePulse]);
   // უჯრის გახსნის მოთხოვნას თამაშს გადასცემს. ხმა და ვიბრაცია პროფილის პარამეტრებზეა დამოკიდებული.
-  const matchCells=match?.cells,matchId=match?.id,matchCols=match?.cols;
+  // Stable handlers let memoized tiles skip rendering when unrelated cells change.
+  const boardState=useRef({cells:match?.cells,id:match?.id,cols:match?.cols});
+  useLayoutEffect(()=>{
+    boardState.current={cells:match?.cells,id:match?.id,cols:match?.cols};
+  },[match?.cells,match?.id,match?.cols]);
   const open=useCallback((x:number,y:number)=>{
-    if(matchCells&&matchId!=null&&matchCols!=null&&state.profile.soundEffectsEnabled){
+    if(dragged.current){dragged.current=false;return}
+    const {cells:matchCells,id:matchId,cols:matchCols}=boardState.current;
+    if(matchCells&&matchId!=null&&matchCols!=null){
       const index=y*matchCols+x;
       // უკვე აფეთქებულ უჯრაზე განმეორებით დაჭერა ხმას არ იმეორებს.
       const cell=matchCells[index];
@@ -465,45 +499,56 @@ export default function MatchScreen(){
     dispatch({type:'reveal',x,y});
     if(state.profile.soundEffectsEnabled){
       // 2-წამიანი ნახტომის ეფექტი ორმაგ სიჩქარეზე დაახლოებით 1 წამს გრძელდება.
-      jumpSfx.volume=.65;
-      jumpSfx.shouldCorrectPitch=true;
+      configureAudio(jumpSfx,state.profile.effectsVolume);
       void jumpSfx.seekTo(0).then(()=>{
         jumpSfx.setPlaybackRate(2);
         jumpSfx.play();
       }).catch(error=>console.warn('Jump sound:',error));
     }
     if(state.profile.hapticsEnabled)void Haptics.selectionAsync();
-  },[dispatch,jumpSfx,matchCells,matchId,matchCols,state.profile.soundEffectsEnabled,state.profile.hapticsEnabled]);
+  },[dispatch,jumpSfx,state.profile.soundEffectsEnabled,
+    state.profile.hapticsEnabled,state.profile.effectsVolume]);
 
   // აფეთქების ხმა მხოლოდ მაშინ ირთვება, როცა არჩეული უჯრა მართლა აფეთქდა.
   useEffect(()=>{
     const pending=pendingBlast.current;
     if(!pending)return;
-    if(!match||match.id!==pending.matchId||!state.profile.soundEffectsEnabled){
+    if(!match||match.id!==pending.matchId){
       pendingBlast.current=null;
       return;
     }
     const exploded=match.cells[pending.index]?.exploded;
     if(!exploded&&match.cells===pending.cells)return;
     pendingBlast.current=null;
-    if(exploded)void bombSfx.seekTo(0).then(()=>bombSfx.play());
-  },[match,bombSfx,state.profile.soundEffectsEnabled]);
+    if(exploded){
+      setBlast(previous=>({matchId:match.id,index:pending.index,
+        serial:(previous?.serial??0)+1}));
+      if(state.profile.soundEffectsEnabled){
+        configureAudio(bombSfx,state.profile.effectsVolume);
+        void bombSfx.seekTo(0).then(()=>bombSfx.play());
+      }
+    }
+  },[match,bombSfx,state.profile.soundEffectsEnabled,state.profile.effectsVolume]);
   // დროშის მონიშვნის მოთხოვნას გზავნის; სურვილისამებრ უკრავს ხმას და იძლევა ვიბრაციას.
   const flag=useCallback((x:number,y:number)=>{
+    if(dragged.current){dragged.current=false;return}
     dispatch({type:'flag',x,y});
-    if(state.profile.soundEffectsEnabled)void flagSfx.seekTo(0).then(()=>flagSfx.play());
+    if(state.profile.soundEffectsEnabled){configureAudio(flagSfx,state.profile.effectsVolume);
+      void flagSfx.seekTo(0).then(()=>flagSfx.play());}
     if(state.profile.hapticsEnabled)void Haptics.selectionAsync();
-  },[dispatch,flagSfx,state.profile.soundEffectsEnabled,state.profile.hapticsEnabled]);
+  },[dispatch,flagSfx,state.profile.soundEffectsEnabled,state.profile.hapticsEnabled,
+    state.profile.effectsVolume]);
   // მოგების ხმას თითო მატჩზე ერთხელ უკრავს. ამავე ბლოკშია წარმატების ვიბრაციაც.
   useEffect(()=>{
     if(!match?.ended||!match.victory||!state.profile.soundEffectsEnabled||
       lastWinPlayed.current===match.id)return;
     lastWinPlayed.current=match.id;
+    configureAudio(winSfx,state.profile.effectsVolume);
     void winSfx.seekTo(0).then(()=>winSfx.play());
     if(state.profile.hapticsEnabled)void Haptics.notificationAsync(
       Haptics.NotificationFeedbackType.Success);
   },[match?.id,match?.ended,match?.victory,state.profile.soundEffectsEnabled,
-    state.profile.hapticsEnabled,winSfx]);
+    state.profile.hapticsEnabled,state.profile.effectsVolume,winSfx]);
   // მატჩის ჩატვირთვამდე აჩვენებს შეტყობინებას; თუ მონაცემები მზადაა და მატჩი არ არსებობს, მთავარ ეკრანზე ბრუნდება.
   useEffect(()=>{if(state.ready&&!match)router.replace('/')},[state.ready,match]);
   if(!match) return <Scene>{s=><Label s={s} text="Loading board…" x={30} y={450} w={375} h={50}/>}</Scene>;
@@ -513,31 +558,46 @@ export default function MatchScreen(){
   const bombImage=selectedBombArt(match.mode==='journey'?'meadow':state.profile.selectedBomb);
   const flagImage=selectedFlagArt(match.mode==='journey'?'meadow':state.profile.selectedFlag);
   // ამზადებს პროგრესს, ზონების მონაცემებს და აღდგენის შეთავაზების პირობებს; ეკრანი მათ მხოლოდ წარმოაჩენს.
-  const progress=Math.round(clearedFraction(match)*100);
-  const zones=zoneProgress(match),competitive=match.mode==='ranked'||match.mode==='2v2';
+  const progress=Math.floor(clearedFraction(match)*100);
+  const zones=zoneProgress(match),competitive=match.mode==='ranked'||match.mode==='2v2'||match.mode==='event';
+  const offlineRewards=match.mode!=='ranked'&&match.mode!=='2v2';
   const reviveOffer=match.mode==='ranked'&&match.ended&&!match.awarded&&
     !match.victory&&(match.attemptsLeft??1)<=0&&!(match.rewardedRevivesUsed??0);
   const classicOffer=match.mode==='classic'&&match.ended&&!match.awarded&&
     !match.victory&&!(match.classicRevivesUsed??0);
-  const buddySkin:CharacterId=match.botSkin??(match.skin==='gogo'?'david':'gogo');
+  const buddySkin:CharacterId=match.botSkin??'pilot';
   // წამებს ეკრანზე გამოსატან MM:SS ფორმატში გარდაქმნის.
   const time=`${String(Math.floor(match.time/60)).padStart(2,'0')}:${String(match.time%60).padStart(2,'0')}`;
   return <Scene background="#102a45">{s=>{
     // დაფის ზომა: თითო უჯრა ისე ითვლება, რომ დაფა გამოყოფილ სიგანესა და სიმაღლეში ჩაეტიოს, შემდეგ ემატება მასშტაბი.
-    const spaceW=427*s.sx,spaceH=780*s.sy;
-    const tile=Math.min(spaceW/match.cols,spaceH/match.rows)*zoom;
+    const spaceW=405*s.sx,spaceH=770*s.sy;
+    const tile=Math.min(spaceW/match.cols,spaceH/match.rows);
     const boardW=tile*match.cols,boardH=tile*match.rows;
-    // დაფას ჰორიზონტალურად აცენტრებს. დაფის მაღლა ასაწევად 102 შეამცირე; დეკორატიული ჩარჩო ცალკეა.
-    const boardX=(s.width-boardW)/2,boardY=102*s.sy+(spaceH-boardH)/2;
+    // Keep the square grid centered between the HUD and the bottom controls.
+    const boardX=(s.width-boardW)/2,boardY=118*s.sy+(spaceH-boardH)/2;
+    const movePan=(dx:number,dy:number)=>{
+      const limitX=boardW*(zoomValue.current-1)/2;
+      const limitY=boardH*(zoomValue.current-1)/2;
+      panValue.current={x:Math.max(-limitX,Math.min(limitX,panValue.current.x+dx)),
+        y:Math.max(-limitY,Math.min(limitY,panValue.current.y+dy))};
+      pan.setValue(panValue.current);
+    };
+    const changeZoom=(next:number)=>{
+      zoomValue.current=Math.max(1,Math.min(1.8,next));
+      setZoom(zoomValue.current);
+      if(zoomValue.current===1){panValue.current={x:0,y:0};pan.setValue({x:0,y:0})}
+      else movePan(0,0);
+    };
     return <>
-      {/* ეკრანის ფონური ფენები: კუნძულის ფონი, დამუქება და დაფის დეკორატიული ჩარჩო. ჩარჩოს Y აქ 92-ია. */}
+      {/* ეკრანის ფონური ფენები: კუნძულის ფონი, დამუქება და დაფის დეკორატიული ჩარჩო. */}
       <Art s={s} source={art.bg} x={0} y={0} w={435} h={975}/>
       <View style={[at(s,0,0,435,975),{backgroundColor:'#0c183860'}]}/>
       <Image pointerEvents="none" source={boardFrames[boardIsland]} resizeMode="stretch"
-        style={at(s,0,92,435,798) as any}/>
+        style={{position:'absolute',left:0,top:boardY-23*s.sy,width:s.width,
+          height:boardH+46*s.sy,opacity:.78}}/>
       {/* ზედა ზოლი: უკან გასვლა, მოთამაშის ავატარი, ტაიმერი, მარჯვენა ავატარი და პარამეტრები. */}
       <Tap s={s} x={7} y={4} w={47} h={44} onPress={()=>{
-        if(match.ended){dispatch({type:'exit'});router.replace('/');}
+        if(match.ended)leaveTo(match.mode==='event'?'/events':'/');
         else setConfirmExit(true);
       }}>
         <Image source={images.ui_icon_back_v3} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
@@ -548,15 +608,16 @@ export default function MatchScreen(){
       </View>
       <Label s={s} text="YOU" x={69} y={34} w={43} h={13} size={9} color="#c9f5ff"/>
       <Label s={s} text={time} x={152} y={8} w={131} h={35} size={20} color="#fff2bc"/>
-      <View style={[at(s,315,4,50,43),{borderRadius:15,borderWidth:2,borderColor:'#ffd66d',
+      {competitive&&<View style={[at(s,315,4,50,43),{borderRadius:15,borderWidth:2,borderColor:'#ffd66d',
         backgroundColor:'#3a2356dd',overflow:'hidden',alignItems:'center',justifyContent:'center'}]} pointerEvents="none">
         <Animated.View style={{transform:[{translateY:buddyFloat.interpolate({
             inputRange:[0,1],outputRange:[0,-3*s.sy]})}]}}>
           <CharacterAvatar id={buddySkin} size={Math.min(46*s.sx,39*s.sy)}/>
         </Animated.View>
-      </View>
-      <Label s={s} text={competitive?`BOT · ${match.botName??'Rival'}`:'BUDDY'}
+      </View>}
+      {competitive&&<Label s={s} text={`BOT · ${match.botName??'Rival'}`}
         x={283} y={34} w={96} h={13} size={9} color="#fff0c3"/>
+      }
       <Tap s={s} x={382} y={4} w={45} h={44} onPress={()=>{
         if(!competitive)dispatch({type:'pause',paused:true});
         setShowSettings(true);
@@ -564,13 +625,13 @@ export default function MatchScreen(){
         <Image source={images.ui_icon_settings_v3} style={{width:'100%',height:'100%'}} resizeMode="contain"/>
       </Tap>
       {/* შეჯიბრებით რეჟიმში ზონების პროგრესია; სხვა რეჟიმებში ჩანს ეტაპი, საერთო პროგრესი და სიცოცხლეები. */}
-      <View style={[at(s,19,51,397,42),{backgroundColor:'#171529ec',borderColor:islands[boardIsland].glow,
+      <View style={[at(s,19,49,397,35),{backgroundColor:'#171529ec',borderColor:islands[boardIsland].glow,
         borderWidth:2,borderRadius:14,alignItems:'center',justifyContent:'center'}]}>
         {competitive?<View style={{width:'100%',height:'100%',flexDirection:'row'}}>
           {([
-            ['RIVAL · 40%',zones.rival,'#f59dce','40%'],
+            [`RIVAL · ${(match.rivalScore??0).toFixed(1)} PT`,zones.rival,'#f59dce','40%'],
             [zones.centerUnlocked?'SHARED':'LOCKED',zones.center,'#fbe483','20%'],
-            ['YOU · 40%',zones.own,'#83ecfb','40%'],
+            [`YOU · ${match.score.toFixed(1)} PT`,zones.own,'#83ecfb','40%'],
           ] as [string,number,string,string][]).map(([title,value,color,width])=><View key={title}
             style={{width,paddingHorizontal:4,justifyContent:'center'}}>
             <Text numberOfLines={1} style={{color:'white',fontSize:8*s.sx,fontWeight:'900',textAlign:'center'}}>
@@ -588,31 +649,55 @@ export default function MatchScreen(){
           <View style={{height:5,width:`${progress}%`,backgroundColor:islands[boardIsland].glow}}/>
         </View></>}
       </View>
-      {/* მასშტაბირება: ორ თითს შორის მანძილი მობილურზე, მაუსის ბორბალი ვებზე. დიაპაზონია 0.75–1.8. */}
-      <View onTouchMove={event=>{
+      {/* The fixed viewport clips only the zoomed board. The frame sits outside it. */}
+      <View onTouchStart={event=>{
           const touches=event.nativeEvent.touches;
-          if(touches.length<2)return;
-          const distance=Math.hypot(touches[0].pageX-touches[1].pageX,touches[0].pageY-touches[1].pageY);
-          if(pinchDistance.current!=null&&Math.abs(distance-pinchDistance.current)>3){
-            const ratio=distance/pinchDistance.current;
-            setZoom(old=>Math.max(.75,Math.min(1.8,old*ratio)));
+          lastTouch.current=touches.length>=2?{x:0,y:0,distance:Math.hypot(
+            touches[0].pageX-touches[1].pageX,touches[0].pageY-touches[1].pageY)}:
+            {x:touches[0]?.pageX??0,y:touches[0]?.pageY??0,distance:null};
+          dragged.current=false;
+        }} onTouchMove={event=>{
+          const touches=event.nativeEvent.touches;
+          const previous=lastTouch.current;if(!previous)return;
+          if(touches.length>=2){
+            const distance=Math.hypot(touches[0].pageX-touches[1].pageX,
+              touches[0].pageY-touches[1].pageY);
+            if(previous.distance&&Math.abs(distance-previous.distance)>3){
+              changeZoom(zoomValue.current*distance/previous.distance);
+              dragged.current=true;
+            }
+            lastTouch.current={x:0,y:0,distance};
+          }else if(touches.length===1&&previous.distance===null&&zoomValue.current>1){
+            const dx=touches[0].pageX-previous.x,dy=touches[0].pageY-previous.y;
+            if(Math.abs(dx)+Math.abs(dy)>2){movePan(dx,dy);dragged.current=true}
+            lastTouch.current={x:touches[0].pageX,y:touches[0].pageY,distance:null};
           }
-          pinchDistance.current=distance;
-        }} onTouchEnd={()=>{pinchDistance.current=null}}
+        }} onTouchEnd={()=>{lastTouch.current=null}}
         {...({onWheel:(event:any)=>{
           event.preventDefault?.();
           const delta=event.nativeEvent?.deltaY??event.deltaY;
-          setZoom(old=>Math.max(.75,Math.min(1.8,old+(delta<0?.08:-.08))));
-        }} as any)}
+          changeZoom(zoomValue.current+(delta<0?.08:-.08));
+        },onMouseDown:(event:any)=>{
+          if(zoomValue.current>1)mousePointer.current={x:event.pageX,y:event.pageY};
+          dragged.current=false;
+        },onMouseMove:(event:any)=>{
+          if(!mousePointer.current)return;
+          const dx=event.pageX-mousePointer.current.x,dy=event.pageY-mousePointer.current.y;
+          if(Math.abs(dx)+Math.abs(dy)>2){movePan(dx,dy);dragged.current=true}
+          mousePointer.current={x:event.pageX,y:event.pageY};
+        },onMouseUp:()=>{mousePointer.current=null},
+        onMouseLeave:()=>{mousePointer.current=null}
+        } as any)}
         style={{position:'absolute',left:boardX,top:boardY,width:boardW,height:boardH,
-        borderColor:islands[boardIsland].glow,borderWidth:2,borderRadius:7,
-        backgroundColor:'#101b2c',overflow:'hidden',shadowColor:islands[boardIsland].glow,
-        shadowOpacity:.7,shadowRadius:10,elevation:8}}>
+        borderColor:islands[boardIsland].glow,borderWidth:1,borderRadius:5,
+        backgroundColor:'#101b2c',overflow:'hidden'}}>
+        <Animated.View style={{position:'absolute',left:0,top:0,width:boardW,height:boardH,
+          transform:[{translateX:pan.x},{translateY:pan.y},{scale:zoom}]}}>
         {/* თამაშის მდგომარეობაში არსებული უჯრები რიგებად იხატება. აქ მათი ზომა, ტექსტურები და შეხების ფუნქციები გადაეცემა. */}
         <View style={{flexDirection:'row',flexWrap:'wrap',width:boardW,height:boardH}}>
           {match.cells.map(cell=><Tile key={`${cell.x}_${cell.y}`} cell={cell} size={tile}
             closed={tiles.closed} opened={tiles.opened} flagImage={flagImage} bombImage={bombImage}
-            onOpen={open} onFlag={flag} flagMode={flagMode}/>)}
+            onOpen={open} onFlag={flag} flagMode={flagMode} sakura={boardIsland===6}/>)}
         </View>
         {/* ჩაკეტილი ზონების ვიზუალური საფარი. pointerEvents="none" ნიშნავს, რომ ის შეხებას თავად არ იჭერს. */}
         {competitive&&!zones.centerUnlocked&&<View pointerEvents="none" style={{position:'absolute',
@@ -639,8 +724,10 @@ export default function MatchScreen(){
           tile={tile} closed={tiles.closed} glow={islands[boardIsland].glow}
           duration={jumpImpactDelay(Math.abs(match.hopper.x-match.hopper.fromX)+
             Math.abs(match.hopper.y-match.hopper.fromY))}/>}
-        <Jumper match={match} tile={tile}/>
-        {competitive&&<RivalMarker match={match} tile={tile}/>}
+        {blast?.matchId===match.id&&<ExplosionWham key={blast.serial}
+          x={blast.index%match.cols} y={Math.floor(blast.index/match.cols)} tile={tile}/>}
+        {state.profile.showPlayerCharacter&&<Jumper match={match} tile={tile}/>}
+        {competitive&&state.profile.showRivalCharacter&&<RivalMarker match={match} tile={tile}/>}
         {/* მიმდინარე უჯრის მოციმციმე კონტური. მისი ფერი standingColor-ში განისაზღვრება. */}
         <Animated.View pointerEvents="none" style={{position:'absolute',
           left:match.hopper.x*tile+1,top:match.hopper.y*tile+1,
@@ -650,17 +737,21 @@ export default function MatchScreen(){
             match.cells[match.hopper.y*match.cols+match.hopper.x]),
           shadowOpacity:1,shadowRadius:10,opacity:tilePulse.interpolate({inputRange:[0,1],
             outputRange:[.68,1]})}}/>
+        </Animated.View>
       </View>
       {/* ქვედა ზოლი: დროშის რეჟიმი და ბონუსები. Ranked-ში ბონუსების ნაცვლად ინსტრუქცია ჩანს. */}
-      <View style={[at(s,9,889,417,75),{borderRadius:21,borderWidth:2,borderColor:islands[boardIsland].glow,
+      <View style={[at(s,9,918,417,54),{borderRadius:18,borderWidth:2,borderColor:islands[boardIsland].glow,
         backgroundColor:'#151429ee',flexDirection:'row',justifyContent:'space-around',alignItems:'center'}]}>
         <Pressable onPress={()=>setFlagMode(!flagMode)} style={{alignItems:'center',opacity:flagMode?1:.72}}>
           <Image source={flagImage} resizeMode="contain" style={{width:37*s.sx,height:39*s.sy}}/>
           <Text style={{color:flagMode?'#ffdc58':'white',fontSize:10*s.sx,fontWeight:'900'}}>FLAG</Text>
         </Pressable>
-        {match.mode==='ranked'&&<Text style={{color:'#ffe0a1',fontSize:12*s.sx,
-          fontWeight:'900',textAlign:'center',maxWidth:270*s.sx}}>
-          PURE SKILL · HOLD OR RIGHT CLICK TO FLAG</Text>}
+        {match.mode==='ranked'&&<View style={{alignItems:'center',maxWidth:285*s.sx}}>
+          <Text style={{color:'#ffe0a1',fontSize:12*s.sx,fontWeight:'900',textAlign:'center'}}>
+            SAFE LEFT {safeRemaining(match)} · CLEAR {playerClearedPercent(match)}% · RP ×{rankedClearMultiplier(playerClearedPercent(match))}</Text>
+          <Text style={{color:'#d2ecf4',fontSize:9*s.sx,fontWeight:'800',textAlign:'center'}}>
+            NEXT TIERS: 60% ×3 · 90% ×9</Text>
+        </View>}
         {match.mode!=='ranked'&&([['life','♥ +1'],['reveal','4 TILES'],['mark','BOMB']] as [Bonus,string][]).map(([power,title])=><Pressable key={power}
           disabled={!match.bonuses.includes(power)||match.used.includes(power)||match.ended}
           onPress={()=>dispatch({type:'power',power})} style={{alignItems:'center',opacity:match.bonuses.includes(power)&&!match.used.includes(power)?.95:.35}}>
@@ -693,7 +784,7 @@ export default function MatchScreen(){
         </Pressable>
       </View>}
       {/* Classic-ის აღდგენა: ოქროთი ან დაჯილდოებული რეკლამით. რეკლამის შედეგი წყვეტს, გაიგზავნება თუ არა აღდგენის მოქმედება. */}
-      {classicOffer&&!leaveLoss&&<View style={[at(s,37,330,361,275),{
+      {classicOffer&&!leaveLoss&&<View style={[at(s,37,315,361,310),{
         borderWidth:3,borderColor:'#ffdf62',backgroundColor:'#102a51f7',borderRadius:25,
         padding:17,alignItems:'center',justifyContent:'center'}]}>
         <Image source={bombImage} resizeMode="contain" style={{width:57,height:57}}/>
@@ -719,21 +810,68 @@ export default function MatchScreen(){
         <Pressable onPress={()=>dispatch({type:'declineClassicRevive'})} style={{padding:10}}>
           <Text style={{color:'#c8dce6',fontWeight:'800'}}>ACCEPT DEFEAT</Text>
         </Pressable>
+        <Pressable onPress={()=>dispatch({type:'retry'})}
+          style={{backgroundColor:'#1a91bd',borderRadius:13,paddingHorizontal:30,
+            paddingVertical:9,marginTop:3}}>
+          <Text style={{fontWeight:'900',color:'white'}}>PLAY AGAIN</Text>
+        </Pressable>
       </View>}
       {/* დასრულებული მატჩის შედეგი: მოგება ან მარცხი, ქულა, დრო და Ranked-ის შემთხვევაში რეიტინგის ცვლილება. */}
-      {match.ended&&!reviveOffer&&!classicOffer&&!leaveLoss&&<View style={[at(s,37,339,361,245),{borderWidth:3,borderColor:'#ffdf62',
+      {match.ended&&!reviveOffer&&!classicOffer&&!leaveLoss&&<View style={[at(s,37,
+        offlineRewards?292:321,361,offlineRewards?350:285),{borderWidth:3,borderColor:'#ffdf62',
         backgroundColor:'#102a51f5',borderRadius:25,padding:18,alignItems:'center',justifyContent:'center'}]}>
         <Text style={{fontWeight:'900',fontSize:28,color:'#fff0b7'}}>
           {match.mode==='ranked'?(match.victory?'RANKED WIN':'RANKED LOSS'):
             match.victory?'VICTORY!':'GAME OVER'}</Text>
-        <Text style={{color:'white',fontWeight:'800',fontSize:16,marginVertical:12}}>Score {match.score} · {time}</Text>
+        <Text style={{color:'white',fontWeight:'800',fontSize:16,marginVertical:9}}>
+          {competitive?`You ${match.score.toFixed(1)} · Rival ${(match.rivalScore??0).toFixed(1)}`:
+            `Score ${match.score.toFixed(1)}`} · {time}</Text>
+        {competitive&&<Text style={{color:'#bceeff',fontSize:12,marginBottom:6}}>
+          {match.centerFirst==='player'?'You reached the center first':
+            match.centerFirst==='rival'?'Rival reached the center first':'Center not reached'}</Text>}
         {match.mode==='ranked'&&match.ratingDelta!=null&&<Text
           style={{color:match.ratingDelta>=0?'#a5f7c8':'#ffb8ae',fontSize:18,
             fontWeight:'900',marginBottom:7}}>
           {match.ratingDelta>=0?'+':''}{match.ratingDelta} RP · {match.ratingBefore} → {match.ratingAfter}
         </Text>}
-        <Text style={{color:'#bceeff',fontWeight:'800',textAlign:'center',marginBottom:18}}>{state.message}</Text>
-        <Pressable onPress={()=>{dispatch({type:'exit'});router.replace(match.mode==='journey'?'/journey':'/')}}
+        {match.mode==='ranked'&&<Text style={{color:'#bceeff',fontSize:12,
+          fontWeight:'900',marginBottom:6}}>
+          YOUR BOARD CLEAR {match.boardClearedPct??0}% · ELO ×{match.ratingMultiplier??1}
+        </Text>}
+        {match.mode==='classic'&&match.victory&&<View style={{flexDirection:'row',
+          alignItems:'center',gap:8,marginBottom:6}}>
+          <Image source={images.gh_figma_coin} resizeMode="contain" style={{width:38,height:38}}/>
+          <Text style={{color:'#ffe49b',fontFamily:gameFonts.display,fontSize:22}}>
+            +{match.awardedCoins??Math.floor(50*([2,1.7,1.3,1][Math.min(3,match.bonuses.length)]))} GOLD
+          </Text>
+        </View>}
+        {offlineRewards&&<Text style={{color:'#bceeff',fontWeight:'900',fontSize:16,
+          marginBottom:5}}>+{match.awardedXp??Math.floor((match.victory?120:40)*
+          ([2,1.7,1.3,1][Math.min(3,match.bonuses.length)]))} XP</Text>}
+        <Text style={{color:'#bceeff',fontWeight:'800',textAlign:'center',marginBottom:8}}>{state.message}</Text>
+        {match.mode==='classic'&&match.victory&&!match.coinsDoubled&&<Pressable
+          onPress={async()=>{
+            const rewarded=await showRewardedReviveAd();
+            if(rewarded)dispatch({type:'doubleClassicCoins'});
+            else setAdNotice('Rewarded ads are not configured yet.');
+          }} style={{backgroundColor:'#1a91bd',borderRadius:13,
+            paddingHorizontal:18,paddingVertical:10,marginBottom:8}}>
+          <Text style={{color:'white',fontFamily:gameFonts.bold,fontSize:14}}>
+            DOUBLE COINS · WATCH AD</Text>
+        </Pressable>}
+        {offlineRewards&&!match.xpDoubled&&<Pressable onPress={async()=>{
+          const rewarded=await showRewardedReviveAd();
+          if(rewarded)dispatch({type:'doubleOfflineXp'});
+          else setAdNotice('Rewarded ads are not configured yet.');
+        }} style={{backgroundColor:'#176a9c',borderRadius:13,paddingHorizontal:18,
+          paddingVertical:9,marginBottom:8}}>
+          <Text style={{color:'white',fontFamily:gameFonts.bold,fontSize:14}}>
+            DOUBLE XP · WATCH AD</Text>
+        </Pressable>}
+        {offlineRewards&&!!adNotice&&<Text style={{color:'#ffe4ad',fontSize:11,
+          marginBottom:5}}>{adNotice}</Text>}
+        <Pressable onPress={()=>leaveTo(match.mode==='journey'?'/journey':
+          match.mode==='event'?'/events':'/')}
           style={{backgroundColor:'#ffd622',borderRadius:13,paddingHorizontal:35,paddingVertical:11}}>
           <Text style={{fontWeight:'900',color:'#4a2b17'}}>CONTINUE</Text>
         </Pressable>
@@ -797,6 +935,18 @@ export default function MatchScreen(){
         </Pressable>
       </View>}
       {/* პარამეტრები: მუსიკა, ეფექტები და ვიბრაცია. Solo პაუზდება, შეჯიბრებითი მატჩი კი გრძელდება. */}
+      {countdown>=0&&<View style={[at(s,0,0,435,975),{backgroundColor:'#071d3899',
+        alignItems:'center',justifyContent:'center'}]}>
+        {match.mode==='ranked'&&<View style={{alignItems:'center',marginBottom:28*s.sy}}>
+          <Text style={{fontFamily:gameFonts.display,fontSize:30*s.sx,color:'#ffe6a4'}}>
+            {state.profile.displayName} VS {match.botName??'Rival'}</Text>
+          <Text style={{fontFamily:gameFonts.bold,fontSize:18*s.sx,color:'#c5f4fb',
+            marginTop:5}}>{state.profile.rankedRating} RP · {match.botRating??1000} RP</Text>
+        </View>}
+        <Text style={{fontFamily:gameFonts.display,fontSize:countdown===0?64*s.sx:92*s.sx,
+          color:'#fff0a9',textShadowColor:'#ffc12a',textShadowRadius:20}}>
+          {countdown===0?'GO!':countdown}</Text>
+      </View>}
       {showSettings&&<View style={[at(s,0,0,435,975),{backgroundColor:'#061b37c9',
         alignItems:'center',justifyContent:'center'}]}>
         <View style={{width:348*s.sx,borderWidth:3,borderColor:'#ffe4a1',
@@ -807,7 +957,8 @@ export default function MatchScreen(){
           <Text style={{color:'#c7eaf4',fontSize:12*s.sx,textAlign:'center',marginBottom:15}}>
             {competitive?'The match keeps running.':'Solo match paused.'}</Text>
           {([['Music','musicEnabled'],['Sound effects','soundEffectsEnabled'],
-            ['Haptics','hapticsEnabled']] as const).map(([title,key])=><View key={key}
+            ['Haptics','hapticsEnabled'],['My character','showPlayerCharacter'],
+            ['Rival character','showRivalCharacter']] as const).map(([title,key])=><View key={key}
             style={{flexDirection:'row',alignItems:'center',justifyContent:'space-between',
               paddingVertical:8,borderBottomWidth:1,borderBottomColor:'#ffffff29'}}>
             <Text style={{color:'#fff1c5',fontSize:16*s.sx,fontWeight:'800'}}>{title}</Text>
@@ -822,6 +973,8 @@ export default function MatchScreen(){
           </Pressable>
         </View>
       </View>}
+      <Animated.View pointerEvents="none" style={[at(s,0,0,435,975),{
+        backgroundColor:'#38b5d8',opacity:exitFade}]}/>
     </>;
   }}</Scene>;
 }

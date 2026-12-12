@@ -3,10 +3,10 @@ import {io, Socket} from 'socket.io-client';
 
 export type DuoCell={x:number;y:number;status:'hidden'|'flagged'|'revealed';
   count:number;exploded:boolean;owner:'own'|'rival'|null};
-export type DuoSnapshot={roomId:string;cols:number;rows:number;seconds:number;
+export type DuoSnapshot={roomId:string;cols:number;rows:number;seconds:number;startsAt:number;
   cells:DuoCell[];scores:{own:number;rival:number};attempts:{own:number;rival:number};
   progress:{own:number;center:number;centerUnlocked:boolean;rivalUnlocked:boolean};
-  players:{name:string;skin:string;team:'own'|'rival';code:string}[];
+  players:{name:string;skin:string;team:'own'|'rival';code:string;rating:number}[];
   ended:boolean;winner:'own'|'rival'|null};
 
 let socket:Socket|null=null;
@@ -26,5 +26,5 @@ export function getDuoSocket(){
 }
 export const latestDuoSnapshot=()=>latest;
 export function leaveDuo(){
-  socket?.emit('queue:leave');socket?.disconnect();socket=null;latest=null;
+  socket?.emit('queue:leave');socket?.emit('room:leave');socket?.disconnect();socket=null;latest=null;
 }

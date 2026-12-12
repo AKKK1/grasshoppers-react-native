@@ -1,5 +1,17 @@
 {
   "version": 1,
+  "characterNames": {
+    "tide_listener": "Tide Listener",
+    "ash_forger": "Ash Forger",
+    "frost_keeper": "Frost Keeper",
+    "storm_sailor": "Storm Sailor",
+    "moon_scribe": "Moon Scribe",
+    "sunbeam_tailor": "Sunbeam Tailor",
+    "lantern_keeper": "Lantern Keeper",
+    "dune_navigator": "Dune Navigator",
+    "crystal_diver": "Crystal Diver",
+    "rain_alchemist": "Rain Alchemist"
+  },
   "shareReward": {
     "title": "Invite a friend, meet the Wind Courier",
     "description": "A launch reward character for sharing Grasshoppers vs Mines on Facebook.",

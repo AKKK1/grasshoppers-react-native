@@ -2,9 +2,10 @@
   "expo": {
     "name": "Grasshoppers vs Mines",
     "slug": "grasshoppers-vs-mines",
+    "scheme": "grasshoppers",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/game/gh_profile_avatar_david.png",
+    "icon": "./assets/game/app_icon_v1.png",
     "userInterfaceStyle": "dark",
     "ios": {
       "supportsTablet": true
@@ -12,12 +13,12 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#0A3F72",
-        "foregroundImage": "./assets/game/gh_profile_avatar_david.png"
+        "foregroundImage": "./assets/game/app_icon_foreground_v1.png"
       },
       "predictiveBackGestureEnabled": false
     },
     "web": {
-      "favicon": "./assets/game/gh_profile_avatar_david.png"
+      "favicon": "./assets/game/app_icon_v1.png"
     },
     "plugins": [
       "expo-router",

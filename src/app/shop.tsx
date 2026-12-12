@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Image, Linking, Pressable, Text, View} from 'react-native';
-import {router} from 'expo-router';
+import {router,useLocalSearchParams} from 'expo-router';
 import {Page, Pill} from '../ui/Design';
 import {images, islandArt} from '../game/assets';
 import {bombProps, flagProps, characters, islands} from '../game/catalog';
@@ -28,18 +28,19 @@ function OfferTile({offer,onPress}:{offer:StoreOffer;onPress:()=>void}){
   </PremiumPanel>;
 }
 export default function Shop(){
+  const {tab:requestedTab}=useLocalSearchParams<{tab?:string}>();
   const {state,dispatch}=useGame(),p=state.profile;
-  const [tab,setTab]=useState<Tab>('Featured');
+  const [tab,setTab]=useState<Tab>(tabs.includes(requestedTab as Tab)?requestedTab as Tab:'Featured');
   const [page,setPage]=useState(0),[shopMessage,setShopMessage]=useState('');
   const content=useStoreContent();
   const offer=(id:string)=>content.offers.find(item=>item.id===id);
-  const allCharacters=characters.slice(2);
+  const allCharacters=characters;
   const count=tab==='Characters'?allCharacters.length:tab==='Boards'?islands.length:
     tab==='Bombs'?bombProps.length:tab==='Flags'?flagProps.length:0;
   const pages=Math.ceil(count/6);
   const preview=()=>setShopMessage('Store checkout opens when the App Store and Google Play product IDs are connected.');
   const characterCards=<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
-    {allCharacters.slice(page*6,(page+1)*6).map(c=><PremiumCharacterCard key={c.id} id={c.id} name={c.name} role={c.role}
+    {allCharacters.slice(page*6,(page+1)*6).map(c=><PremiumCharacterCard key={c.id} id={c.id} name={content.characterNames[c.id]??c.name} role={c.role}
       action={p.ownedSkins.includes(c.id)?'OWNED':c.price.toLocaleString()}
       currency={p.ownedSkins.includes(c.id)?undefined:c.currency}
       onPress={()=>dispatch({type:'buySkin',id:c.id})}/>)}
@@ -81,15 +82,28 @@ export default function Shop(){
             <Text style={{color:'#c4f6ff',fontSize:12}}>Two reward tracks · one season</Text>
           </View>
         </View>
-        <View style={{borderRadius:11,borderWidth:1,borderColor:'#ffe09b',backgroundColor:'#52367b',
-          padding:8,marginBottom:6,flexDirection:'row',justifyContent:'space-between'}}>
-          <Text style={{color:'#ffe59d',fontWeight:'900'}}>♛ Premium</Text>
-          <Text style={{color:'white'}}>Heroes  ·  Gems  ·  Boards</Text>
+        <View style={{borderRadius:14,borderWidth:1,borderColor:'#ffe09b',backgroundColor:'#52367b',
+          padding:9,marginBottom:7}}>
+          <Text style={{color:'#ffe59d',fontFamily:gameFonts.display,fontSize:17,marginBottom:5}}>
+            Premium rewards</Text>
+          <View style={{flexDirection:'row',justifyContent:'space-around',alignItems:'center'}}>
+            <Image source={images.gh_home_season_icon} resizeMode="contain" style={{width:36,height:34}}/>
+            <Text style={{color:'white',fontFamily:gameFonts.bold,fontSize:12}}>Heroes</Text>
+            <Image source={images.gh_figma_diamond_v2} resizeMode="contain" style={{width:34,height:32}}/>
+            <Text style={{color:'white',fontFamily:gameFonts.bold,fontSize:12}}>Gems</Text>
+            <Text style={{color:'#fff0ba',fontFamily:gameFonts.bold,fontSize:12}}>+ Boards</Text>
+          </View>
         </View>
         <View style={{borderRadius:11,borderWidth:1,borderColor:'#86d9ee',backgroundColor:'#124a7a',
-          padding:8,marginBottom:10,flexDirection:'row',justifyContent:'space-between'}}>
-          <Text style={{color:'#d8f8ff',fontWeight:'900'}}>✧ Free</Text>
-          <Text style={{color:'white'}}>Gold  ·  Gems  ·  Rewards</Text>
+          padding:8,marginBottom:10}}>
+          <Text style={{color:'#d8f8ff',fontFamily:gameFonts.display,fontSize:16}}>Free rewards</Text>
+          <Text style={{color:'#eafaff',fontFamily:gameFonts.body,fontSize:12}}>Gold · Gems · Daily prizes</Text>
+        </View>
+        <View style={{flexDirection:'row',alignItems:'center',gap:8,marginBottom:10,
+          backgroundColor:'#082a54',borderRadius:12,padding:6,borderWidth:1,borderColor:'#ffe39a'}}>
+          <CharacterAvatar id="santa" size={48}/>
+          <Text style={{flex:1,color:'#fff4d1',fontFamily:gameFonts.bold,fontSize:12}}>
+            SANTA GIFT · Included with Premium Battle Pass</Text>
         </View>
         <Pill title={p.battlePass?'ACTIVATED':`BATTLE PASS · ${offer('battle_pass')?.priceLabel??'$4.99'}`}
           onPress={()=>router.push('/offer')} style={{height:42}}/>
@@ -107,8 +121,8 @@ export default function Shop(){
       </PremiumPanel>
       <PremiumTitle title="Island heroes" light/>
       <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
-        {characters.slice(2,6).map(c=><PremiumCharacterCard key={c.id} id={c.id}
-          name={c.name} role={c.role}
+        {characters.slice(0,4).map(c=><PremiumCharacterCard key={c.id} id={c.id}
+          name={content.characterNames[c.id]??c.name} role={c.role}
           action={p.ownedSkins.includes(c.id)?'OWNED':c.price.toLocaleString()}
           currency={p.ownedSkins.includes(c.id)?undefined:c.currency}
           onPress={()=>dispatch({type:'buySkin',id:c.id})}/>)}

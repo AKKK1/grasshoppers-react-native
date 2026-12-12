@@ -1,4 +1,4 @@
-export type GameMode = 'journey' | 'classic' | 'ranked' | '2v2';
+export type GameMode = 'journey' | 'classic' | 'ranked' | '2v2' | 'event';
 export type ClassicDifficulty = 'easy' | 'medium' | 'hard';
 export type Bonus = 'life' | 'reveal' | 'mark';
 
@@ -16,10 +16,8 @@ export const islands = [
 ] as const;
 
 export const characters = [
-  { id: 'david', name: 'David IV', role: 'Default champion', price: 0, currency:'gems' },
-  { id: 'gogo', name: 'Gogo', role: 'Woodland explorer', price: 0, currency:'gems' },
+  { id: 'firefighter', name: 'Firefighter', role: 'Brave protector', price: 0, currency:'coins' },
   { id: 'khvicha', name: 'Khvicha', role: 'Wind runner', price: 2750, currency:'coins' },
-  { id: 'firefighter', name: 'Firefighter', role: 'Brave protector', price: 3600, currency:'coins' },
   { id: 'tennis', name: 'Tennis', role: 'Swift champion', price: 1450, currency:'gems' },
   { id: 'santa', name: 'Santa', role: 'Gift keeper', price: 4850, currency:'gems' },
   { id: 'dancer', name: 'Dancer', role: 'Rhythm jumper', price: 4250, currency:'coins' },
@@ -35,6 +33,19 @@ export const characters = [
   { id: 'botanist', name: 'Cloud Botanist', role: 'Garden sanctuary', price: 1000, currency:'gems' },
   { id: 'engineer', name: 'Crystal Engineer', role: 'Artisan island', price: 1100, currency:'gems' },
   { id: 'courier', name: 'Wind Courier', role: 'Island messenger', price: 800, currency:'gems' },
+  { id: 'david_builder', name: 'David the Builder', role: 'Royal guardian', price: 4500, currency:'coins' },
+  { id: 'shota_rustaveli', name: 'Shota Rustaveli', role: 'Court poet', price: 3500, currency:'coins' },
+  { id: 'vazha_pshavela', name: 'Vazha-Pshavela', role: 'Mountain storyteller', price: 3500, currency:'coins' },
+  { id: 'tide_listener', name: 'Tide Listener', role: 'Keeper of sea paths', price: 2450, currency:'coins' },
+  { id: 'ash_forger', name: 'Ash Forger', role: 'Ember craftsperson', price: 2950, currency:'coins' },
+  { id: 'frost_keeper', name: 'Frost Keeper', role: 'Guardian of winter', price: 3250, currency:'coins' },
+  { id: 'storm_sailor', name: 'Storm Sailor', role: 'Sky route explorer', price: 1950, currency:'gems' },
+  { id: 'moon_scribe', name: 'Moon Scribe', role: 'Collector of stories', price: 2250, currency:'gems' },
+  { id: 'sunbeam_tailor', name: 'Sunbeam Tailor', role: 'Maker of bright cloaks', price: 2650, currency:'coins' },
+  { id: 'lantern_keeper', name: 'Lantern Keeper', role: 'Forest pathfinder', price: 3100, currency:'coins' },
+  { id: 'dune_navigator', name: 'Dune Navigator', role: 'Desert wayfinder', price: 2850, currency:'coins' },
+  { id: 'crystal_diver', name: 'Crystal Diver', role: 'Relic seeker', price: 2000, currency:'gems' },
+  { id: 'rain_alchemist', name: 'Rain Alchemist', role: 'Weather maker', price: 2300, currency:'gems' },
 ] as const;
 
 export type CharacterId = typeof characters[number]['id'];
@@ -67,6 +78,11 @@ export const flagProps = [
 export type PropId = typeof bombProps[number]['id'] | typeof flagProps[number]['id'];
 export const characterById = (id: CharacterId) => characters.find(c => c.id === id) ?? characters[0];
 export const maxIslandUnlocked = (completedStages: number) => Math.min(9, Math.floor(Math.max(0, completedStages) / 30));
+export const currentJourneyIsland = (progress:number[]) => {
+  const firstIncomplete=progress.findIndex(stages=>stages<30);
+  return firstIncomplete<0?Math.min(islands.length-1,progress.length-1):
+    Math.min(islands.length-1,firstIncomplete);
+};
 export const canEnterIsland = (completedStages: number, island: number) =>
   island >= 0 && island < islands.length && (island <= maxIslandUnlocked(completedStages) || island === 1);
 export const canEnterStage = (completedStages: number, island: number, stage: number, islandProgress?:number[]) =>
@@ -74,5 +90,5 @@ export const canEnterStage = (completedStages: number, island: number, stage: nu
   (islandProgress?stage<=Math.min(30,(islandProgress[island]??0)+1):
     island === 1 && completedStages < 30 ? stage === 1 : island * 30 + stage <= completedStages + 1);
 
-export const classicMines: Record<ClassicDifficulty, number> = { easy: 18, medium: 32, hard: 48 };
+export const classicMines: Record<ClassicDifficulty, number> = { easy: 22, medium: 40, hard: 60 };
 export const rewardMultiplier = (bonusCount: number) => [2, 1.7, 1.3, 1][Math.min(3, Math.max(0, bonusCount))];

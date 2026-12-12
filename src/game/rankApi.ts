@@ -29,7 +29,7 @@ export async function fetchLeaderboard(scope:LeaderboardScope,playerId:string,re
   return Array.isArray(data.entries)?data.entries:[];
 }
 export async function submitRankedResult(input:{playerId:string;matchId:number;won:boolean;
-  opponentRating:number;name:string;skin:string;region:string}):
+  opponentRating:number;clearPercent:number;name:string;skin:string;region:string}):
   Promise<{rating:number;delta:number;duplicate:boolean}>{
   return request('/api/ranked/result',{method:'POST',body:JSON.stringify(input)});
 }

@@ -1,6 +1,6 @@
 import React, {useCallback, useEffect, useState} from 'react';
 import {Image, Pressable, Share, Text, TextInput, View} from 'react-native';
-import {router} from 'expo-router';
+import {router,useLocalSearchParams} from 'expo-router';
 import * as Clipboard from 'expo-clipboard';
 import {Page, Panel, Pill, txt} from '../ui/Design';
 import {useGame} from '../game/store';
@@ -9,8 +9,9 @@ import {FriendsState, acceptFriendRequest, fetchFriendState, rankApiConfigured,
   sendFriendRequest} from '../game/rankApi';
 
 export default function Social(){
+  const {ref}=useLocalSearchParams<{ref?:string}>();
   const {state,dispatch}=useGame();
-  const [friendCode,setFriendCode]=useState('');
+  const [friendCode,setFriendCode]=useState(/^GH-\d{6}$/.test(ref||'')?ref!:'');
   const [online,setOnline]=useState<FriendsState>({incoming:[],outgoing:[],friends:[]});
   const [syncStatus,setSyncStatus]=useState('');
   const refresh=useCallback(async()=>{
@@ -24,6 +25,9 @@ export default function Social(){
     return()=>{clearTimeout(first);clearInterval(timer)}},[refresh]);
   const shareInvite=(code:string)=>void Share.share({message:
     `Join me in Grasshoppers vs Mines! My player code is ${state.profile.playerCode}. Your code: ${code}.`});
+  const shareReferral=()=>void Share.share({message:
+    `Join me in Grasshoppers vs Mines! Use my invite code ${state.profile.playerCode}. `+
+    `Open grasshoppers://friends?ref=${state.profile.playerCode}`});
   const send=async()=>{
     const code=friendCode.trim().toUpperCase();
     if(!/^GH-\d{6}$/.test(code)||code===state.profile.playerCode){
@@ -47,14 +51,14 @@ export default function Social(){
         <View style={{flex:1,alignItems:'center'}}>
           <Image source={images.ui_icon_friends_v3} resizeMode="contain"
             style={{width:75,height:68}}/>
-          <Pill title="CREATE ROOM" onPress={()=>router.push('/online?mode=room&intent=create')}
+          <Pill title="CREATE ROOM" onPress={()=>router.push('/room?intent=create')}
             style={{height:46,width:'100%',marginTop:7}}/>
         </View>
         <View style={{flex:1,alignItems:'center'}}>
           <Image source={images.ui_icon_2v2_v3} resizeMode="contain"
             style={{width:75,height:68}}/>
           <Pill title="JOIN BY CODE" kind="blue"
-            onPress={()=>router.push('/online?mode=room&intent=join')}
+            onPress={()=>router.push('/room?intent=join')}
             style={{height:46,width:'100%',marginTop:7}}/>
         </View>
       </View>
@@ -65,6 +69,8 @@ export default function Social(){
       <Pill title="COPY PLAYER CODE" kind="cream"
         onPress={()=>{void Clipboard.setStringAsync(state.profile.playerCode)}}
         style={{height:42,marginTop:10}}/>
+      <Pill title="SHARE INVITE LINK" kind="blue" onPress={shareReferral}
+        style={{height:42,marginTop:8}}/>
     </Panel>
     <Panel><Text style={txt(19,'#fff1bd')}>Send a friend request</Text>
       <Text style={{color:'#c6eaf1',fontSize:12,marginTop:4}}>
@@ -127,8 +133,6 @@ export default function Social(){
           style={{padding:7}}><Text style={{color:'#ffd19c',fontWeight:'900'}}>REMOVE</Text></Pressable>
       </View>)}
     </Panel>
-    <Panel><Text style={{color:'#d8effc',lineHeight:21}}>
-      Private room pairing needs a match server. Your player code can be copied now.</Text></Panel>
     <Pill title="LIVE LEADERBOARDS" onPress={()=>router.push('/leaderboard')}
       style={{height:48,marginBottom:10}}/>
     <Pill title="OPEN PROFILE" onPress={()=>router.push('/profile')} style={{height:48}}/>

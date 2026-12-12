@@ -1,5 +1,5 @@
 import React, {ReactNode, useState} from 'react';
-import {Image, Pressable, ScrollView, Text, View, ViewStyle} from 'react-native';
+import {Image, Pressable, Text, View, ViewStyle} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import {CharacterId} from '../game/catalog';
 import {images} from '../game/assets';
@@ -30,16 +30,16 @@ export function PremiumTitle({title,light=false}:{title:string;light?:boolean}){
 }
 
 export function PremiumTabs<T extends string>({tabs,selected,onSelect}:{tabs:readonly T[];selected:T;onSelect:(tab:T)=>void}){
-  return <ScrollView horizontal showsHorizontalScrollIndicator={false} style={{marginBottom:14}}>
-    <View style={{flexDirection:'row',gap:6}}>{tabs.map(tab=><Pressable key={tab} onPress={()=>onSelect(tab)}
-      style={{borderRadius:15,borderWidth:2,borderColor:tab===selected?'#ffe38a':'#d7b775',
+  return <View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between',
+    rowGap:6,marginBottom:14}}>{tabs.map(tab=><Pressable key={tab} onPress={()=>onSelect(tab)}
+      style={{width:'24%',borderRadius:12,borderWidth:2,borderColor:tab===selected?'#ffe38a':'#d7b775',
         overflow:'hidden',shadowColor:'#08172d',shadowOpacity:.25,shadowRadius:4,elevation:3}}>
       <LinearGradient colors={tab===selected?['#43dce9','#0b77ba','#06336d']:['#fffdf1','#f4dfb8','#dfbf88']}
-        style={{paddingHorizontal:12,paddingVertical:9,alignItems:'center'}}>
-        <Text style={{color:tab===selected?'white':'#4b301c',fontWeight:'900',fontFamily:gameFonts.bold,fontSize:13}}>{tab}</Text>
+        style={{height:39,alignItems:'center',justifyContent:'center'}}>
+        <Text numberOfLines={1} adjustsFontSizeToFit style={{color:tab===selected?'white':'#4b301c',
+          fontWeight:'900',fontFamily:gameFonts.bold,fontSize:12}}>{tab}</Text>
       </LinearGradient>
-    </Pressable>)}</View>
-  </ScrollView>;
+    </Pressable>)}</View>;
 }
 
 export function PremiumCharacterCard({id,name,role,action,onPress,locked=false,currency}:{

@@ -3,6 +3,7 @@ import {randomInt,randomUUID} from 'node:crypto';
 const COLS=14, ROWS=26, CENTER_START=10, CENTER_END=16, MINE_COUNT=72;
 const queue=[];
 const rooms=new Map();
+const privateLobbies=new Map();
 const neighbors=(x,y)=>{const result=[];
   for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
     if(!dx&&!dy)continue;
@@ -42,7 +43,8 @@ function allowed(room,team,y){
   return zone===team||zone===2&&p.own>=.75||zone===1-team&&p.own>=.75&&p.center>=.75;
 }
 export function applyDuoMove(room,team,kind,x,y){
-  if(room.ended||!Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=COLS||y<0||y>=ROWS||
+  if(room.ended||room.startsAt&&Date.now()<room.startsAt||
+    !Number.isInteger(x)||!Number.isInteger(y)||x<0||x>=COLS||y<0||y>=ROWS||
     !allowed(room,team,y)||!['reveal','flag'].includes(kind))return false;
   const cell=room.cells[y*COLS+x];
   if(kind==='flag'){
@@ -81,12 +83,13 @@ export function publicDuoState(room,team){
   }).sort((a,b)=>a.y-b.y||a.x-b.x);
   const p=progress(room,team);
   return {roomId:room.id,cols:COLS,rows:ROWS,seconds:room.seconds,
+    startsAt:room.startsAt??0,
     cells,scores:{own:room.scores[team],rival:room.scores[1-team]},
     attempts:{own:room.attempts[team],rival:room.attempts[1-team]},
     progress:{own:p.own,center:p.center,centerUnlocked:p.own>=.75,
       rivalUnlocked:p.own>=.75&&p.center>=.75},
     players:room.players.map(player=>({name:player.name,skin:player.skin,
-      team:player.team===team?'own':'rival',code:player.code})),
+      team:player.team===team?'own':'rival',code:player.code,rating:player.rating})),
     ended:room.ended,winner:room.winner===null?null:room.winner===team?'own':'rival'};
 }
 
@@ -99,31 +102,86 @@ export function attachDuo(io,token){
   };
   const finish=room=>{if(room.timer)clearInterval(room.timer);
     setTimeout(()=>rooms.delete(room.id),60000).unref?.();};
+  const startMatch=(selected)=>{
+    const players=selected.map((item,index)=>({...item,team:selected.length===2?index:index<2?0:1}));
+    const room=createDuoRoom(players);room.startsAt=Date.now()+2000;
+    rooms.set(room.id,room);
+    for(const player of players){player.socket.data.queued=false;
+      player.socket.data.roomId=room.id;player.socket.data.team=player.team;
+      player.socket.data.lobbyCode=null;
+      player.socket.join(room.id);
+      player.socket.emit('match:start',publicDuoState(room,player.team));}
+    room.timer=setInterval(()=>{
+      if(room.ended){finish(room);return;}
+      if(Date.now()<room.startsAt){sendRoom(room);return;}
+      room.seconds--;
+      if(room.seconds<=0){room.ended=true;room.winner=room.scores[0]===room.scores[1]?null:
+        room.scores[0]>room.scores[1]?0:1;finish(room);}
+      sendRoom(room);
+    },1000);
+  };
+  const lobbyState=lobby=>({code:lobby.code,host:lobby.host,
+    players:lobby.players.map(player=>({code:player.code,name:player.name,skin:player.skin})),
+    capacity:4});
+  const sendLobby=lobby=>{for(const player of lobby.players)
+    player.socket.emit('room:state',lobbyState(lobby));};
+  const leaveLobby=socket=>{
+    const lobby=privateLobbies.get(socket.data.lobbyCode);
+    if(!lobby)return;
+    lobby.players=lobby.players.filter(player=>player.socket!==socket);
+    socket.data.lobbyCode=null;
+    if(!lobby.players.length){privateLobbies.delete(lobby.code);return;}
+    if(lobby.host===socket.data.playerCode)lobby.host=lobby.players[0].code;
+    sendLobby(lobby);
+  };
+  const playerEntry=(socket,data)=>({socket,code:data.code,
+    name:String(data.name||data.code).slice(0,28),
+    rating:Number.isFinite(Number(data.rating))?
+      Math.max(0,Math.min(5000,Math.round(Number(data.rating)))):1000,
+    skin:String(data.skin||'firefighter').slice(0,32)});
   io.use((socket,next)=>socket.handshake.auth?.token===token?next():next(Error('Unauthorized')));
   io.on('connection',socket=>{
+    socket.on('room:create',(data,ack)=>{
+      if(!codeOk(data?.code)||socket.data.roomId||socket.data.lobbyCode||socket.data.queued){
+        ack?.({ok:false,error:'Invalid room request'});return;}
+      let code;
+      do{code=String(randomInt(100000,1000000))}while(privateLobbies.has(code));
+      const lobby={code,host:data.code,players:[playerEntry(socket,data)]};
+      privateLobbies.set(code,lobby);socket.data.lobbyCode=code;
+      socket.data.playerCode=data.code;sendLobby(lobby);ack?.({ok:true,code});
+    });
+    socket.on('room:join',(data,ack)=>{
+      const roomCode=String(data?.roomCode||'').trim().toUpperCase();
+      const lobby=privateLobbies.get(roomCode);
+      if(!codeOk(data?.code)||!lobby||lobby.players.length>=4||
+        lobby.players.some(player=>player.code===data.code)||socket.data.roomId||
+        socket.data.lobbyCode||socket.data.queued){
+        ack?.({ok:false,error:'Room unavailable or full'});return;}
+      lobby.players.push(playerEntry(socket,data));socket.data.lobbyCode=roomCode;
+      socket.data.playerCode=data.code;sendLobby(lobby);ack?.({ok:true,code:roomCode});
+    });
+    socket.on('room:start',(data,ack)=>{
+      const lobby=privateLobbies.get(socket.data.lobbyCode);
+      if(!lobby||lobby.host!==socket.data.playerCode||
+        ![2,4].includes(lobby.players.length)){
+        ack?.({ok:false,error:'Need 2 or 4 players'});return;}
+      privateLobbies.delete(lobby.code);
+      const selected=lobby.players.length===4?
+        [lobby.players[0],lobby.players[2],lobby.players[1],lobby.players[3]]:
+        lobby.players;
+      startMatch(selected);ack?.({ok:true});
+    });
+    socket.on('room:leave',()=>leaveLobby(socket));
     socket.on('queue:join',data=>{
-      if(!codeOk(data?.code)||queue.some(item=>item.code===data.code)||socket.data.roomId)return;
-      const entry={socket,code:data.code,name:String(data.name||data.code).slice(0,28),
-        skin:String(data.skin||'david').slice(0,32)};
+      if(!codeOk(data?.code)||queue.some(item=>item.code===data.code)||
+        socket.data.roomId||socket.data.lobbyCode)return;
+      const entry=playerEntry(socket,data);
       queue.push(entry);socket.data.queued=true;sendQueue();
       if(queue.length<4)return;
       const selected=queue.splice(0,4);
       for(let i=selected.length-1;i>0;i--){const j=randomInt(i+1);
         [selected[i],selected[j]]=[selected[j],selected[i]];}
-      const players=selected.map((item,index)=>({...item,team:index<2?0:1}));
-      const room=createDuoRoom(players);rooms.set(room.id,room);
-      for(const player of players){player.socket.data.queued=false;
-        player.socket.data.roomId=room.id;player.socket.data.team=player.team;
-        player.socket.join(room.id);
-        player.socket.emit('match:start',publicDuoState(room,player.team));}
-      sendQueue();
-      room.timer=setInterval(()=>{
-        if(room.ended){finish(room);return;}
-        room.seconds--;
-        if(room.seconds<=0){room.ended=true;room.winner=room.scores[0]===room.scores[1]?null:
-          room.scores[0]>room.scores[1]?0:1;finish(room);}
-        sendRoom(room);
-      },1000);
+      startMatch(selected);sendQueue();
     });
     for(const [event,kind] of [['match:reveal','reveal'],['match:flag','flag']])
       socket.on(event,data=>{
@@ -141,6 +199,7 @@ export function attachDuo(io,token){
       socket.data.queued=false;
     });
     socket.on('disconnect',()=>{
+      leaveLobby(socket);
       const index=queue.findIndex(item=>item.socket===socket);
       if(index>=0){queue.splice(index,1);sendQueue();}
       const room=rooms.get(socket.data.roomId);

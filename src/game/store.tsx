@@ -1,41 +1,60 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {createContext, useContext, useEffect, useMemo, useReducer, useRef} from 'react';
 import {Bonus, CharacterId, ClassicDifficulty, GameMode, PropId, bombProps, flagProps, characters, islands, rewardMultiplier} from './catalog';
-import {Match, createMatch, reveal, toggleFlag, activatePower, advanceBot} from './engine';
-import {rankedEloDelta} from './rating';
-import {MissionId, missions, missionProgress} from './missions';
+import {Match, createMatch, reveal, toggleFlag, activatePower, advanceBot,completeIfCleared,cellScore,
+  playerClearedPercent} from './engine';
+import {rankedEloDelta,rankedClearMultiplier} from './rating';
+import {DailyStats,MissionId,dailyMissions,emptyDailyStats,localDate,missionProgress} from './missions';
 import {rankApiConfigured, submitRankedResult} from './rankApi';
+import {passRequiredLevel,passTierCount,unlockedPassTiers} from './pass';
 
 export type Profile = {
-  playerCode:string; coins:number; gems:number; xp:number; level:number; completedStages:number;islandProgress:number[];
+  playerCode:string; displayName:string; coins:number; gems:number; xp:number; level:number; completedStages:number;islandProgress:number[];
   stageStars:number[][];
   wins:number; losses:number; fastestWin:number|null; selectedSkin:CharacterId;
+  monthlyWins:Record<string,number>;bestMonthlyWins:number;
+  dailyLoginTotal:number;dailyLoginStreak:number;bestDailyLoginStreak:number;
+  classicBestTimes:Record<ClassicDifficulty,number|null>;
   rankedRating:number; rankedWins:number; rankedLosses:number;
   rankedHistory:{won:boolean;delta:number;rating:number;opponent:string;matchId?:number}[];
+  duoHistory:{roomId:string;won:boolean|null;ownScore:number;rivalScore:number;date:string}[];
   pendingRankedResults:{playerId:string;matchId:number;won:boolean;opponentRating:number;
+    clearPercent:number;
     name:string;skin:string;region:string}[];
   region:string;
   friends:{code:string;alias:string}[];
   pendingFriendRequests:string[];
   claimedMissions:MissionId[];
+  dailyStats:DailyStats;
+  eventActive:boolean;eventWins:number;eventTrophies:number;
+  tutorialSeen:boolean;
   musicEnabled:boolean; soundEffectsEnabled:boolean; hapticsEnabled:boolean;
+  showPlayerCharacter:boolean;showRivalCharacter:boolean;
+  musicVolume:number;effectsVolume:number;vfxLevel:number;musicTheme:1|2;
   ownedSkins:CharacterId[]; ownedBoards:number[]; selectedBoard:number;
   ownedBombs:PropId[]; ownedFlags:PropId[]; selectedBomb:PropId; selectedFlag:PropId;
   lastDaily:string|null; dailyIndex:number; lastMystery:string|null; battlePass:boolean;
-  claimedFreeTiers:number[];claimedPremiumTiers:number[];
+  claimedFreeTiers:number[];claimedPremiumTiers:number[];passScheduleVersion:number;
 };
 type State = {ready:boolean; profile:Profile; match:Match|null; message:string|null};
 const initialProfile:Profile = {
-  playerCode:'',coins:66600,gems:4570,xp:2000,level:11,completedStages:0,
+  playerCode:'',displayName:'Explorer',coins:66600,gems:4570,xp:2000,level:11,completedStages:0,
   islandProgress:Array(10).fill(0),wins:0,losses:0,
+  monthlyWins:{},bestMonthlyWins:0,dailyLoginTotal:0,dailyLoginStreak:0,
+  bestDailyLoginStreak:0,
   stageStars:Array.from({length:10},()=>Array(30).fill(0)),
-  rankedRating:1000,rankedWins:0,rankedLosses:0,rankedHistory:[],friends:[],
+  rankedRating:1000,rankedWins:0,rankedLosses:0,rankedHistory:[],duoHistory:[],friends:[],
   pendingFriendRequests:[],pendingRankedResults:[],region:'GE',
-  claimedMissions:[],
+  claimedMissions:[],dailyStats:emptyDailyStats(),
+  eventActive:false,eventWins:0,eventTrophies:0,
+  tutorialSeen:false,
   musicEnabled:true,soundEffectsEnabled:true,hapticsEnabled:true,
-  fastestWin:null,selectedSkin:'david',ownedSkins:['david','gogo'],ownedBoards:[0],
+  showPlayerCharacter:true,showRivalCharacter:true,
+  musicVolume:0.35,effectsVolume:0.4,vfxLevel:0.65,musicTheme:1,
+  fastestWin:null,selectedSkin:'firefighter',ownedSkins:['firefighter'],ownedBoards:[0],
+  classicBestTimes:{easy:null,medium:null,hard:null},
   selectedBoard:0,lastDaily:null,dailyIndex:-1,lastMystery:null,battlePass:false,
-  claimedFreeTiers:[],claimedPremiumTiers:[],
+  claimedFreeTiers:[],claimedPremiumTiers:[],passScheduleVersion:2,
   ownedBombs:['meadow','obsidian'],ownedFlags:['meadow','obsidian'],
   selectedBomb:'meadow',selectedFlag:'meadow',
 };
@@ -49,6 +68,8 @@ type Action =
   | {type:'pause';paused:boolean}
   | {type:'adRevive'} | {type:'declineRevive'}
   | {type:'goldRevive'} | {type:'classicAdRevive'} | {type:'declineClassicRevive'}
+  | {type:'doubleClassicCoins'}
+  | {type:'doubleOfflineXp'} | {type:'setDisplayName';name:string}
   | {type:'retry'}
   | {type:'rankSync';matchId:number;rating:number;delta:number}
   | {type:'tick'} | {type:'exit'} | {type:'surrender'} | {type:'clearMessage'}
@@ -58,12 +79,18 @@ type Action =
   | {type:'equipProp';kind:'bomb'|'flag';id:PropId}
   | {type:'daily'} | {type:'mystery'} | {type:'battlePass'}
   | {type:'claimPass';tier:number;lane:'free'|'premium'}
-  | {type:'toggleSetting';key:'musicEnabled'|'soundEffectsEnabled'|'hapticsEnabled'}
+  | {type:'toggleSetting';key:'musicEnabled'|'soundEffectsEnabled'|'hapticsEnabled'|
+    'showPlayerCharacter'|'showRivalCharacter'}
+  | {type:'setLevel';key:'musicVolume'|'effectsVolume'|'vfxLevel';value:number}
+  | {type:'setMusicTheme';value:1|2}
   | {type:'addFriend';code:string} | {type:'removeFriend';code:string}
   | {type:'prepareFriendRequest';code:string} | {type:'cancelFriendRequest';code:string}
-  | {type:'claimMission';id:MissionId};
+  | {type:'claimMission';id:MissionId}
+  | {type:'eventEnter'} | {type:'eventRound'}
+  | {type:'completeTutorial'}
+  | {type:'recordDuo';roomId:string;won:boolean|null;ownScore:number;rivalScore:number};
 
-const today=()=>new Date().toLocaleDateString('en-CA');
+const today=localDate;
 function settle(state:State,match:Match):State {
   if(!match.ended||match.awarded) return {...state,match};
   if(match.mode==='ranked'&&!match.victory&&(match.attemptsLeft??1)<=0&&
@@ -71,6 +98,10 @@ function settle(state:State,match:Match):State {
   if(match.mode==='classic'&&!match.victory&&!match.adOfferResolved&&
     !(match.classicRevivesUsed??0))return {...state,match};
   const p=state.profile;
+  const classicBestTimes={...p.classicBestTimes};
+  if(match.mode==='classic'&&match.victory)
+    classicBestTimes[match.difficulty]=Math.min(
+      classicBestTimes[match.difficulty]??Infinity,Math.max(1,match.time));
   const baseCoins=match.victory?50:15, baseXp=match.victory?120:40;
   const multiplier=rewardMultiplier(match.bonuses.length);
   const coins=Math.floor(baseCoins*multiplier),earnedXp=Math.floor(baseXp*multiplier);
@@ -88,27 +119,52 @@ function settle(state:State,match:Match):State {
     (p.islandProgress[match.island]??0)<30?
     Array.from(new Set([...p.ownedBoards,match.island])):p.ownedBoards;
   const isRanked=match.mode==='ranked';
+  const boardClearedPct=isRanked?playerClearedPercent(match):0;
+  const ratingMultiplier=isRanked&&match.victory?
+    rankedClearMultiplier(boardClearedPct):1;
+  const eventFinished=match.mode==='event'&&match.victory&&p.eventWins===9;
+  const eventBoard=1;
+  const eventBonus=eventFinished&&p.ownedBoards.includes(eventBoard)?4000:0;
+  const daily=p.dailyStats.date===today()?p.dailyStats:emptyDailyStats();
+  const month=today().slice(0,7);
+  const monthlyWins={...p.monthlyWins,
+    [month]:(p.monthlyWins[month]??0)+(match.victory?1:0)};
   const nextRating=isRanked?Math.max(0,p.rankedRating+
-    rankedEloDelta(p.rankedRating,match.botRating??1000,match.victory)):p.rankedRating;
+    rankedEloDelta(p.rankedRating,match.botRating??1000,match.victory)*
+    ratingMultiplier):p.rankedRating;
   const ratingDelta=nextRating-p.rankedRating;
-  const profile:Profile={...p,coins:p.coins+coins+levelGain*100,gems:p.gems+levelGain*5,
-    xp,level,completedStages,islandProgress,stageStars,ownedBoards,wins:p.wins+(match.victory?1:0),
+  const profile:Profile={...p,classicBestTimes,monthlyWins,
+    bestMonthlyWins:Math.max(p.bestMonthlyWins,monthlyWins[month]),
+    coins:p.coins+coins+levelGain*100+eventBonus,gems:p.gems+levelGain*5,
+    xp,level,completedStages,islandProgress,stageStars,wins:p.wins+(match.victory?1:0),
+    eventActive:match.mode==='event'?(match.victory&&!eventFinished):p.eventActive,
+    eventWins:match.mode==='event'?(match.victory?p.eventWins+1:0):p.eventWins,
+    eventTrophies:p.eventTrophies+(eventFinished?1:0),
+    ownedBoards:eventFinished&&!p.ownedBoards.includes(eventBoard)?
+      [...ownedBoards,eventBoard]:ownedBoards,
+    dailyStats:{...daily,matches:daily.matches+1,wins:daily.wins+(match.victory?1:0),
+      rankedWins:daily.rankedWins+(isRanked&&match.victory?1:0),
+      journeyWins:daily.journeyWins+(match.mode==='journey'&&match.victory?1:0)},
     losses:p.losses+(match.victory?0:1),
     rankedRating:nextRating,
     pendingRankedResults:isRanked?[...p.pendingRankedResults,{
       playerId:p.playerCode,matchId:match.id,won:match.victory,
-      opponentRating:match.botRating??1000,name:p.playerCode,skin:p.selectedSkin,
+      opponentRating:match.botRating??1000,clearPercent:boardClearedPct,
+      name:p.displayName,skin:p.selectedSkin,
       region:p.region}]:p.pendingRankedResults,
     rankedHistory:isRanked?[{won:match.victory,delta:ratingDelta,rating:nextRating,matchId:match.id,
       opponent:match.botName??'Practice rival'},...p.rankedHistory].slice(0,10):p.rankedHistory,
     rankedWins:p.rankedWins+(match.mode==='ranked'&&match.victory?1:0),
     rankedLosses:p.rankedLosses+(match.mode==='ranked'&&!match.victory?1:0),
     fastestWin:match.victory?Math.min(p.fastestWin??Infinity,match.time):p.fastestWin};
-  return {...state,profile,match:{...match,awarded:true,
+  return {...state,profile,match:{...match,awarded:true,awardedCoins:coins,awardedXp:earnedXp,
+    boardClearedPct:isRanked?boardClearedPct:undefined,
+    ratingMultiplier:isRanked?ratingMultiplier:undefined,
     ratingDelta:isRanked?ratingDelta:undefined,
     ratingBefore:isRanked?p.rankedRating:undefined,
     ratingAfter:isRanked?nextRating:undefined},
     message:`${match.victory?'Victory!':'Defeat'} +${coins} gold · +${earnedXp} XP${
+      eventFinished?eventBonus?' · Event prize: +4,000 gold':' · Event prize: Ember board':''}${
       isRanked?` · ${ratingDelta>=0?'+':''}${ratingDelta} RP`:''}`};
 }
 
@@ -116,21 +172,55 @@ function reducer(state:State,action:Action):State {
   const p=state.profile;
   switch(action.type) {
     case 'boot': return {...state,ready:true,profile:action.profile,match:action.match};
-    case 'start': return {...state,match:createMatch(action.mode,p.selectedSkin,action.island,
+    case 'start': return state.match&&!state.match.ended?state:
+      {...state,match:createMatch(action.mode,p.selectedSkin,action.island,
       action.stage,action.difficulty,action.mode==='ranked'?[]:action.bonuses),message:null};
-    case 'retry': return state.match?.ended&&state.match.awarded?
-      {...state,match:createMatch(state.match.mode,p.selectedSkin,state.match.island,
-        state.match.stage,state.match.difficulty,state.match.bonuses),message:null}:state;
+    case 'eventEnter':return p.coins>=2000&&!p.eventActive?
+      {...state,profile:{...p,coins:p.coins-2000,eventActive:true,eventWins:0},
+        match:createMatch('event',p.selectedSkin,1,1,'medium',[]),message:null}:
+      {...state,message:p.eventActive?'Finish your current event first':'Need 2,000 gold'};
+    case 'eventRound':return p.eventActive&&p.eventWins>0&&p.eventWins<10&&
+      (!state.match||state.match.mode==='event'&&state.match.ended&&state.match.awarded)?
+      {...state,match:createMatch('event',p.selectedSkin,1,p.eventWins+1,'medium',[]),message:null}:state;
+    case 'completeTutorial':return {...state,profile:{...p,tutorialSeen:true}};
+    case 'setDisplayName': {
+      const name=action.name.trim().replace(/\s+/g,' ');
+      if(name.length<3||name.length>20)return {...state,message:'Name must be 3–20 characters'};
+      return {...state,profile:{...p,displayName:name},message:'Name updated'};
+    }
+    case 'recordDuo':return p.duoHistory.some(item=>item.roomId===action.roomId)?state:
+      {...state,profile:{...p,duoHistory:[{roomId:action.roomId,won:action.won,
+        ownScore:action.ownScore,rivalScore:action.rivalScore,date:today()},
+        ...p.duoHistory].slice(0,30)}};
+    case 'retry': {
+      const old=state.match;
+      if(!old?.ended||(old.mode!=='journey'&&old.mode!=='classic'))return state;
+      // A Classic loss may still be on the revive offer. Record that result
+      // before opening a fresh board so the retry cannot skip settlement.
+      const settled=old.awarded?state:settle(state,{...old,adOfferResolved:true});
+      return {...settled,match:createMatch(old.mode,settled.profile.selectedSkin,
+        old.island,old.stage,old.difficulty,old.bonuses),message:null};
+    }
     case 'reveal': return state.match?settle(state,reveal(state.match,action.x,action.y)):state;
-    case 'flag': return state.match?{...state,match:toggleFlag(state.match,action.x,action.y)}:state;
+    case 'flag': {
+      if(!state.match)return state;
+      const next=toggleFlag(state.match,action.x,action.y);
+      if(next===state.match)return state;
+      const old=state.match.cells[action.y*state.match.cols+action.x];
+      const daily=p.dailyStats.date===today()?p.dailyStats:emptyDailyStats();
+      return {...state,match:next,profile:old?.status==='hidden'?
+        {...p,dailyStats:{...daily,flags:daily.flags+1}}:p};
+    }
     case 'power': return state.match?settle(state,activatePower(state.match,action.power)):state;
     case 'pause': return state.match&&!state.match.ended&&
       state.match.mode!=='ranked'&&state.match.mode!=='2v2'&&
       Boolean(state.match.paused)!==action.paused?
       {...state,match:{...state.match,paused:action.paused}}:state;
     case 'tick': return state.match?.initialized&&!state.match.ended&&!state.match.paused?
-      settle(state,advanceBot({...state.match,time:state.match.time+1,
-        stunSeconds:Math.max(0,(state.match.stunSeconds??0)-1)})):state;
+      settle(state,advanceBot(completeIfCleared({...state.match,time:state.match.mode==='ranked'&&state.match.startedAt?
+        Math.max(state.match.time,Math.floor((Date.now()-state.match.startedAt)/1000)):
+        state.match.time+1,
+        stunSeconds:Math.max(0,(state.match.stunSeconds??0)-1)},'player'))):state;
     case 'exit': return state.match?.ended&&!state.match.awarded?
       {...settle(state,{...state.match,adOfferResolved:true}),match:null}:
       {...state,match:null};
@@ -140,6 +230,26 @@ function reducer(state:State,action:Action):State {
       adOfferResolved:true}):state;
     case 'declineClassicRevive':return state.match?.mode==='classic'?
       settle(state,{...state.match,adOfferResolved:true}):state;
+    case 'doubleClassicCoins': {
+      const current=state.match;
+      if(!current||current.mode!=='classic'||!current.ended||!current.victory||
+        !current.awarded||current.coinsDoubled)return state;
+      const extra=current.awardedCoins??Math.floor(50*rewardMultiplier(current.bonuses.length));
+      return {...state,profile:{...p,coins:p.coins+extra},
+        match:{...current,coinsDoubled:true},message:`Double Coins claimed: +${extra} gold`};
+    }
+    case 'doubleOfflineXp': {
+      const current=state.match;
+      if(!current||['ranked','2v2'].includes(current.mode)||!current.ended||
+        !current.awarded||current.xpDoubled)return state;
+      const extra=current.awardedXp??Math.floor((current.victory?120:40)*
+        rewardMultiplier(current.bonuses.length));
+      const xp=p.xp+extra,level=Math.max(p.level,Math.floor(xp/200)+1);
+      const levelsGained=level-p.level;
+      return {...state,profile:{...p,xp,level,coins:p.coins+levelsGained*100,
+        gems:p.gems+levelsGained*5},match:{...current,xpDoubled:true},
+        message:`Double XP claimed: +${extra} XP`};
+    }
     case 'goldRevive':return state.match?.mode==='classic'&&state.match.ended&&
       !state.match.awarded&&!state.match.victory&&!(state.match.classicRevivesUsed??0)?
       p.coins>=200?{...state,profile:{...p,coins:p.coins-200},
@@ -164,6 +274,9 @@ function reducer(state:State,action:Action):State {
         attemptsLeft:1,stunSeconds:0,rewardedRevivesUsed:1,adOfferResolved:true}}:state;
     case 'clearMessage': return {...state,message:null};
     case 'toggleSetting':return {...state,profile:{...p,[action.key]:!p[action.key]}};
+    case 'setLevel':return {...state,profile:{...p,[action.key]:Math.max(0,
+      Math.min(1,Math.round(action.value*10)/10))}};
+    case 'setMusicTheme':return {...state,profile:{...p,musicTheme:action.value}};
     case 'addFriend': {
       const code=action.code.trim().toUpperCase();
       if(!/^GH-\d{6}$/.test(code))return {...state,message:'Use a player code like GH-123456'};
@@ -187,12 +300,14 @@ function reducer(state:State,action:Action):State {
       pendingFriendRequests:p.pendingFriendRequests.filter(code=>code!==action.code)},
       message:'Invite removed'};
     case 'claimMission': {
-      const mission=missions.find(item=>item.id===action.id);
-      if(!mission||p.claimedMissions.includes(mission.id)||
+      const mission=dailyMissions().find(item=>item.id===action.id);
+      const key=`${today()}:${action.id}`;
+      if(!mission||p.claimedMissions.includes(key)||
         missionProgress(p,mission.id)<mission.target)return state;
-      return {...state,profile:{...p,coins:p.coins+mission.reward,
-        claimedMissions:[...p.claimedMissions,mission.id]},
-        message:`Mission complete: +${mission.reward} gold`};
+      return {...state,profile:{...p,coins:p.coins+(mission.currency==='coins'?mission.reward:0),
+        gems:p.gems+(mission.currency==='gems'?mission.reward:0),
+        claimedMissions:[...p.claimedMissions,key]},
+        message:`Mission complete: +${mission.reward} ${mission.currency==='gems'?'diamonds':'gold'}`};
     }
     case 'equipSkin': return p.ownedSkins.includes(action.id)?
       {...state,profile:{...p,selectedSkin:action.id},message:'Character equipped'}:state;
@@ -230,7 +345,11 @@ function reducer(state:State,action:Action):State {
       if(p.lastDaily===today()) return {...state,message:'Daily reward is available tomorrow'};
       const dailyIndex=(p.dailyIndex+1)%7;
       const amount=[100,125,150,175,200,250,350][dailyIndex];
-      return {...state,profile:{...p,coins:p.coins+amount,lastDaily:today(),dailyIndex},
+      const previous=new Date();previous.setDate(previous.getDate()-1);
+      const dailyLoginStreak=p.lastDaily===localDate(previous)?p.dailyLoginStreak+1:1;
+      return {...state,profile:{...p,coins:p.coins+amount,lastDaily:today(),dailyIndex,
+        dailyLoginTotal:p.dailyLoginTotal+1,dailyLoginStreak,
+        bestDailyLoginStreak:Math.max(p.bestDailyLoginStreak,dailyLoginStreak)},
         message:`Daily reward: +${amount} gold`};
     }
     case 'mystery': {
@@ -242,13 +361,16 @@ function reducer(state:State,action:Action):State {
     case 'battlePass': return {...state,message:'Store checkout is not configured yet'};
     case 'claimPass': {
       const {tier,lane}=action;
-      if(tier<1||tier>20||tier>Math.floor(p.xp/200)||lane==='premium'&&!p.battlePass)return state;
+      if(tier<1||tier>passTierCount||p.level<passRequiredLevel(tier)||
+        lane==='premium'&&!p.battlePass)return state;
       const field=lane==='free'?'claimedFreeTiers':'claimedPremiumTiers';
       if(p[field].includes(tier))return state;
       const reward=lane==='free'?100+(tier-1)*25:5+(tier-1)*2;
+      const santaGift=lane==='premium'&&tier===1&&!p.ownedSkins.includes('santa');
       return {...state,profile:{...p,[field]:[...p[field],tier],
+        ownedSkins:santaGift?[...p.ownedSkins,'santa']:p.ownedSkins,
         coins:p.coins+(lane==='free'?reward:0),gems:p.gems+(lane==='premium'?reward:0)},
-        message:`Tier ${tier}: +${reward} ${lane==='free'?'gold':'diamonds'}`};
+        message:`Level ${passRequiredLevel(tier)} reward: +${reward} ${lane==='free'?'gold':'diamonds'}${santaGift?' + Santa!':''}`};
     }
   }
 }
@@ -260,12 +382,42 @@ export function GameProvider({children}:{children:React.ReactNode}) {
   const syncing=useRef(false);
   useEffect(()=>{(async()=>{
     try {const raw=await AsyncStorage.getItem(KEY);const saved=raw?JSON.parse(raw):null;
+      const previousMatch:Match|null=saved?.match??null;
+      const restoredMatch=previousMatch?.scoringVersion===2?previousMatch:
+        previousMatch&&['classic','journey'].includes(previousMatch.mode)?{
+          ...previousMatch,scoringVersion:2,
+          score:Math.round(previousMatch.cells.reduce((total,cell)=>
+            total+(cell.status==='revealed'&&!cell.mine?cellScore(cell):0),0)*10)/10,
+          startedAt:previousMatch.initialized?Date.now()-previousMatch.time*1000:undefined,
+        }:null;
       dispatch({type:'boot',profile:{...initialProfile,...saved?.profile,
+        passScheduleVersion:2,
+        claimedFreeTiers:saved?.profile?.passScheduleVersion===2?
+          saved.profile.claimedFreeTiers??[]:
+          Array.from({length:Math.min((saved?.profile?.claimedFreeTiers??[]).length,
+            unlockedPassTiers(saved?.profile?.level??initialProfile.level))},(_,i)=>i+1),
+        claimedPremiumTiers:saved?.profile?.passScheduleVersion===2?
+          saved.profile.claimedPremiumTiers??[]:
+          Array.from({length:Math.min((saved?.profile?.claimedPremiumTiers??[]).length,
+            unlockedPassTiers(saved?.profile?.level??initialProfile.level))},(_,i)=>i+1),
+        selectedSkin:characters.some(c=>c.id===saved?.profile?.selectedSkin)?
+          saved.profile.selectedSkin:'firefighter',
+        ownedSkins:[...new Set<CharacterId>(['firefighter',
+          ...(saved?.profile?.ownedSkins??[]).filter((id:string)=>
+            characters.some(c=>c.id===id))])],
         friends:saved?.profile?.friends??[],
         pendingFriendRequests:saved?.profile?.pendingFriendRequests??[],
         claimedMissions:saved?.profile?.claimedMissions??[],
+        dailyStats:saved?.profile?.dailyStats??emptyDailyStats(),
+        eventActive:saved?.profile?.eventActive??false,
+        eventWins:saved?.profile?.eventWins??0,
+        eventTrophies:saved?.profile?.eventTrophies??0,
+        tutorialSeen:saved?.profile?.tutorialSeen??Boolean(saved?.profile),
         rankedHistory:saved?.profile?.rankedHistory??[],
-        pendingRankedResults:saved?.profile?.pendingRankedResults??[],
+        duoHistory:saved?.profile?.duoHistory??[],
+        pendingRankedResults:(saved?.profile?.pendingRankedResults??[])
+          .map((result:Profile['pendingRankedResults'][number])=>({
+            ...result,clearPercent:result.clearPercent??0})),
         region:saved?.profile?.region??'GE',
         ownedBombs:[...new Set<PropId>(['meadow',...(saved?.profile?.ownedBombs??initialProfile.ownedBombs)])],
         ownedFlags:[...new Set<PropId>(['meadow',...(saved?.profile?.ownedFlags??initialProfile.ownedFlags)])],
@@ -274,9 +426,13 @@ export function GameProvider({children}:{children:React.ReactNode}) {
         selectedFlag:saved?.profile?.selectedFlag==='obsidian'?'meadow':
           saved?.profile?.selectedFlag??initialProfile.selectedFlag,
         stageStars:saved?.profile?.stageStars??initialProfile.stageStars,
+        classicBestTimes:{...initialProfile.classicBestTimes,
+          ...saved?.profile?.classicBestTimes},
         islandProgress:saved?.profile?.islandProgress??[
           ...Array(10).fill(0)].map((_,i)=>Math.max(0,Math.min(30,(saved?.profile?.completedStages??0)-i*30))),
-        playerCode:saved?.profile?.playerCode??`GH-${Math.floor(100000+Math.random()*900000)}`},match:saved?.match??null});}
+        playerCode:saved?.profile?.playerCode??`GH-${Math.floor(100000+Math.random()*900000)}`,
+        displayName:saved?.profile?.displayName??'Explorer'},
+        match:characters.some(c=>c.id===restoredMatch?.skin)?restoredMatch:null});}
     catch {dispatch({type:'boot',profile:{...initialProfile,
       playerCode:`GH-${Math.floor(100000+Math.random()*900000)}`},match:null});}
   })();},[]);

@@ -3,14 +3,22 @@ const path = require('path');
 
 const dir = path.join(__dirname, '..', 'assets', 'game');
 const allFiles = fs.readdirSync(dir);
+const retiredCharacterAssets = new Set([
+  'gh_profile_avatar_david.webp', 'gh_profile_avatar_david.png',
+  'gogo_profile_portrait.webp',
+  'hero_david_jump_v2.webp', 'hero_david_jump_v2.png',
+  'hero_david_v2.webp', 'hero_david_v2.png',
+  'hero_gogo_v2.webp', 'hero_gogo_v2.png',
+]);
 const files = allFiles.filter(x => /\.(png|webp)$/.test(x) &&
+  !retiredCharacterAssets.has(x) &&
   (x.endsWith('.webp') || !allFiles.includes(x.replace(/\.png$/, '.webp')))).sort();
 const key = x => x.replace(/\.(png|webp)$/, '').replace(/[^a-zA-Z0-9_]/g, '_');
 let code = '// Generated from assets/game. Run npm run assets after adding files.\n';
 code += 'export const images = {\n';
 for (const file of files) code += `  ${key(file)}: require('../../assets/game/${file}'),\n`;
 code += '} as const;\n\n';
-const ids = ['david', 'gogo', 'warden', 'cartographer', 'botanist', 'engineer', 'courier'];
+const ids = ['warden', 'cartographer', 'botanist', 'engineer', 'courier'];
 code += 'export const spriteFrames = {\n';
 for (const id of ids) {
   code += `  ${id}: [${Array.from({length: 8}, (_, i) => `require('../../assets/game/sprites/${id}_${i}.png')`).join(', ')}],\n`;

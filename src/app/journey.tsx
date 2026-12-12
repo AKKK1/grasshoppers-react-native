@@ -4,7 +4,7 @@ import {router} from 'expo-router';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Art, BottomNav, Hud, Label, Scene, SceneSize, Tap, at} from '../ui/Design';
 import {images, islandArt} from '../game/assets';
-import {canEnterIsland, canEnterStage, islands, maxIslandUnlocked} from '../game/catalog';
+import {canEnterIsland, canEnterStage, islands, currentJourneyIsland} from '../game/catalog';
 import {useGame} from '../game/store';
 import {gameFonts} from '../ui/fonts';
 
@@ -58,7 +58,7 @@ function StageMarker({s,x,y,stage,available,passed,stars,glow,pulse,onPress}:{
 
 export default function Journey(){
   const {state}=useGame(), completed=state.profile.completedStages,progress=state.profile.islandProgress;
-  const [island,setIsland]=useState(maxIslandUnlocked(completed));
+  const [island,setIsland]=useState(currentJourneyIsland(progress));
   const art=islandArt[island],done=progress[island]??0;
   const [fade]=useState(()=>new Animated.Value(1));
   const [float]=useState(()=>new Animated.Value(0));

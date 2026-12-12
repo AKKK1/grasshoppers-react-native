@@ -42,7 +42,9 @@ local old=tonumber(redis.call('HGET',KEYS[2],'scoreRating') or ARGV[1])
 local opponent=tonumber(ARGV[2])
 local won=tonumber(ARGV[3])
 local expected=1/(1+math.pow(10,(opponent-old)/400))
-local delta=math.floor(32*(won-expected)+0.5)
+local clear=tonumber(ARGV[8]) or 0
+local multiplier=won==1 and (clear>=90 and 9 or clear>=60 and 3 or 1) or 1
+local delta=math.floor(32*(won-expected)+0.5)*multiplier
 local next=math.max(0,old+delta)
 redis.call('HSET',KEYS[2],'playerName',ARGV[4],'skinName',ARGV[5],
   'scoreRating',next,'region',ARGV[6])
@@ -62,7 +64,7 @@ async function entries(scope,region,ids){
   const rows=await Promise.all(selected.map(async(item)=>{
     const player=await redis.hGetAll(`ranked_player:${item.value}`);
     return {playerId:item.value,name:player.playerName||item.value,
-      skin:player.skinName||'david',rating:Math.round(item.score),
+      skin:player.skinName||'firefighter',rating:Math.round(item.score),
       wins:Number(player.wins||0),losses:Number(player.losses||0),
       region:player.region||'UN'};
   }));
@@ -76,7 +78,9 @@ const server=createServer(async(req,res)=>{
     const url=new URL(req.url,'http://local');
     if(req.method==='GET'&&url.pathname==='/api/content'){
       const stored=await redis.get(contentKey);
-      return send(res,200,stored?JSON.parse(stored):defaultContent);
+      const current=stored?JSON.parse(stored):defaultContent;
+      return send(res,200,{...current,characterNames:{...defaultContent.characterNames,
+        ...current.characterNames}});
     }
     if(req.method==='PUT'&&url.pathname==='/api/content'){
       if(!contentAdminToken||req.headers['x-content-admin-token']!==contentAdminToken)
@@ -85,10 +89,19 @@ const server=createServer(async(req,res)=>{
       if(input?.version!==1||!Array.isArray(input.offers)||
         input.offers.length>30||!input.shareReward||
         typeof input.shareReward.title!=='string'||
+        (input.characterNames!=null&&(
+          typeof input.characterNames!=='object'||Array.isArray(input.characterNames)||
+          Object.keys(input.characterNames).length>40||
+          Object.entries(input.characterNames).some(([id,name])=>
+            !/^[a-z][a-z0-9_]{1,40}$/.test(id)||
+            typeof name!=='string'||name.trim().length<1||name.length>40)))||
         input.offers.some(offer=>typeof offer.id!=='string'||
           typeof offer.priceLabel!=='string'||typeof offer.title!=='string'))
         return send(res,400,{error:'Invalid storefront content'});
-      await redis.set(contentKey,JSON.stringify(input));
+      const current=await redis.get(contentKey);
+      await redis.set(contentKey,JSON.stringify({...input,characterNames:{
+        ...(current?JSON.parse(current).characterNames:defaultContent.characterNames),
+        ...input.characterNames}}));
       return send(res,200,{saved:true});
     }
     if(req.headers.authorization!==`Bearer ${token}`)return send(res,401,{error:'Unauthorized'});
@@ -137,15 +150,17 @@ const server=createServer(async(req,res)=>{
       const input=await body(req);
       if(!validCode(input.playerId)||!Number.isSafeInteger(input.matchId)||
         typeof input.won!=='boolean'||!Number.isInteger(input.opponentRating)||
-        input.opponentRating<800||input.opponentRating>1600)
+        input.opponentRating<800||input.opponentRating>1600||
+        !Number.isInteger(input.clearPercent)||input.clearPercent<0||
+        input.clearPercent>100)
         return send(res,400,{error:'Invalid ranked result'});
       const region=/^[A-Z]{2}$/.test(input.region)?input.region:'GE';
       const name=String(input.name||input.playerId).slice(0,40);
-      const skin=String(input.skin||'david').slice(0,40);
+      const skin=String(input.skin||'firefighter').slice(0,40);
       const result=await redis.eval(recordScript,{keys:[leaderboardKey,
         `ranked_player:${input.playerId}`,`ranked_result:${input.playerId}:${input.matchId}`],
         arguments:['1000',String(input.opponentRating),input.won?'1':'0',
-          name,skin,region,input.playerId]});
+          name,skin,region,input.playerId,String(input.clearPercent)]});
       return send(res,200,{rating:Number(result[0]),delta:Number(result[1]),
         duplicate:Number(result[2])===1});
     }

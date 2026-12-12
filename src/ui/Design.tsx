@@ -6,6 +6,7 @@ import {router} from 'expo-router';
 import {useAudioPlayer} from 'expo-audio';
 import {images} from '../game/assets';
 import {useGame} from '../game/store';
+import {configureAudio} from '../game/audio';
 import {CharacterAvatar} from './CharacterArt';
 import {gameFonts} from './fonts';
 
@@ -112,7 +113,8 @@ function NavButton({s,name,route,icon,active}:{s:SceneSize;name:string;route:str
     speed:27,bounciness:7,useNativeDriver:true}).start();
   return <Animated.View style={{flex:1,transform:[{scale}]}}>
     <Pressable onPress={()=>{
-      if(state.profile.soundEffectsEnabled)void clickSfx.seekTo(0).then(()=>clickSfx.play());
+      if(state.profile.soundEffectsEnabled){configureAudio(clickSfx,Math.min(.4,state.profile.effectsVolume));
+        void clickSfx.seekTo(0).then(()=>clickSfx.play());}
       router.replace(route as any);
     }} onPressIn={()=>animate(.91)}
       onPressOut={()=>animate(1)} style={{flex:1,alignItems:'center',justifyContent:'center',

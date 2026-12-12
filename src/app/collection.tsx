@@ -8,12 +8,22 @@ import {useGame} from '../game/store';
 import {selectedBombArt, selectedFlagArt} from '../game/equipment';
 import {PremiumCharacterCard, PremiumPanel} from '../ui/Premium';
 import {gameFonts} from '../ui/fonts';
+import {useLocalSearchParams} from 'expo-router';
+import {useStoreContent} from '../game/storefront';
 
 type Tab='Characters'|'Boards'|'Bombs'|'Flags';
 export default function Collection(){
+  const {tab:requestedTab}=useLocalSearchParams<{tab?:string}>();
   const {state,dispatch}=useGame(),p=state.profile;
-  const [tab,setTab]=useState<Tab>('Characters');
+  const content=useStoreContent();
+  const tabs:Tab[]=['Characters','Boards','Bombs','Flags'];
+  const [tab,setTab]=useState<Tab>(tabs.includes(requestedTab as Tab)?requestedTab as Tab:'Characters');
   const [page,setPage]=useState(0),pageSize=6;
+  const characterItems=[...characters].sort((a,b)=>Number(b.id===p.selectedSkin)-Number(a.id===p.selectedSkin));
+  const boardItems=islands.map((item,index)=>({...item,index})).sort((a,b)=>
+    Number(b.index===p.selectedBoard)-Number(a.index===p.selectedBoard));
+  const bombItems=[...bombProps].sort((a,b)=>Number(b.id===p.selectedBomb)-Number(a.id===p.selectedBomb));
+  const flagItems=[...flagProps].sort((a,b)=>Number(b.id===p.selectedFlag)-Number(a.id===p.selectedFlag));
   const count=tab==='Characters'?characters.length:tab==='Boards'?islands.length:
     tab==='Bombs'?bombProps.length:flagProps.length;
   const pages=Math.ceil(count/pageSize);
@@ -49,15 +59,15 @@ export default function Collection(){
   </>;
   return <Page title="Collection" active="Collection" toolbar={toolbar} toolbarHeight={124}>
     {tab==='Characters'&&<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>
-      {characters.slice(page*pageSize,(page+1)*pageSize).map(c=>{
+      {characterItems.slice(page*pageSize,(page+1)*pageSize).map(c=>{
         const owned=p.ownedSkins.includes(c.id),equipped=p.selectedSkin===c.id;
-        return <PremiumCharacterCard key={c.id} id={c.id} name={c.name} role={c.role}
+        return <PremiumCharacterCard key={c.id} id={c.id} name={content.characterNames[c.id]??c.name} role={c.role}
           action={equipped?'EQUIPPED':owned?'EQUIP':'LOCKED'} locked={!owned}
           onPress={()=>owned&&dispatch({type:'equipSkin',id:c.id})}/>;
       })}
     </View>}
-    {tab==='Boards'&&<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>{islands.slice(page*pageSize,(page+1)*pageSize).map((item,index)=>{
-      const i=page*pageSize+index;
+    {tab==='Boards'&&<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>{boardItems.slice(page*pageSize,(page+1)*pageSize).map(item=>{
+      const i=item.index;
       return <PremiumPanel key={i} tone="ivory" style={{width:'48%'}}>
       <Image source={islandArt[i].island} style={{width:'100%',height:112}} resizeMode="contain"/>
       <Text numberOfLines={2} style={{color:'#432e25',fontFamily:gameFonts.bold,
@@ -66,7 +76,7 @@ export default function Collection(){
         <Pill title={p.selectedBoard===i?'EQUIPPED':p.ownedBoards.includes(i)?'EQUIP':'LOCKED'}
           onPress={()=>dispatch({type:'equipBoard',island:i})} style={{height:32}}/>
       </PremiumPanel>})}</View>}
-    {(tab==='Bombs'||tab==='Flags')&&<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>{(tab==='Bombs'?bombProps:flagProps)
+    {(tab==='Bombs'||tab==='Flags')&&<View style={{flexDirection:'row',flexWrap:'wrap',justifyContent:'space-between'}}>{(tab==='Bombs'?bombItems:flagItems)
       .slice(page*pageSize,(page+1)*pageSize).map(item=>{
       const kind=tab==='Bombs'?'bomb':'flag';
       const owned=p[kind==='bomb'?'ownedBombs':'ownedFlags'].includes(item.id);

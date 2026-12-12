@@ -11,14 +11,34 @@ require.extensions['.ts'] = (module, filename) => {
   module._compile(js, filename);
 };
 
-const {createMatch, zoneProgress, canEnterCompetitiveZone, reveal, toggleFlag, activatePower} =
+const {createMatch, zoneProgress, canEnterCompetitiveZone, reveal, toggleFlag, activatePower,
+  advanceBot,cellScore,competitiveOutcome,playerClearedPercent} =
   require('../src/game/engine.ts');
-const {rankedEloDelta}=require('../src/game/rating.ts');
+const {rankedEloDelta,rankedClearMultiplier}=require('../src/game/rating.ts');
 assert.equal(rankedEloDelta(1000,1000,true),16);
 assert.equal(rankedEloDelta(1000,1000,false),-16);
 assert.ok(rankedEloDelta(1000,1200,true)>16);
 assert.ok(rankedEloDelta(1000,1200,false)>-16);
-for(const mode of ['ranked','2v2']) {
+assert.equal(cellScore({count:0}),.3);
+assert.equal(cellScore({count:1}),1);
+assert.equal(cellScore({count:2}),2);
+assert.equal(cellScore({count:3}),3);
+assert.equal(rankedClearMultiplier(59),1);
+assert.equal(rankedClearMultiplier(60),3);
+assert.equal(rankedClearMultiplier(89),3);
+assert.equal(rankedClearMultiplier(89.9),3);
+assert.equal(rankedClearMultiplier(90),9);
+const clearShare={...createMatch('ranked','firefighter'),mines:0,
+  cells:createMatch('ranked','firefighter').cells.map((cell,index)=>({...cell,
+    status:index<164?'revealed':'hidden',owner:index<81?'player':'rival'}))};
+assert.equal(playerClearedPercent(clearShare),24,
+  'Rival-owned tiles must not count toward the player clear bonus');
+assert.equal(competitiveOutcome({score:15.3,rivalScore:14.8,centerFirst:'rival'},'rival'),true,
+  'More points must win even when the rival opens the last tile');
+assert.equal(competitiveOutcome({score:15.3,rivalScore:15.3,centerFirst:'player'},'rival'),true,
+  'First center arrival breaks an exact score tie');
+assert.equal(competitiveOutcome({score:15.3,rivalScore:15.3,centerFirst:'rival'},'player'),false);
+for(const mode of ['ranked','2v2','event']) {
   const base = {...createMatch(mode, 'david'), initialized:true};
   const {centerStart,ownStart}=zoneProgress(base);
   const own = base.cells.filter(c => c.y >= ownStart);
@@ -66,4 +86,31 @@ const secondHit=reveal({...firstHit,stunSeconds:0},1,20);
 assert.equal(secondHit.attemptsLeft,1);
 const thirdHit=reveal({...secondHit,stunSeconds:0},1,21);
 assert.equal(thirdHit.ended,true);
-console.log('Zone gates: ranked, 2v2 and classic passed');
+const ranked=createMatch('ranked','david');
+const topEnd=Math.round(ranked.rows*.4);
+let bot={...ranked,initialized:true,cells:ranked.cells.map(c=>({...c,
+  status:c.y<topEnd&&!(c.x===0&&c.y===0)?'revealed':'hidden'}))};
+const previousRandom=Math.random;
+Math.random=()=>0;
+try{bot=advanceBot(bot)}finally{Math.random=previousRandom}
+assert.equal(bot.cells[0].status,'revealed');
+assert.equal(bot.ended,false,'Bot may not win by clearing only its first zone');
+const finalBot={...createMatch('ranked','firefighter'),initialized:true,
+  score:22.3,rivalScore:17.1,centerFirst:'player',
+  cells:createMatch('ranked','firefighter').cells.map((c,i)=>({...c,
+    status:i===0?'hidden':'revealed'}))};
+Math.random=()=>0;
+let botFinishes;
+try{botFinishes=advanceBot(finalBot)}finally{Math.random=previousRandom}
+assert.equal(botFinishes.ended,true);
+assert.equal(botFinishes.victory,true,'Bot finishing the last tile cannot erase a player lead');
+const botOut={...createMatch('ranked','firefighter'),initialized:true,
+  rivalCleared:1,botAttemptsLeft:1,
+  cells:createMatch('ranked','firefighter').cells.map((cell,index)=>({...cell,
+    status:index===0?'hidden':'revealed',mine:index===0}))};
+Math.random=()=>0;
+let exhausted;
+try{exhausted=advanceBot(botOut)}finally{Math.random=previousRandom}
+assert.equal(exhausted.botAttemptsLeft,0);
+assert.equal(exhausted.ended,false,'Bot running out of attempts must not end the board early');
+console.log('Zone gates, weighted scoring, and fair winner checks passed');

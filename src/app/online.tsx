@@ -38,7 +38,8 @@ export default function Online(){
     if(!isDuo||!duoAvailable())return;
     const socket=getDuoSocket();if(!socket)return;
     const join=()=>socket.emit('queue:join',{code:state.profile.playerCode,
-      name:state.profile.playerCode,skin:state.profile.selectedSkin});
+      name:state.profile.displayName,skin:state.profile.selectedSkin,
+      rating:state.profile.rankedRating});
     const status=(value:{waiting:number})=>setWaiting(value.waiting);
     const begin=()=>{started.current=true;router.replace('/duo-match')};
     const error=(value:Error)=>setConnectionError(value.message||'Connection unavailable');
@@ -48,7 +49,8 @@ export default function Online(){
     return()=>{socket.off('connect',join);socket.off('queue:status',status);
       socket.off('match:start',begin);socket.off('connect_error',error);
       if(!started.current)leaveDuo();};
-  },[isDuo,state.profile.playerCode,state.profile.selectedSkin]);
+  },[isDuo,state.profile.playerCode,state.profile.displayName,
+    state.profile.selectedSkin,state.profile.rankedRating]);
   useEffect(()=>{
     if(!isCompetitive)return;
     const loop=Animated.loop(Animated.sequence([

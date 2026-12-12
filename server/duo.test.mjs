@@ -44,11 +44,49 @@ try{
     value.players.find(p=>p.code==='GH-920000')?.team==='own');
   assert.ok(sameTeam>=0);
   const updated=new Promise((resolve,reject)=>{
-    const timer=setTimeout(()=>reject(Error('Board update timed out')),3000);
-    sockets[sameTeam].once('match:state',value=>{clearTimeout(timer);resolve(value)});
+    const timer=setTimeout(()=>reject(Error('Board update timed out')),5000);
+    sockets[sameTeam].on('match:state',value=>{
+      if(!value.cells.some(cell=>cell.status==='revealed'))return;
+      clearTimeout(timer);resolve(value)});
   });
+  await new Promise(resolve=>setTimeout(resolve,2200));
   sockets[0].emit('match:reveal',{x:0,y:25});
   const state=await updated;
   assert.ok(state.cells.some(cell=>cell.status==='revealed'));
   console.log('2v2 four-player queue, teams, zone gates and shared board passed');
 }finally{for(const socket of sockets)socket.disconnect()}
+
+async function connectedSocket(){
+  return new Promise((resolve,reject)=>{
+    const socket=io(`http://127.0.0.1:${process.env.API_PORT||3030}`,{
+      transports:['websocket'],auth:{token:process.env.API_TOKEN},reconnection:false});
+    const timer=setTimeout(()=>reject(Error('Private room connection timed out')),6000);
+    socket.once('connect',()=>{clearTimeout(timer);resolve(socket)});
+    socket.once('connect_error',error=>{clearTimeout(timer);reject(error)});
+  });
+}
+const emitAck=(socket,event,data)=>new Promise(resolve=>socket.emit(event,data,resolve));
+for(const size of [2,4]){
+  const clients=[];
+  try{
+    for(let i=0;i<size;i++)clients.push(await connectedSocket());
+    const host=await emitAck(clients[0],'room:create',{
+      code:`GH-93${size}000`,skin:'david'});
+    assert.equal(host.ok,true);
+    assert.match(host.code,/^\d{6}$/);
+    for(let i=1;i<size;i++){
+      const joined=await emitAck(clients[i],'room:join',{
+        code:`GH-93${size}00${i}`,roomCode:host.code,skin:'gogo'});
+      assert.equal(joined.ok,true);
+    }
+    const starts=clients.map(socket=>new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('Private match start timed out')),4000);
+      socket.once('match:start',state=>{clearTimeout(timer);resolve(state)});
+    }));
+    assert.equal((await emitAck(clients[0],'room:start',{})).ok,true);
+    const states=await Promise.all(starts);
+    assert.ok(states.every(state=>state.players.length===size));
+    assert.ok(states.every(state=>state.players.filter(p=>p.team==='own').length===size/2));
+    console.log(`Private room ${size===2?'1v1':'2v2'} code and teams passed`);
+  }finally{for(const socket of clients)socket.disconnect()}
+}

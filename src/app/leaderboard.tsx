@@ -43,7 +43,7 @@ export default function Leaderboard(){
       <Text style={txt(18,'#ffdf83')}>#{entry.rank}</Text>
       <View style={{width:48,height:48,marginHorizontal:10}}>
         <CharacterAvatar id={knownSkins.has(entry.skin as CharacterId)?
-          entry.skin as CharacterId:'david'} size={48}/>
+          entry.skin as CharacterId:'firefighter'} size={48}/>
       </View>
       <View style={{flex:1}}><Text numberOfLines={1} style={txt(15,'#fff0b9')}>
         {entry.name}{entry.playerId===p.playerCode?' · YOU':''}</Text>

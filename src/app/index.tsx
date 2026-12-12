@@ -4,7 +4,7 @@ import {LinearGradient} from 'expo-linear-gradient';
 import {router} from 'expo-router';
 import {Art, BottomNav, Scene, SceneSize, Tap, at} from '../ui/Design';
 import {images, islandArt} from '../game/assets';
-import {islands,maxIslandUnlocked} from '../game/catalog';
+import {islands,currentJourneyIsland} from '../game/catalog';
 import {useGame} from '../game/store';
 import {CharacterAvatar} from '../ui/CharacterArt';
 import {gameFonts} from '../ui/fonts';
@@ -13,16 +13,18 @@ import {claimableMissions} from '../game/missions';
 const modes=[['Journey',images.ui_icon_journey_v3],['Ranked',images.ui_icon_ranked_v3],
   ['Classic',images.ui_icon_classic_v3],['2v2',images.ui_icon_2v2_v3]] as const;
 const today=()=>new Date().toLocaleDateString('en-CA');
-function Sparkles({s}:{s:SceneSize}){
+function Sparkles({s,intensity}:{s:SceneSize;intensity:number}){
   const [drift]=useState(()=>new Animated.Value(0));
   useEffect(()=>{const loop=Animated.loop(Animated.timing(drift,{toValue:1,duration:3900,useNativeDriver:true}));
     loop.start();return()=>loop.stop()},[drift]);
+  if(intensity<=0)return null;
   return <>{[[39,314],[79,537],[134,439],[195,521],[258,332],[342,547],[382,436],
     [93,678],[350,652]].map(([x,y],i)=><Animated.View key={i} pointerEvents="none"
     style={[at(s,x,y,3+i%3,3+i%3),{borderRadius:10,
       backgroundColor:i%3?'#ffe4a3':'#a7faff',shadowColor:i%3?'#ffb841':'#36e9ff',
       shadowRadius:8,shadowOpacity:1,
-      opacity:drift.interpolate({inputRange:[0,.22,.78,1],outputRange:[0,.9,.7,0]}),
+      opacity:drift.interpolate({inputRange:[0,.22,.78,1],
+        outputRange:[0,.9*intensity,.7*intensity,0]}),
       transform:[{translateY:drift.interpolate({inputRange:[0,1],outputRange:[0,-(26+i%4*10)*s.sy]})},
         {translateX:drift.interpolate({inputRange:[0,1],outputRange:[0,(i%2?8:-8)*s.sx]})}]}
     ]}/> )}</>;
@@ -38,7 +40,8 @@ function GlossCard({s,x,y,w,h,colors,children,border='#ffe9a5',radius=19}:{s:Sce
     {children}
   </View>;
 }
-function HomeHud({s,skin,coins,gems}:{s:SceneSize;skin:string;coins:number;gems:number}){
+function HomeHud({s,skin,coins,gems,onCurrency}:{s:SceneSize;skin:string;coins:number;
+  gems:number;onCurrency:(kind:'gold'|'gems')=>void}){
   return <>
     <GlossCard s={s} x={15} y={18} w={61} h={62} colors={['#fff6c7','#ffd352','#c7831a']}
       radius={20}/>
@@ -51,14 +54,14 @@ function HomeHud({s,skin,coins,gems}:{s:SceneSize;skin:string;coins:number;gems:
     <Art s={s} source={images.gh_figma_coin} x={86} y={26} w={43} h={43} fit="contain"/>
     <Text style={[at(s,128,34,57,28),{fontFamily:gameFonts.bold,color:'#253847',
       fontSize:17*s.sx,textAlign:'center'}]}>{coins>=1000?`${(coins/1000).toFixed(1)}K`:coins}</Text>
-    <Tap s={s} x={180} y={33} w={25} h={29} onPress={()=>router.push('/shop')}>
+    <Tap s={s} x={180} y={33} w={25} h={29} onPress={()=>onCurrency('gold')}>
       <Image source={images.ui_icon_plus_v3} resizeMode="contain" style={{width:'100%',height:'100%'}}/>
     </Tap>
     <GlossCard s={s} x={215} y={24} w={125} h={47} colors={['#fffef3','#f9e5bd','#e9c88c']}/>
     <Art s={s} source={images.gh_figma_diamond_v2} x={219} y={28} w={43} h={39} fit="contain"/>
     <Text style={[at(s,260,34,58,28),{fontFamily:gameFonts.bold,color:'#253847',
       fontSize:17*s.sx,textAlign:'center'}]}>{gems.toLocaleString()}</Text>
-    <Tap s={s} x={313} y={33} w={25} h={29} onPress={()=>router.push('/shop')}>
+    <Tap s={s} x={313} y={33} w={25} h={29} onPress={()=>onCurrency('gems')}>
       <Image source={images.ui_icon_plus_v3} resizeMode="contain" style={{width:'100%',height:'100%'}}/>
     </Tap>
     <Tap s={s} x={355} y={17} w={63} h={62} onPress={()=>router.push('/settings')}>
@@ -93,6 +96,9 @@ function Reward({s,x,y,source,title,route,active}:{s:SceneSize;x:number;y:number
 }
 export default function Home(){
   const {state}=useGame(),p=state.profile;
+  const [currency,setCurrency]=useState<'gold'|'gems'|null>(null);
+  useEffect(()=>{if(state.ready&&!p.tutorialSeen)router.replace('/rules?intro=1')},
+    [state.ready,p.tutorialSeen]);
   const [mode,setMode]=useState(0),[float]=useState(()=>new Animated.Value(0));
   const [sway]=useState(()=>new Animated.Value(0));
   useEffect(()=>{
@@ -104,7 +110,7 @@ export default function Home(){
       Animated.timing(sway,{toValue:0,duration:2800,useNativeDriver:true})]));
     a.start();b.start();return()=>{a.stop();b.stop()};
   },[float,sway]);
-  const island=maxIslandUnlocked(p.completedStages),art=islandArt[island];
+  const island=currentJourneyIsland(p.islandProgress),art=islandArt[island];
   const go=()=>mode===0?router.push('/journey'):mode===1?router.push('/online?mode=ranked'):
     mode===2?router.push('/setup?mode=classic'):router.push('/online?mode=2v2');
   const xp=Math.max(0,Math.min(100,(p.xp%200)/2));
@@ -119,8 +125,11 @@ export default function Home(){
     <Animated.Image source={art.island} resizeMode="contain"
       style={[at(s,-18,235,471,402) as ImageStyle,{transform:[
         {translateY:float.interpolate({inputRange:[0,1],outputRange:[0,11*s.sy]})}]}]}/>
-    <Sparkles s={s}/>
-    <HomeHud s={s} skin={p.selectedSkin} coins={p.coins} gems={p.gems}/>
+    <Sparkles s={s} intensity={p.vfxLevel}/>
+    <Tap s={s} x={105} y={290} w={210} h={315} onPress={()=>router.push('/journey')}
+      style={{backgroundColor:'transparent'}}/>
+    <HomeHud s={s} skin={p.selectedSkin} coins={p.coins} gems={p.gems}
+      onCurrency={setCurrency}/>
     <Tap s={s} x={28} y={93} w={379} h={73} onPress={()=>router.push('/season-pass')}
       style={{borderRadius:20,borderWidth:3,borderColor:'#fff0ad',overflow:'hidden',
         shadowColor:'#2f376f',shadowOpacity:.5,shadowRadius:8,elevation:7}}>
@@ -146,7 +155,7 @@ export default function Home(){
     <Reward s={s} x={347} y={349} source={images.ui_icon_missions_v4} title="Missions"
       route="/missions" active={claimableMissions(p).length>0}/>
     <Reward s={s} x={347} y={439} source={images.ui_icon_events_v3} title="Events"
-      route="/more" active={false}/>
+      route="/events" active={p.eventActive}/>
     <GlossCard s={s} x={82} y={622} w={271} h={57}
       colors={['#fffef4ef','#fff0d9ef','#b6e9e8ef']} border="#ffe5a2" radius={23}/>
     <Tap s={s} x={83} y={622} w={269} h={57} onPress={()=>router.push('/journey')}>
@@ -190,5 +199,32 @@ export default function Home(){
       </LinearGradient>
     </Tap>
     <BottomNav s={s}/>
+    {currency&&<>
+      <Tap s={s} x={0} y={0} w={435} h={975} onPress={()=>setCurrency(null)}
+        style={{backgroundColor:'#06152cc9'}}/>
+      <View style={[at(s,32,317,371,303),{borderRadius:27,borderWidth:3,
+        borderColor:'#ffe4a0',backgroundColor:'#103d67',alignItems:'center',
+        padding:18,shadowColor:'#56d9e4',shadowOpacity:.8,shadowRadius:20}]}>
+        <Image source={currency==='gold'?images.gh_figma_coin:images.gh_figma_diamond_v2}
+          style={{width:91*s.sx,height:89*s.sy}} resizeMode="contain"/>
+        <Text style={{fontFamily:gameFonts.display,fontSize:28*s.sx,color:'#fff0ae',
+          textAlign:'center'}}>{currency==='gold'?'GOLD PACKS':'DIAMOND PACKS'}</Text>
+        <Text style={{fontFamily:gameFonts.body,fontSize:14*s.sx,color:'#d5f2fa',
+          textAlign:'center',marginTop:6}}>
+          {currency==='gold'?'Power up your collection and unlock island boards.':
+            'Rare heroes and premium rewards await.'}</Text>
+        <Text style={{fontFamily:gameFonts.bold,color:'#ffe49e',marginTop:10}}>
+          {currency==='gold'?'Current balance · '+p.coins.toLocaleString():
+            'Current balance · '+p.gems.toLocaleString()}</Text>
+      </View>
+      <Tap s={s} x={78} y={548} w={279} h={48} onPress={()=>{
+        const tab=currency==='gold'?'Gold':'Featured';setCurrency(null);
+        router.push(`/shop?tab=${tab}` as any);
+      }} style={{borderRadius:16,borderWidth:2,borderColor:'#fff3b6',
+        backgroundColor:'#ffc831',alignItems:'center',justifyContent:'center'}}>
+        <Text style={{fontFamily:gameFonts.bold,fontSize:17*s.sx,color:'#533013'}}>
+          VIEW OFFERS</Text>
+      </Tap>
+    </>}
   </>}</Scene>;
 }
