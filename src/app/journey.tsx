@@ -92,7 +92,7 @@ export default function Journey(){
       style={[at(s,0,0,435,975) as ImageStyle,{opacity:fade}]}/>
     <View style={[at(s,0,108,435,780),{backgroundColor:'#082a4a55'}]}/>
     <Animated.Image source={art.island} resizeMode="contain"
-      style={[at(s,8,240,419,543) as ImageStyle,{opacity:fade,
+      style={[at(s,island>=10?-77:8,240,island>=10?589:419,543) as ImageStyle,{opacity:fade,
         transform:[{translateY:float.interpolate({inputRange:[0,1],outputRange:[0,5*s.sy]})}]}]}/>
     <Hud s={s}/>
     <Tap s={s} x={17} y={106} w={48} h={47} onPress={()=>router.back()}
@@ -123,7 +123,7 @@ export default function Journey(){
       transform:[{translateY:fade.interpolate({inputRange:[0,1],outputRange:[7*s.sy,0]})}]}]}>
     {Array.from({length:30},(_,i)=>{
       const stage=i+1,row=Math.floor(i/5),col=i%5,display=row%2?4-col:col;
-      const x=62+display*66,y=285+row*78;
+      const x=62+display*66,y=island>=10?335+row*62:285+row*78;
       const available=canEnterStage(completed,island,stage,progress),passed=stage<=done;
       const stars=state.profile.stageStars?.[island]?.[stage-1]??(passed?3:0);
       return <StageMarker key={stage} s={s} x={x} y={y} stage={stage}

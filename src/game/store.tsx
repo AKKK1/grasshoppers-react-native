@@ -41,10 +41,10 @@ type State = {ready:boolean; profile:Profile; match:Match|null; message:string|n
 const initialProfile:Profile = {
   playerCode:'',displayName:'Explorer',nameChangesUsed:0,nameCards:0,
   coins:66600,gems:4570,xp:2000,level:11,completedStages:0,
-  islandProgress:Array(10).fill(0),wins:0,losses:0,
+  islandProgress:Array(islands.length).fill(0),wins:0,losses:0,
   monthlyWins:{},bestMonthlyWins:0,dailyLoginTotal:0,dailyLoginStreak:0,
   bestDailyLoginStreak:0,
-  stageStars:Array.from({length:10},()=>Array(30).fill(0)),
+  stageStars:Array.from({length:islands.length},()=>Array(30).fill(0)),
   rankedRating:1000,rankedWins:0,rankedLosses:0,rankedHistory:[],duoHistory:[],friends:[],
   pendingFriendRequests:[],pendingRankedResults:[],region:'GE',
   claimedMissions:[],dailyStats:emptyDailyStats(),
@@ -437,11 +437,13 @@ export function GameProvider({children}:{children:React.ReactNode}) {
           saved?.profile?.selectedBomb??initialProfile.selectedBomb,
         selectedFlag:saved?.profile?.selectedFlag==='obsidian'?'meadow':
           saved?.profile?.selectedFlag??initialProfile.selectedFlag,
-        stageStars:saved?.profile?.stageStars??initialProfile.stageStars,
+        stageStars:Array.from({length:islands.length},(_,i)=>
+          saved?.profile?.stageStars?.[i]??Array(30).fill(0)),
         classicBestTimes:{...initialProfile.classicBestTimes,
           ...saved?.profile?.classicBestTimes},
-        islandProgress:saved?.profile?.islandProgress??[
-          ...Array(10).fill(0)].map((_,i)=>Math.max(0,Math.min(30,(saved?.profile?.completedStages??0)-i*30))),
+        islandProgress:Array.from({length:islands.length},(_,i)=>
+          saved?.profile?.islandProgress?.[i]??
+          Math.max(0,Math.min(30,(saved?.profile?.completedStages??0)-i*30))),
         playerCode:saved?.profile?.playerCode??`GH-${Math.floor(100000+Math.random()*900000)}`,
         displayName:saved?.profile?.displayName??'Explorer'},
         match:characters.some(c=>c.id===restoredMatch?.skin)?restoredMatch:null});}

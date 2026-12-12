@@ -13,6 +13,10 @@ export const bombArt:Partial<Record<PropId,number>>={
   golden_crown:images.equipment_bomb_golden_crown_v2,
   royal_vault:images.equipment_bomb_royal_vault_v2,
   moss_relic:images.equipment_bomb_moss_relic_v2,
+  georgia:images.equipment_bomb_georgia,
+  mycelium:images.equipment_bomb_mycelium,
+  clockwork:images.equipment_bomb_clockwork,
+  cloud:images.equipment_bomb_cloud,
 };
 
 export const flagArt:Partial<Record<PropId,number>>={
@@ -27,6 +31,10 @@ export const flagArt:Partial<Record<PropId,number>>={
   gold_champion:images.equipment_flag_gold_champion_v2,
   royal_crown:images.equipment_flag_royal_crown_v2,
   explorer_compass:images.equipment_flag_explorer_compass_v2,
+  georgia:images.equipment_flag_georgia,
+  mycelium:images.equipment_flag_mycelium,
+  clockwork:images.equipment_flag_clockwork,
+  cloud:images.equipment_flag_cloud,
 };
 
 export const selectedBombArt=(id:PropId)=>bombArt[id]??bombArt.obsidian!;

@@ -13,6 +13,10 @@ export const islands = [
   { name: 'Storm Peak', art: '08', material: 'moonstone', glow: '#7fcbff' },
   { name: 'Amberwood Grove', art: '09', material: 'copper', glow: '#ffc36f' },
   { name: 'Celestial Observatory', art: '10', material: 'obsidian', glow: '#a4aaff' },
+  { name: 'Caucasus Highlands', art: '11', material: 'georgia', glow: '#6fe3d5' },
+  { name: 'Mycelium Lanterns', art: '12', material: 'mycelium', glow: '#b786ff' },
+  { name: 'Clockwork Citadel', art: '13', material: 'clockwork', glow: '#ffcc70' },
+  { name: 'Cloud Monastery', art: '14', material: 'cloud', glow: '#8deeea' },
 ] as const;
 
 export const characters = [
@@ -61,6 +65,10 @@ export const bombProps = [
   {id:'golden_crown',name:'Golden Crown',price:1000},
   {id:'royal_vault',name:'Royal Vault',price:1000},
   {id:'moss_relic',name:'Moss Relic',price:1000},
+  {id:'georgia',name:'Caucasus Relic',price:1000},
+  {id:'mycelium',name:'Spore Lantern',price:1000},
+  {id:'clockwork',name:'Clockwork Charge',price:1000},
+  {id:'cloud',name:'Cloud Crystal',price:1000},
 ] as const;
 export const flagProps = [
   {id:'meadow',name:'Meadow Banner',price:0},
@@ -74,10 +82,14 @@ export const flagProps = [
   {id:'gold_champion',name:'Gold Champion',price:1000},
   {id:'royal_crown',name:'Royal Crown',price:1000},
   {id:'explorer_compass',name:'Explorer Compass',price:1000},
+  {id:'georgia',name:'Caucasus Banner',price:1000},
+  {id:'mycelium',name:'Spore Banner',price:1000},
+  {id:'clockwork',name:'Clockwork Banner',price:1000},
+  {id:'cloud',name:'Cloud Banner',price:1000},
 ] as const;
 export type PropId = typeof bombProps[number]['id'] | typeof flagProps[number]['id'];
 export const characterById = (id: CharacterId) => characters.find(c => c.id === id) ?? characters[0];
-export const maxIslandUnlocked = (completedStages: number) => Math.min(9, Math.floor(Math.max(0, completedStages) / 30));
+export const maxIslandUnlocked = (completedStages: number) => Math.min(islands.length-1, Math.floor(Math.max(0, completedStages) / 30));
 export const currentJourneyIsland = (progress:number[]) => {
   const firstIncomplete=progress.findIndex(stages=>stages<30);
   return firstIncomplete<0?Math.min(islands.length-1,progress.length-1):

@@ -24,13 +24,15 @@ for (const id of ids) {
   code += `  ${id}: [${Array.from({length: 8}, (_, i) => `require('../../assets/game/sprites/${id}_${i}.png')`).join(', ')}],\n`;
 }
 code += '} as const;\n\n';
-const art = ['01','03','02','04','05','06','07','08','09','10'];
+const art = ['01','03','02','04','05','06','07','08','09','10','11','12','13','14'];
 code += 'export const islandArt = [\n';
-for (const n of art) code += `  { bg: images.gh_theme_${n}_bg, island: images.gh_theme_${n}_island, plate: images.gh_theme_${n}_nameplate },\n`;
+for (const n of art) code += `  { bg: images.gh_theme_${n}_bg, island: images.gh_theme_${n}_island, plate: images.${Number(n)>10?'gh_theme_01_nameplate':`gh_theme_${n}_nameplate`} },\n`;
 code += '] as const;\n\n';
 const material = ['forest','magma','frost','amethyst','coral','sahara','royal','moonstone','copper','obsidian'];
 code += 'export const tileArt = [\n';
 for (const m of material) code += `  { closed: images.catalog_${m}_closed_a, opened: images.catalog_${m}_revealed },\n`;
+for (const m of ['georgia','mycelium','clockwork','cloud'])
+  code += `  { closed: images.catalog_${m}_closed, opened: images.catalog_${m}_opened },\n`;
 code += '] as const;\n';
 fs.mkdirSync(path.join(__dirname, '..', 'src', 'game'), {recursive:true});
 fs.writeFileSync(path.join(__dirname, '..', 'src', 'game', 'assets.ts'), code);

@@ -4,6 +4,7 @@ import {Animated, Easing, Image, Pressable, Switch, Text, View} from 'react-nati
 import {router, useFocusEffect} from 'expo-router';
 import {useAudioPlayer} from 'expo-audio';
 import * as Haptics from 'expo-haptics';
+import {LinearGradient} from 'expo-linear-gradient';
 import {Art, Label, Scene, Tap, at} from '../ui/Design';
 import {images, islandArt, spriteFrames, tileArt} from '../game/assets';
 import {Cell, Match, clearedFraction, playerClearedPercent, safeRemaining, zoneProgress} from '../game/engine';
@@ -31,7 +32,9 @@ const boardFrames=[images.board_frame_meadow_v3_edgefit,images.board_frame_magma
   images.board_frame_frost_v4_edgefit,images.board_frame_amethyst_v4_edgefit,
   images.board_frame_coral_v4_edgefit,images.board_frame_sahara_v4_edgefit,
   images.board_frame_sakura_v3_edgefit,images.board_frame_storm_v3_edgefit,
-  images.board_frame_amber_v3_edgefit,images.board_frame_celestial_v3_edgefit];
+  images.board_frame_amber_v3_edgefit,images.board_frame_celestial_v3_edgefit,
+  images.board_frame_georgia_edgefit,images.board_frame_mycelium_edgefit,
+  images.board_frame_clockwork_edgefit,images.board_frame_cloud_edgefit];
 // მანძილის მიხედვით ითვლის ნახტომების რაოდენობას (1–4), მთლიან ხანგრძლივობას და დარტყმის ეფექტის დაწყების დროს.
 // Keep movement responsive to rapid taps: one short arc follows the latest reveal.
 const jumpHops=(_distance:number)=>1;
@@ -836,9 +839,18 @@ export default function MatchScreen(){
       </View>}
       {/* დასრულებული მატჩის შედეგი: მოგება ან მარცხი, ქულა, დრო და Ranked-ის შემთხვევაში რეიტინგის ცვლილება. */}
       {match.ended&&!reviveOffer&&!classicOffer&&!leaveLoss&&<View style={[at(s,37,
-        offlineRewards?292:321,361,offlineRewards?350:285),{borderWidth:3,borderColor:'#ffdf62',
-        backgroundColor:'#102a51f5',borderRadius:25,padding:18,alignItems:'center',justifyContent:'center'}]}>
-        <Text style={{fontWeight:'900',fontSize:28,color:'#fff0b7'}}>
+        offlineRewards?235:277,361,offlineRewards?470:390),{borderWidth:3,borderColor:'#ffdf62',
+        backgroundColor:'#102a51f5',borderRadius:25,padding:16,alignItems:'center',justifyContent:'center',
+        shadowColor:'#ffca51',shadowOpacity:match.victory?.65:.2,shadowRadius:20,elevation:12}]}>
+        <LinearGradient pointerEvents="none" colors={match.victory?
+          ['#287194','#102b56','#0b1735']:['#31445e','#16253e','#101c30']}
+          style={{position:'absolute',left:0,right:0,top:0,bottom:0,borderRadius:22}}/>
+        <View pointerEvents="none" style={{position:'absolute',left:20,right:20,top:7,
+          height:2,backgroundColor:match.victory?'#fff1b8':'#9bb2c8',borderRadius:2}}/>
+        {match.victory&&<Image source={images.ui_victory_trophy_v1} resizeMode="contain"
+          style={{width:100*s.sx,height:92*s.sy,marginBottom:3}}/>}
+        <Text style={{fontFamily:gameFonts.display,fontSize:28,color:'#fff0b7',
+          textShadowColor:match.victory?'#bd7a18':'#173652',textShadowRadius:5}}>
           {match.mode==='ranked'?(match.victory?'RANKED WIN':'RANKED LOSS'):
             match.victory?'VICTORY!':'GAME OVER'}</Text>
         <Text style={{color:'white',fontWeight:'800',fontSize:16,marginVertical:9}}>

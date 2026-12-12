@@ -15,7 +15,9 @@ const boardFrames=[images.board_frame_meadow_v3_edgefit,images.board_frame_magma
   images.board_frame_frost_v4_edgefit,images.board_frame_amethyst_v4_edgefit,
   images.board_frame_coral_v4_edgefit,images.board_frame_sahara_v4_edgefit,
   images.board_frame_sakura_v3_edgefit,images.board_frame_storm_v3_edgefit,
-  images.board_frame_amber_v3_edgefit,images.board_frame_celestial_v3_edgefit];
+  images.board_frame_amber_v3_edgefit,images.board_frame_celestial_v3_edgefit,
+  images.board_frame_georgia_edgefit,images.board_frame_mycelium_edgefit,
+  images.board_frame_clockwork_edgefit,images.board_frame_cloud_edgefit];
 
 export default function DuoMatch(){
   const {state,dispatch}=useGame(),p=state.profile;

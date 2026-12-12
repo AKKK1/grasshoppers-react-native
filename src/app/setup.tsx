@@ -15,7 +15,7 @@ export default function Setup(){
   const params=useLocalSearchParams<{mode?:string;island?:string;stage?:string}>();
   const {state,dispatch}=useGame();
   const journey=params.mode==='journey',ranked=params.mode==='ranked';
-  const island=Math.min(9,Math.max(0,Number(params.island)||0));
+  const island=Math.min(islands.length-1,Math.max(0,Number(params.island)||0));
   const stage=Math.min(30,Math.max(1,Number(params.stage)||1));
   const [difficulty,setDifficulty]=useState<ClassicDifficulty>('medium');
   const [selected,setSelected]=useState<Bonus[]>([]);
