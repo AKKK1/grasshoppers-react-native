@@ -11,11 +11,11 @@ import {islands} from '../game/catalog';
 import {gameFonts} from '../ui/fonts';
 
 const numberColors=['','#55d9ff','#a5f572','#ffe073','#ff9a6c','#d9a1ff','#ff7394'];
-const boardFrames=[images.board_frame_meadow_v3_slim,images.board_frame_magma_v4_slim,
-  images.board_frame_frost_v4_slim,images.board_frame_amethyst_v4_slim,
-  images.board_frame_coral_v4_slim,images.board_frame_sahara_v4_slim,
-  images.board_frame_sakura_v3_slim,images.board_frame_storm_v3_slim,
-  images.board_frame_amber_v3_slim,images.board_frame_celestial_v3_slim];
+const boardFrames=[images.board_frame_meadow_v3_edgefit,images.board_frame_magma_v4_edgefit,
+  images.board_frame_frost_v4_edgefit,images.board_frame_amethyst_v4_edgefit,
+  images.board_frame_coral_v4_edgefit,images.board_frame_sahara_v4_edgefit,
+  images.board_frame_sakura_v3_edgefit,images.board_frame_storm_v3_edgefit,
+  images.board_frame_amber_v3_edgefit,images.board_frame_celestial_v3_edgefit];
 
 export default function DuoMatch(){
   const {state,dispatch}=useGame(),p=state.profile;
@@ -55,15 +55,14 @@ export default function DuoMatch(){
   const boardIsland=p.selectedBoard,art=islandArt[boardIsland],tiles=tileArt[boardIsland];
   const flagArt=selectedFlagArt(p.selectedFlag),bombArt=selectedBombArt(p.selectedBomb);
   return <Scene background="#071f3d">{s=>{
-    const tile=Math.min(391*s.sx/(snapshot?.cols||14),746*s.sy/(snapshot?.rows||26));
+    const tile=Math.min(405*s.sx/(snapshot?.cols||14),770*s.sy/(snapshot?.rows||26));
     const width=tile*(snapshot?.cols||14),height=tile*(snapshot?.rows||26);
     return <>
       <Art s={s} source={art.bg} x={0} y={0} w={435} h={975}/>
       <View style={[at(s,0,0,435,975),{backgroundColor:'#0718308a'}]}/>
       <Image source={boardFrames[boardIsland]} resizeMode="stretch" pointerEvents="none"
         style={{position:'absolute',left:0,
-          top:119*s.sy+(746*s.sy-height)/2-50*s.sy,width:s.width,
-          height:height+100*s.sy}}/>
+          top:84*s.sy,width:s.width,height:834*s.sy}}/>
       <Pressable onPress={()=>setConfirmLeave(true)} style={[at(s,9,7,42,42),{
         alignItems:'center',justifyContent:'center'}]}>
         <Image source={images.ui_icon_back_v3} resizeMode="contain"
@@ -88,7 +87,7 @@ export default function DuoMatch(){
             fontFamily:gameFonts.bold}}>{team==='own'?'YOU':'RIVAL'} {snapshot.scores[team]}</Text>
         </View>):<Text style={{color:'white'}}>Connecting players…</Text>}
       </View>
-      <View style={[at(s,8,119,419,746),{overflow:'hidden'}]}
+      <View style={[at(s,8,118,419,770),{overflow:'hidden'}]}
         onTouchStart={event=>{
           const t=event.nativeEvent.touches;
           lastTouch.current=t.length>=2?{x:0,y:0,distance:Math.hypot(
@@ -118,7 +117,7 @@ export default function DuoMatch(){
           const delta=event.nativeEvent?.deltaY??event.deltaY;
           changeZoom(zoomValue.current+(delta<0?.14:-.14));}} as any)}>
         {snapshot&&<Animated.View style={{position:'absolute',left:(419*s.sx-width)/2,
-          top:(746*s.sy-height)/2,width,height,flexDirection:'row',flexWrap:'wrap',
+          top:(770*s.sy-height)/2,width,height,flexDirection:'row',flexWrap:'wrap',
           backgroundColor:'#10283d',transform:[{translateX:pan.x},{translateY:pan.y},{scale:zoom}]}}>
           {snapshot.cells.map(cell=><Pressable key={`${cell.x}:${cell.y}`}
             onPress={()=>{if(!dragged.current)socket?.emit(flagMode?'match:flag':'match:reveal',

@@ -2,7 +2,8 @@ import React,{useState} from 'react';
 import {Image,Pressable,Text,View} from 'react-native';
 import {router,useLocalSearchParams} from 'expo-router';
 import {Page,Panel,Pill,txt} from '../ui/Design';
-import {images,tileArt} from '../game/assets';
+import {tileArt} from '../game/assets';
+import {selectedFlagArt} from '../game/equipment';
 import {useGame} from '../game/store';
 
 const lessons={
@@ -85,10 +86,10 @@ export default function Rules(){
             {...({onContextMenu:(event:any)=>{event.preventDefault?.();
               if(mine&&opened)setFlagged(true)}} as any)}
             style={{width:70,height:70,alignItems:'center',justifyContent:'center'}}>
-            <Image source={revealed?tileArt[0].opened:tileArt[0].closed}
+            <Image source={revealed?tileArt[1].opened:tileArt[1].closed}
               resizeMode="stretch" style={{position:'absolute',width:70,height:70}}/>
             {revealed&&[4,5,7].includes(index)&&<Text style={txt(27,'#62dcff')}>1</Text>}
-            {mine&&flagged&&<Image source={images.ui_flag_meadow_v4}
+            {mine&&flagged&&<Image source={selectedFlagArt('obsidian')}
               resizeMode="contain" style={{width:57,height:57}}/>}
           </Pressable>;
         })}

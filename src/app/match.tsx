@@ -16,6 +16,7 @@ import {showRewardedReviveAd} from '../game/rewardedAd';
 import {gameFonts} from '../ui/fonts';
 import {configureAudio} from '../game/audio';
 import {whamFrames} from '../game/whamFrames';
+import {pingRankApi,rankApiConfigured} from '../game/rankApi';
 
 // ინდექსი უდრის უჯრაზე გამოსატან რიცხვს; 0-ისთვის ფერი არ გვჭირდება, რადგან ის ეკრანზე არ იწერება.
 const numberColors=['','#62dcff','#9bfb72','#ffe174','#ff9a67','#e7a1ff','#ff7794','#ffffff','#ffcb6b'];
@@ -26,11 +27,11 @@ function standingColor(cell:Cell){
   return cell.status==='revealed'?'#fff3be':'#80f1ee';
 }
 // დაფის ჩარჩოების სია. ინდექსი შეესაბამება boardIsland-ის მნიშვნელობას.
-const boardFrames=[images.board_frame_meadow_v3_slim,images.board_frame_magma_v4_slim,
-  images.board_frame_frost_v4_slim,images.board_frame_amethyst_v4_slim,
-  images.board_frame_coral_v4_slim,images.board_frame_sahara_v4_slim,
-  images.board_frame_sakura_v3_slim,images.board_frame_storm_v3_slim,
-  images.board_frame_amber_v3_slim,images.board_frame_celestial_v3_slim];
+const boardFrames=[images.board_frame_meadow_v3_edgefit,images.board_frame_magma_v4_edgefit,
+  images.board_frame_frost_v4_edgefit,images.board_frame_amethyst_v4_edgefit,
+  images.board_frame_coral_v4_edgefit,images.board_frame_sahara_v4_edgefit,
+  images.board_frame_sakura_v3_edgefit,images.board_frame_storm_v3_edgefit,
+  images.board_frame_amber_v3_edgefit,images.board_frame_celestial_v3_edgefit];
 // მანძილის მიხედვით ითვლის ნახტომების რაოდენობას (1–4), მთლიან ხანგრძლივობას და დარტყმის ეფექტის დაწყების დროს.
 // Keep movement responsive to rapid taps: one short arc follows the latest reveal.
 const jumpHops=(_distance:number)=>1;
@@ -398,6 +399,16 @@ export default function MatchScreen(){
   const [showSettings,setShowSettings]=useState(false);
   const [leaveLoss,setLeaveLoss]=useState(false);
   const [adNotice,setAdNotice]=useState('');
+  const [rankConnection,setRankConnection]=useState<'unknown'|'online'|'offline'>('unknown');
+  useEffect(()=>{
+    if(match?.mode!=='ranked'||match.ended||!rankApiConfigured)return;
+    let active=true;
+    const check=()=>{void pingRankApi().then(online=>{
+      if(active)setRankConnection(online?'online':'offline');
+    })};
+    check();const timer=setInterval(check,7000);
+    return()=>{active=false;clearInterval(timer)};
+  },[match?.id,match?.mode,match?.ended]);
   const [tilePulse]=useState(()=>new Animated.Value(0));
   // ხმის რესურსები. ქვემოთ open, flag და მოგების ეფექტი განსაზღვრავს, რომელი ხმა როდის ირთვება.
   const jumpSfx=useAudioPlayer(require('../../assets/audio/klinGGGG.wav'));
@@ -593,8 +604,8 @@ export default function MatchScreen(){
       <Art s={s} source={art.bg} x={0} y={0} w={435} h={975}/>
       <View style={[at(s,0,0,435,975),{backgroundColor:'#0c183860'}]}/>
       <Image pointerEvents="none" source={boardFrames[boardIsland]} resizeMode="stretch"
-        style={{position:'absolute',left:0,top:boardY-23*s.sy,width:s.width,
-          height:boardH+46*s.sy,opacity:.78}}/>
+        style={{position:'absolute',left:0,top:84*s.sy,width:s.width,
+          height:834*s.sy,opacity:1}}/>
       {/* ზედა ზოლი: უკან გასვლა, მოთამაშის ავატარი, ტაიმერი, მარჯვენა ავატარი და პარამეტრები. */}
       <Tap s={s} x={7} y={4} w={47} h={44} onPress={()=>{
         if(match.ended)leaveTo(match.mode==='event'?'/events':'/');
@@ -649,6 +660,13 @@ export default function MatchScreen(){
           <View style={{height:5,width:`${progress}%`,backgroundColor:islands[boardIsland].glow}}/>
         </View></>}
       </View>
+      {match.mode==='ranked'&&rankConnection==='offline'&&<View pointerEvents="none"
+        style={[at(s,38,86,359,26),{borderRadius:10,borderWidth:1,
+          borderColor:'#ffbe8c',backgroundColor:'#5b2029ed',alignItems:'center',
+          justifyContent:'center'}]}>
+        <Text style={{color:'#fff0d6',fontSize:10*s.sx,fontWeight:'900'}}>
+          CONNECTION LOST · BOT MATCH CONTINUES · RP SYNC PENDING</Text>
+      </View>}
       {/* The fixed viewport clips only the zoomed board. The frame sits outside it. */}
       <View onTouchStart={event=>{
           const touches=event.nativeEvent.touches;
@@ -928,6 +946,10 @@ export default function MatchScreen(){
           YOU LOSE THE GAME</Text>
         <Text style={{color:'#c9e7f3',textAlign:'center',marginTop:7}}>
           Leaving the match counts as a loss.</Text>
+        {match.mode==='ranked'&&match.ratingDelta!=null&&<Text
+          style={{color:'#ffb5ad',fontSize:19,fontWeight:'900',marginTop:8}}>
+          {match.ratingDelta} RP · {match.ratingBefore} → {match.ratingAfter}
+        </Text>}
         <Pressable onPress={()=>{dispatch({type:'exit'});router.replace('/')}}
           style={{backgroundColor:'#ffca44',borderRadius:12,paddingHorizontal:35,
             paddingVertical:10,marginTop:16}}>

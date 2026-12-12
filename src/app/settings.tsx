@@ -1,5 +1,5 @@
-import React from 'react';
-import {Pressable, Switch, Text, View} from 'react-native';
+import React, {useState} from 'react';
+import {Pressable, Switch, Text, TextInput, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Page, Panel, Pill, txt} from '../ui/Design';
 import {useGame} from '../game/store';
@@ -7,6 +7,7 @@ import {useGame} from '../game/store';
 export default function Settings(){
   const {fromMatch}=useLocalSearchParams<{fromMatch?:string}>();
   const {state,dispatch}=useGame(),p=state.profile;
+  const [name,setName]=useState(p.displayName);
   const level=(title:string,key:'musicVolume'|'effectsVolume'|'vfxLevel')=><View
     style={{marginTop:14}}>
     <View style={{flexDirection:'row',justifyContent:'space-between'}}>
@@ -60,6 +61,24 @@ export default function Settings(){
       <Text style={{color:'#c9e7fa',marginTop:9}}>Local profile · {p.playerCode}</Text>
       <Text style={{color:'#bcd7e7',fontSize:12,marginTop:5}}>
         Progress is saved on this device.</Text>
+      <Text style={[txt(16,'#fff0c1'),{marginTop:14}]}>Player name</Text>
+      <Text style={{color:'#b9dcea',fontSize:11,marginTop:3}}>
+        {Math.max(0,2-p.nameChangesUsed)} free changes left · {p.nameCards} Name Change Cards
+      </Text>
+      <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8}}>
+        <TextInput value={name} onChangeText={setName} maxLength={20}
+          accessibilityLabel="Player name" placeholder="Choose a name"
+          placeholderTextColor="#89aabc" style={{flex:1,color:'white',fontSize:16,
+            backgroundColor:'#0a3157',borderWidth:2,borderColor:'#7dcdda',
+            borderRadius:12,paddingHorizontal:12,height:43}}/>
+        <Pill title="SAVE" kind="blue" onPress={()=>dispatch({type:'setDisplayName',name})}
+          style={{width:72,height:43}}/>
+      </View>
+      {p.nameChangesUsed>=2&&<Pill title="NAME CHANGE CARD · 100 DIAMONDS"
+        kind="violet" onPress={()=>dispatch({type:'buyNameCard'})}
+        style={{height:43,marginTop:8}}/>}
+      {!!state.message&&<Text style={{color:'#ffe49f',fontSize:11,marginTop:5}}>
+        {state.message}</Text>}
       <View accessibilityLabel="Google sign-in unavailable" style={{marginTop:14,opacity:.55,
         height:43,borderRadius:15,borderWidth:2,borderColor:'#ffe3a3',backgroundColor:'#f4dfbc',
         alignItems:'center',justifyContent:'center'}}>

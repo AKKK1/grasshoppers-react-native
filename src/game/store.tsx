@@ -9,7 +9,8 @@ import {rankApiConfigured, submitRankedResult} from './rankApi';
 import {passRequiredLevel,passTierCount,unlockedPassTiers} from './pass';
 
 export type Profile = {
-  playerCode:string; displayName:string; coins:number; gems:number; xp:number; level:number; completedStages:number;islandProgress:number[];
+  playerCode:string; displayName:string; nameChangesUsed:number;nameCards:number;
+  coins:number; gems:number; xp:number; level:number; completedStages:number;islandProgress:number[];
   stageStars:number[][];
   wins:number; losses:number; fastestWin:number|null; selectedSkin:CharacterId;
   monthlyWins:Record<string,number>;bestMonthlyWins:number;
@@ -38,7 +39,8 @@ export type Profile = {
 };
 type State = {ready:boolean; profile:Profile; match:Match|null; message:string|null};
 const initialProfile:Profile = {
-  playerCode:'',displayName:'Explorer',coins:66600,gems:4570,xp:2000,level:11,completedStages:0,
+  playerCode:'',displayName:'Explorer',nameChangesUsed:0,nameCards:0,
+  coins:66600,gems:4570,xp:2000,level:11,completedStages:0,
   islandProgress:Array(10).fill(0),wins:0,losses:0,
   monthlyWins:{},bestMonthlyWins:0,dailyLoginTotal:0,dailyLoginStreak:0,
   bestDailyLoginStreak:0,
@@ -69,7 +71,7 @@ type Action =
   | {type:'adRevive'} | {type:'declineRevive'}
   | {type:'goldRevive'} | {type:'classicAdRevive'} | {type:'declineClassicRevive'}
   | {type:'doubleClassicCoins'}
-  | {type:'doubleOfflineXp'} | {type:'setDisplayName';name:string}
+  | {type:'doubleOfflineXp'} | {type:'setDisplayName';name:string} | {type:'buyNameCard'}
   | {type:'retry'}
   | {type:'rankSync';matchId:number;rating:number;delta:number}
   | {type:'tick'} | {type:'exit'} | {type:'surrender'} | {type:'clearMessage'}
@@ -186,8 +188,18 @@ function reducer(state:State,action:Action):State {
     case 'setDisplayName': {
       const name=action.name.trim().replace(/\s+/g,' ');
       if(name.length<3||name.length>20)return {...state,message:'Name must be 3–20 characters'};
-      return {...state,profile:{...p,displayName:name},message:'Name updated'};
+      if(name===p.displayName)return {...state,message:'That is already your name'};
+      if(p.nameChangesUsed>=2&&p.nameCards<1)
+        return {...state,message:'Buy a Name Change Card to change your name again'};
+      return {...state,profile:{...p,displayName:name,
+        nameChangesUsed:Math.min(2,p.nameChangesUsed+1),
+        nameCards:p.nameChangesUsed>=2?p.nameCards-1:p.nameCards},
+        message:p.nameChangesUsed>=2?'Name Change Card used':'Name updated'};
     }
+    case 'buyNameCard':return p.gems>=100?
+      {...state,profile:{...p,gems:p.gems-100,nameCards:p.nameCards+1},
+        message:'Name Change Card added'}:
+      {...state,message:'Need 100 Diamonds'};
     case 'recordDuo':return p.duoHistory.some(item=>item.roomId===action.roomId)?state:
       {...state,profile:{...p,duoHistory:[{roomId:action.roomId,won:action.won,
         ownScore:action.ownScore,rivalScore:action.rivalScore,date:today()},

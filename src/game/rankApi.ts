@@ -10,6 +10,10 @@ const base=Platform.OS==='android'&&configuredBase?.includes('127.0.0.1')?
 const token=process.env.EXPO_PUBLIC_RANK_API_TOKEN;
 // The bundled development token is temporary. Production writes require account auth.
 export const rankApiConfigured=Boolean(__DEV__&&base&&token);
+export async function pingRankApi():Promise<boolean>{
+  if(!rankApiConfigured)return false;
+  try{await request('/api/health');return true}catch{return false}
+}
 
 async function request(path:string,options?:RequestInit){
   if(!rankApiConfigured)throw Error('Leaderboard API is not configured');

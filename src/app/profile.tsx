@@ -1,5 +1,5 @@
 import React, {useState} from 'react';
-import {Image, Share, Text, TextInput, View} from 'react-native';
+import {Image, Share, Text, View} from 'react-native';
 import {LinearGradient} from 'expo-linear-gradient';
 import * as Clipboard from 'expo-clipboard';
 import {router} from 'expo-router';
@@ -12,12 +12,11 @@ import {images} from '../game/assets';
 import {trophiesFor} from '../game/achievements';
 
 export default function Profile(){
-  const {state,dispatch}=useGame(),p=state.profile;
+  const {state}=useGame(),p=state.profile;
   const content=useStoreContent();
   const rank=p.rankedRating<900?'Bronze':p.rankedRating<1100?'Silver':
     p.rankedRating<1300?'Gold':p.rankedRating<1500?'Diamond':'Champion';
   const [copied,setCopied]=useState(false);
-  const [name,setName]=useState(p.displayName);
   const copy=async()=>{await Clipboard.setStringAsync(p.playerCode);setCopied(true)};
   const trophies=trophiesFor(p),earned=trophies.filter(t=>t.progress>=t.target).length;
   return <Page title="Profile" active="More">
@@ -42,17 +41,11 @@ export default function Profile(){
         style={{height:39,marginTop:12}}/>
     </Panel>
     <Panel>
-      <Text style={txt(18,'#fff0c1')}>Player name</Text>
-      <View style={{flexDirection:'row',alignItems:'center',gap:8,marginTop:9}}>
-        <TextInput value={name} onChangeText={setName} maxLength={20}
-          accessibilityLabel="Player name" placeholder="Choose a name"
-          placeholderTextColor="#89aabc" style={{flex:1,color:'white',fontSize:17,
-            backgroundColor:'#0a3157',borderWidth:2,borderColor:'#7dcdda',
-            borderRadius:12,paddingHorizontal:12,height:43}}/>
-        <Pill title="SAVE" kind="blue" onPress={()=>dispatch({type:'setDisplayName',name})}
-          style={{width:76,height:42}}/>
-      </View>
-      <Text style={{color:'#bddae4',fontSize:11,marginTop:6}}>3–20 characters</Text>
+      <Text style={txt(18,'#fff0c1')}>Player name · {p.displayName}</Text>
+      <Text style={{color:'#bddae4',fontSize:11,marginVertical:6}}>
+        {Math.max(0,2-p.nameChangesUsed)} free changes left</Text>
+      <Pill title="CHANGE IN SETTINGS" kind="blue" onPress={()=>router.push('/settings')}
+        style={{height:39}}/>
     </Panel>
     <Panel style={{alignItems:'center'}}>
       <Text style={txt(17,'#fff0c1')}>CURRENT RANK</Text>
