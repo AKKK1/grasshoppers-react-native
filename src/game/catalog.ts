@@ -5,6 +5,7 @@ export type Bonus = 'life' | 'reveal' | 'mark';
 export const islands = [
   { name: 'Meadow Sanctuary', art: '01', material: 'forest', glow: '#62e8b9' },
   { name: 'Ember Crucible', art: '03', material: 'magma', glow: '#ff993d' },
+  { name: 'Caucasus Mountain', art: '11', material: 'georgia', glow: '#6fe3d5' },
   { name: 'Frostfall Peaks', art: '02', material: 'frost', glow: '#87e5ff' },
   { name: 'Amethyst Hollow', art: '04', material: 'amethyst', glow: '#cd91ff' },
   { name: 'Coral Lagoon', art: '05', material: 'coral', glow: '#68ead5' },
@@ -13,7 +14,6 @@ export const islands = [
   { name: 'Storm Peak', art: '08', material: 'moonstone', glow: '#7fcbff' },
   { name: 'Amberwood Grove', art: '09', material: 'copper', glow: '#ffc36f' },
   { name: 'Celestial Observatory', art: '10', material: 'obsidian', glow: '#a4aaff' },
-  { name: 'Caucasus Highlands', art: '11', material: 'georgia', glow: '#6fe3d5' },
   { name: 'Mycelium Lanterns', art: '12', material: 'mycelium', glow: '#b786ff' },
   { name: 'Clockwork Citadel', art: '13', material: 'clockwork', glow: '#ffcc70' },
   { name: 'Cloud Monastery', art: '14', material: 'cloud', glow: '#8deeea' },
@@ -95,10 +95,13 @@ export const currentJourneyIsland = (progress:number[]) => {
   return firstIncomplete<0?Math.min(islands.length-1,progress.length-1):
     Math.min(islands.length-1,firstIncomplete);
 };
-export const canEnterIsland = (completedStages: number, island: number) =>
-  island >= 0 && island < islands.length && (island <= maxIslandUnlocked(completedStages) || island === 1);
+export const canEnterIsland = (completedStages: number, island: number, islandProgress?:number[]) =>
+  island >= 0 && island < islands.length && (island===0 || island===1 ||
+    (islandProgress?((islandProgress[island]??0)>0 ||
+      islandProgress.slice(0,island).every(stages=>stages>=30)):
+      island <= maxIslandUnlocked(completedStages)));
 export const canEnterStage = (completedStages: number, island: number, stage: number, islandProgress?:number[]) =>
-  canEnterIsland(completedStages, island) && stage >= 1 && stage <= 30 &&
+  canEnterIsland(completedStages, island, islandProgress) && stage >= 1 && stage <= 30 &&
   (islandProgress?stage<=Math.min(30,(islandProgress[island]??0)+1):
     island === 1 && completedStages < 30 ? stage === 1 : island * 30 + stage <= completedStages + 1);
 

@@ -60,6 +60,7 @@ export default function Journey(){
   const {state}=useGame(), completed=state.profile.completedStages,progress=state.profile.islandProgress;
   const [island,setIsland]=useState(currentJourneyIsland(progress));
   const art=islandArt[island],done=progress[island]??0;
+  const wideIsland=Number(islands[island].art)>10;
   const [fade]=useState(()=>new Animated.Value(1));
   const [float]=useState(()=>new Animated.Value(0));
   const [pulse]=useState(()=>new Animated.Value(0));
@@ -92,7 +93,7 @@ export default function Journey(){
       style={[at(s,0,0,435,975) as ImageStyle,{opacity:fade}]}/>
     <View style={[at(s,0,108,435,780),{backgroundColor:'#082a4a55'}]}/>
     <Animated.Image source={art.island} resizeMode="contain"
-      style={[at(s,island>=10?-77:8,240,island>=10?589:419,543) as ImageStyle,{opacity:fade,
+      style={[at(s,wideIsland?-77:8,240,wideIsland?589:419,543) as ImageStyle,{opacity:fade,
         transform:[{translateY:float.interpolate({inputRange:[0,1],outputRange:[0,5*s.sy]})}]}]}/>
     <Hud s={s}/>
     <Tap s={s} x={17} y={106} w={48} h={47} onPress={()=>router.back()}
@@ -114,7 +115,7 @@ export default function Journey(){
       <Text style={{fontSize:29,color:'white'}}>›</Text></Tap>}
     <Animated.View pointerEvents="none" style={[at(s,34,208,368,23),{opacity:fade}]}>
       <Text style={{color:'white',fontWeight:'800',fontSize:12*s.sx,textAlign:'center'}}>
-        {canEnterIsland(completed,island)?
+        {canEnterIsland(completed,island,progress)?
           `${done} completed · Stage ${Math.min(30,done+1)} ready · 30 stages`:
           'LOCKED · Clear the previous island to unlock'}
       </Text>
@@ -123,7 +124,7 @@ export default function Journey(){
       transform:[{translateY:fade.interpolate({inputRange:[0,1],outputRange:[7*s.sy,0]})}]}]}>
     {Array.from({length:30},(_,i)=>{
       const stage=i+1,row=Math.floor(i/5),col=i%5,display=row%2?4-col:col;
-      const x=62+display*66,y=island>=10?335+row*62:285+row*78;
+      const x=62+display*66,y=wideIsland?335+row*62:285+row*78;
       const available=canEnterStage(completed,island,stage,progress),passed=stage<=done;
       const stars=state.profile.stageStars?.[island]?.[stage-1]??(passed?3:0);
       return <StageMarker key={stage} s={s} x={x} y={y} stage={stage}

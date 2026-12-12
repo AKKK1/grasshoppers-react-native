@@ -12,11 +12,12 @@ import {gameFonts} from '../ui/fonts';
 
 const numberColors=['','#55d9ff','#a5f572','#ffe073','#ff9a6c','#d9a1ff','#ff7394'];
 const boardFrames=[images.board_frame_meadow_v3_edgefit,images.board_frame_magma_v4_edgefit,
-  images.board_frame_frost_v4_edgefit,images.board_frame_amethyst_v4_edgefit,
+  images.board_frame_georgia_edgefit,images.board_frame_frost_v4_edgefit,
+  images.board_frame_amethyst_v4_edgefit,
   images.board_frame_coral_v4_edgefit,images.board_frame_sahara_v4_edgefit,
   images.board_frame_sakura_v3_edgefit,images.board_frame_storm_v3_edgefit,
   images.board_frame_amber_v3_edgefit,images.board_frame_celestial_v3_edgefit,
-  images.board_frame_georgia_edgefit,images.board_frame_mycelium_edgefit,
+  images.board_frame_mycelium_edgefit,
   images.board_frame_clockwork_edgefit,images.board_frame_cloud_edgefit];
 
 export default function DuoMatch(){

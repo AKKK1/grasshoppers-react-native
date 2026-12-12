@@ -7,10 +7,12 @@ import {rankedEloDelta,rankedClearMultiplier} from './rating';
 import {DailyStats,MissionId,dailyMissions,emptyDailyStats,localDate,missionProgress} from './missions';
 import {rankApiConfigured, submitRankedResult} from './rankApi';
 import {passRequiredLevel,passTierCount,unlockedPassTiers} from './pass';
+import {currentIslandIndex,islandOrderVersion,oldIslandIndex} from './islandOrder';
 
 export type Profile = {
   playerCode:string; displayName:string; nameChangesUsed:number;nameCards:number;
   coins:number; gems:number; xp:number; level:number; completedStages:number;islandProgress:number[];
+  islandOrderVersion:number;
   stageStars:number[][];
   wins:number; losses:number; fastestWin:number|null; selectedSkin:CharacterId;
   monthlyWins:Record<string,number>;bestMonthlyWins:number;
@@ -41,6 +43,7 @@ type State = {ready:boolean; profile:Profile; match:Match|null; message:string|n
 const initialProfile:Profile = {
   playerCode:'',displayName:'Explorer',nameChangesUsed:0,nameCards:0,
   coins:66600,gems:4570,xp:2000,level:11,completedStages:0,
+  islandOrderVersion,
   islandProgress:Array(islands.length).fill(0),wins:0,losses:0,
   monthlyWins:{},bestMonthlyWins:0,dailyLoginTotal:0,dailyLoginStreak:0,
   bestDailyLoginStreak:0,
@@ -394,6 +397,17 @@ export function GameProvider({children}:{children:React.ReactNode}) {
   const syncing=useRef(false);
   useEffect(()=>{(async()=>{
     try {const raw=await AsyncStorage.getItem(KEY);const saved=raw?JSON.parse(raw):null;
+      const legacyOrder=Boolean(saved?.profile)&&
+        (saved.profile.islandOrderVersion??1)<islandOrderVersion;
+      const sourceIndex=(index:number)=>legacyOrder?oldIslandIndex(index):index;
+      const storedProgress:number[]=saved?.profile?.islandProgress??
+        Array.from({length:islands.length},(_,i)=>
+          Math.max(0,Math.min(30,(saved?.profile?.completedStages??0)-i*30)));
+      const ownedBoards=(saved?.profile?.ownedBoards??initialProfile.ownedBoards)
+        .map((index:number)=>legacyOrder?currentIslandIndex(index):index)
+        .filter((index:number)=>Number.isInteger(index)&&index>=0&&index<islands.length);
+      const storedSelectedBoard=saved?.profile?.selectedBoard??initialProfile.selectedBoard;
+      const selectedBoard=legacyOrder?currentIslandIndex(storedSelectedBoard):storedSelectedBoard;
       const previousMatch:Match|null=saved?.match??null;
       const restoredMatch=previousMatch?.scoringVersion===2?previousMatch:
         previousMatch&&['classic','journey'].includes(previousMatch.mode)?{
@@ -402,7 +416,12 @@ export function GameProvider({children}:{children:React.ReactNode}) {
             total+(cell.status==='revealed'&&!cell.mine?cellScore(cell):0),0)*10)/10,
           startedAt:previousMatch.initialized?Date.now()-previousMatch.time*1000:undefined,
         }:null;
+      const migratedMatch=restoredMatch&&legacyOrder?{
+        ...restoredMatch,island:currentIslandIndex(restoredMatch.island)}:restoredMatch;
       dispatch({type:'boot',profile:{...initialProfile,...saved?.profile,
+        islandOrderVersion,
+        ownedBoards:[...new Set([0,...ownedBoards])],
+        selectedBoard:ownedBoards.includes(selectedBoard)?selectedBoard:0,
         passScheduleVersion:2,
         claimedFreeTiers:saved?.profile?.passScheduleVersion===2?
           saved.profile.claimedFreeTiers??[]:
@@ -438,15 +457,14 @@ export function GameProvider({children}:{children:React.ReactNode}) {
         selectedFlag:saved?.profile?.selectedFlag==='obsidian'?'meadow':
           saved?.profile?.selectedFlag??initialProfile.selectedFlag,
         stageStars:Array.from({length:islands.length},(_,i)=>
-          saved?.profile?.stageStars?.[i]??Array(30).fill(0)),
+          saved?.profile?.stageStars?.[sourceIndex(i)]??Array(30).fill(0)),
         classicBestTimes:{...initialProfile.classicBestTimes,
           ...saved?.profile?.classicBestTimes},
         islandProgress:Array.from({length:islands.length},(_,i)=>
-          saved?.profile?.islandProgress?.[i]??
-          Math.max(0,Math.min(30,(saved?.profile?.completedStages??0)-i*30))),
+          storedProgress[sourceIndex(i)]??0),
         playerCode:saved?.profile?.playerCode??`GH-${Math.floor(100000+Math.random()*900000)}`,
         displayName:saved?.profile?.displayName??'Explorer'},
-        match:characters.some(c=>c.id===restoredMatch?.skin)?restoredMatch:null});}
+        match:characters.some(c=>c.id===migratedMatch?.skin)?migratedMatch:null});}
     catch {dispatch({type:'boot',profile:{...initialProfile,
       playerCode:`GH-${Math.floor(100000+Math.random()*900000)}`},match:null});}
   })();},[]);

@@ -255,6 +255,7 @@ export const spriteFrames = {
 export const islandArt = [
   { bg: images.gh_theme_01_bg, island: images.gh_theme_01_island, plate: images.gh_theme_01_nameplate },
   { bg: images.gh_theme_03_bg, island: images.gh_theme_03_island, plate: images.gh_theme_03_nameplate },
+  { bg: images.gh_theme_11_bg, island: images.gh_theme_11_island, plate: images.gh_theme_01_nameplate },
   { bg: images.gh_theme_02_bg, island: images.gh_theme_02_island, plate: images.gh_theme_02_nameplate },
   { bg: images.gh_theme_04_bg, island: images.gh_theme_04_island, plate: images.gh_theme_04_nameplate },
   { bg: images.gh_theme_05_bg, island: images.gh_theme_05_island, plate: images.gh_theme_05_nameplate },
@@ -263,7 +264,6 @@ export const islandArt = [
   { bg: images.gh_theme_08_bg, island: images.gh_theme_08_island, plate: images.gh_theme_08_nameplate },
   { bg: images.gh_theme_09_bg, island: images.gh_theme_09_island, plate: images.gh_theme_09_nameplate },
   { bg: images.gh_theme_10_bg, island: images.gh_theme_10_island, plate: images.gh_theme_10_nameplate },
-  { bg: images.gh_theme_11_bg, island: images.gh_theme_11_island, plate: images.gh_theme_01_nameplate },
   { bg: images.gh_theme_12_bg, island: images.gh_theme_12_island, plate: images.gh_theme_01_nameplate },
   { bg: images.gh_theme_13_bg, island: images.gh_theme_13_island, plate: images.gh_theme_01_nameplate },
   { bg: images.gh_theme_14_bg, island: images.gh_theme_14_island, plate: images.gh_theme_01_nameplate },
@@ -272,6 +272,7 @@ export const islandArt = [
 export const tileArt = [
   { closed: images.catalog_forest_closed_a, opened: images.catalog_forest_revealed },
   { closed: images.catalog_magma_closed_a, opened: images.catalog_magma_revealed },
+  { closed: images.catalog_georgia_closed, opened: images.catalog_georgia_opened },
   { closed: images.catalog_frost_closed_a, opened: images.catalog_frost_revealed },
   { closed: images.catalog_amethyst_closed_a, opened: images.catalog_amethyst_revealed },
   { closed: images.catalog_coral_closed_a, opened: images.catalog_coral_revealed },
@@ -280,7 +281,6 @@ export const tileArt = [
   { closed: images.catalog_moonstone_closed_a, opened: images.catalog_moonstone_revealed },
   { closed: images.catalog_copper_closed_a, opened: images.catalog_copper_revealed },
   { closed: images.catalog_obsidian_closed_a, opened: images.catalog_obsidian_revealed },
-  { closed: images.catalog_georgia_closed, opened: images.catalog_georgia_opened },
   { closed: images.catalog_mycelium_closed, opened: images.catalog_mycelium_opened },
   { closed: images.catalog_clockwork_closed, opened: images.catalog_clockwork_opened },
   { closed: images.catalog_cloud_closed, opened: images.catalog_cloud_opened },
