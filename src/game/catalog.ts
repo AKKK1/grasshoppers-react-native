@@ -96,14 +96,12 @@ export const currentJourneyIsland = (progress:number[]) => {
     Math.min(islands.length-1,firstIncomplete);
 };
 export const canEnterIsland = (completedStages: number, island: number, islandProgress?:number[]) =>
-  island >= 0 && island < islands.length && (island===0 || island===1 ||
-    (islandProgress?((islandProgress[island]??0)>0 ||
-      islandProgress.slice(0,island).every(stages=>stages>=30)):
-      island <= maxIslandUnlocked(completedStages)));
+  island >= 0 && island < islands.length;
 export const canEnterStage = (completedStages: number, island: number, stage: number, islandProgress?:number[]) =>
   canEnterIsland(completedStages, island, islandProgress) && stage >= 1 && stage <= 30 &&
   (islandProgress?stage<=Math.min(30,(islandProgress[island]??0)+1):
-    island === 1 && completedStages < 30 ? stage === 1 : island * 30 + stage <= completedStages + 1);
+    stage===1 || island * 30 + stage <= completedStages + 1);
 
 export const classicMines: Record<ClassicDifficulty, number> = { easy: 22, medium: 40, hard: 60 };
+export const baseVictoryCoins = 100;
 export const rewardMultiplier = (bonusCount: number) => [2, 1.7, 1.3, 1][Math.min(3, Math.max(0, bonusCount))];

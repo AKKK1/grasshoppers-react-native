@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import React, {createContext, useContext, useEffect, useMemo, useReducer, useRef} from 'react';
-import {Bonus, CharacterId, ClassicDifficulty, GameMode, PropId, bombProps, flagProps, characters, islands, rewardMultiplier} from './catalog';
+import {Bonus, CharacterId, ClassicDifficulty, GameMode, PropId, baseVictoryCoins, bombProps, flagProps, characters, islands, rewardMultiplier} from './catalog';
 import {Match, createMatch, reveal, toggleFlag, activatePower, advanceBot,completeIfCleared,cellScore,
   playerClearedPercent} from './engine';
 import {rankedEloDelta,rankedClearMultiplier} from './rating';
@@ -9,12 +9,14 @@ import {rankApiConfigured, submitRankedResult} from './rankApi';
 import {passRequiredLevel,passTierCount,unlockedPassTiers} from './pass';
 import {currentIslandIndex,islandOrderVersion,oldIslandIndex} from './islandOrder';
 import {findPromoCode,testPromosEnabled} from './promos';
+import {islandCollectibleRewards} from './islandRewards';
 import {GameLanguage,LanguageContext} from '../ui/language';
 
 export type Profile = {
   playerCode:string; displayName:string; nameChangesUsed:number;nameCards:number;
   language:GameLanguage;
-  coins:number; gems:number; xp:number; level:number; completedStages:number;islandProgress:number[];
+  coins:number; gems:number; lastDailyGemsAt:number;
+  xp:number; level:number; completedStages:number;islandProgress:number[];
   redeemedPromoCodes:string[];
   islandOrderVersion:number;
   stageStars:number[][];
@@ -47,7 +49,7 @@ type State = {ready:boolean; profile:Profile; match:Match|null; message:string|n
 const initialProfile:Profile = {
   playerCode:'',displayName:'Explorer',nameChangesUsed:0,nameCards:0,
   language:'en',
-  coins:5000,gems:100,xp:0,level:1,completedStages:0,
+  coins:500,gems:10,lastDailyGemsAt:0,xp:0,level:1,completedStages:0,
   redeemedPromoCodes:[],
   islandOrderVersion,
   islandProgress:Array(islands.length).fill(0),wins:0,losses:0,
@@ -79,8 +81,9 @@ type Action =
   | {type:'pause';paused:boolean}
   | {type:'adRevive'} | {type:'declineRevive'}
   | {type:'goldRevive'} | {type:'classicAdRevive'} | {type:'declineClassicRevive'}
-  | {type:'doubleClassicCoins'}
-  | {type:'doubleOfflineXp'} | {type:'setDisplayName';name:string} | {type:'buyNameCard'}
+  | {type:'doubleOfflineCoins'}
+  | {type:'claimDailyAdGems'}
+  | {type:'setDisplayName';name:string} | {type:'buyNameCard'}
   | {type:'redeemPromo';code:string}
   | {type:'setLanguage';language:GameLanguage}
   | {type:'retry'}
@@ -115,7 +118,7 @@ function settle(state:State,match:Match):State {
   if(match.mode==='classic'&&match.victory)
     classicBestTimes[match.difficulty]=Math.min(
       classicBestTimes[match.difficulty]??Infinity,Math.max(1,match.time));
-  const baseCoins=match.victory?50:15, baseXp=match.victory?120:40;
+  const baseCoins=match.victory?baseVictoryCoins:15, baseXp=match.victory?120:40;
   const multiplier=rewardMultiplier(match.bonuses.length);
   const coins=Math.floor(baseCoins*multiplier),earnedXp=Math.floor(baseXp*multiplier);
   const xp=p.xp+earnedXp,level=Math.max(p.level,Math.floor(xp/200)+1);
@@ -128,9 +131,16 @@ function settle(state:State,match:Match):State {
     stageStars[match.island][match.stage-1]=Math.max(
       stageStars[match.island][match.stage-1]??0,Math.max(1,3-match.used.length));
   const completedStages=islandProgress.reduce((total,n)=>total+n,0);
-  const ownedBoards=islandProgress[match.island]===30&&
-    (p.islandProgress[match.island]??0)<30?
+  const islandCompletedNow=match.mode==='journey'&&match.victory&&
+    islandProgress[match.island]===30&&(p.islandProgress[match.island]??0)<30;
+  const islandReward=islandCompletedNow?islandCollectibleRewards[match.island]:undefined;
+  const duplicateBoardGold=islandCompletedNow&&p.ownedBoards.includes(match.island)?1000:0;
+  const ownedBoards=islandCompletedNow?
     Array.from(new Set([...p.ownedBoards,match.island])):p.ownedBoards;
+  const ownedBombs=islandReward?.bomb?
+    Array.from(new Set([...p.ownedBombs,islandReward.bomb])):p.ownedBombs;
+  const ownedFlags=islandReward?.flag?
+    Array.from(new Set([...p.ownedFlags,islandReward.flag])):p.ownedFlags;
   const isRanked=match.mode==='ranked';
   const boardClearedPct=isRanked?playerClearedPercent(match):0;
   const ratingMultiplier=isRanked&&match.victory?
@@ -148,13 +158,14 @@ function settle(state:State,match:Match):State {
   const ratingDelta=nextRating-p.rankedRating;
   const profile:Profile={...p,classicBestTimes,monthlyWins,
     bestMonthlyWins:Math.max(p.bestMonthlyWins,monthlyWins[month]),
-    coins:p.coins+coins+levelGain*100+eventBonus,gems:p.gems+levelGain*5,
+    coins:p.coins+coins+levelGain*100+eventBonus+duplicateBoardGold,gems:p.gems+levelGain*5,
     xp,level,completedStages,islandProgress,stageStars,wins:p.wins+(match.victory?1:0),
     eventActive:match.mode==='event'?(match.victory&&!eventFinished):p.eventActive,
     eventWins:match.mode==='event'?(match.victory?p.eventWins+1:0):p.eventWins,
     eventTrophies:p.eventTrophies+(eventFinished?1:0),
     ownedBoards:eventFinished&&!p.ownedBoards.includes(eventBoard)?
       [...ownedBoards,eventBoard]:ownedBoards,
+    ownedBombs,ownedFlags,
     dailyStats:{...daily,matches:daily.matches+1,wins:daily.wins+(match.victory?1:0),
       rankedWins:daily.rankedWins+(isRanked&&match.victory?1:0),
       journeyWins:daily.journeyWins+(match.mode==='journey'&&match.victory?1:0)},
@@ -178,6 +189,8 @@ function settle(state:State,match:Match):State {
     ratingAfter:isRanked?nextRating:undefined},
     message:`${match.victory?'Victory!':'Defeat'} +${coins} gold · +${earnedXp} XP${
       eventFinished?eventBonus?' · Event prize: +4,000 gold':' · Event prize: Ember board':''}${
+      islandCompletedNow?` · Island clear: ${duplicateBoardGold?'+1,000 gold':`${islands[match.island].name} board`}${
+        islandReward?.bomb?' + bomb':''}${islandReward?.flag?' + flag':''}`:''}${
       isRanked?` · ${ratingDelta>=0?'+':''}${ratingDelta} RP`:''}`};
 }
 
@@ -264,32 +277,27 @@ function reducer(state:State,action:Action):State {
       adOfferResolved:true}):state;
     case 'declineClassicRevive':return state.match?.mode==='classic'?
       settle(state,{...state.match,adOfferResolved:true}):state;
-    case 'doubleClassicCoins': {
+    case 'doubleOfflineCoins': {
       const current=state.match;
-      if(!current||current.mode!=='classic'||!current.ended||!current.victory||
+      if(!current||['ranked','2v2'].includes(current.mode)||!current.ended||!current.victory||
         !current.awarded||current.coinsDoubled)return state;
-      const extra=current.awardedCoins??Math.floor(50*rewardMultiplier(current.bonuses.length));
+      const extra=current.awardedCoins??Math.floor(baseVictoryCoins*rewardMultiplier(current.bonuses.length));
       return {...state,profile:{...p,coins:p.coins+extra},
         match:{...current,coinsDoubled:true},message:`Double Coins claimed: +${extra} gold`};
     }
-    case 'doubleOfflineXp': {
-      const current=state.match;
-      if(!current||['ranked','2v2'].includes(current.mode)||!current.ended||
-        !current.awarded||current.xpDoubled)return state;
-      const extra=current.awardedXp??Math.floor((current.victory?120:40)*
-        rewardMultiplier(current.bonuses.length));
-      const xp=p.xp+extra,level=Math.max(p.level,Math.floor(xp/200)+1);
-      const levelsGained=level-p.level;
-      return {...state,profile:{...p,xp,level,coins:p.coins+levelsGained*100,
-        gems:p.gems+levelsGained*5},match:{...current,xpDoubled:true},
-        message:`Double XP claimed: +${extra} XP`};
+    case 'claimDailyAdGems': {
+      const now=Date.now();
+      if(now-(p.lastDailyGemsAt??0)<6*60*60*1000)
+        return {...state,message:'20 Diamonds will be ready after 6 hours'};
+      return {...state,profile:{...p,gems:p.gems+20,lastDailyGemsAt:now},
+        message:'Daily ad bonus: +20 Diamonds'};
     }
     case 'goldRevive':return state.match?.mode==='classic'&&state.match.ended&&
       !state.match.awarded&&!state.match.victory&&!(state.match.classicRevivesUsed??0)?
-      p.coins>=200?{...state,profile:{...p,coins:p.coins-200},
+      p.coins>=100?{...state,profile:{...p,coins:p.coins-100},
         match:{...state.match,ended:false,lives:1,classicRevivesUsed:1,
-          adOfferResolved:true},message:'Revived for 200 gold'}:
-        {...state,message:'Need 200 gold to revive'}:state;
+          adOfferResolved:true},message:'Revived for 100 gold'}:
+        {...state,message:'Need 100 gold to revive'}:state;
     case 'classicAdRevive':return state.match?.mode==='classic'&&state.match.ended&&
       !state.match.awarded&&!state.match.victory&&!(state.match.classicRevivesUsed??0)?
       {...state,match:{...state.match,ended:false,lives:1,classicRevivesUsed:1,
@@ -425,6 +433,12 @@ export function GameProvider({children}:{children:React.ReactNode}) {
       const ownedBoards=(saved?.profile?.ownedBoards??initialProfile.ownedBoards)
         .map((index:number)=>legacyOrder?currentIslandIndex(index):index)
         .filter((index:number)=>Number.isInteger(index)&&index>=0&&index<islands.length);
+      const completedIslands=islands.map((_,i)=>i)
+        .filter(i=>(storedProgress[sourceIndex(i)]??0)>=30);
+      const completedBombs=completedIslands.flatMap(i=>
+        islandCollectibleRewards[i]?.bomb?[islandCollectibleRewards[i].bomb!]:[]);
+      const completedFlags=completedIslands.flatMap(i=>
+        islandCollectibleRewards[i]?.flag?[islandCollectibleRewards[i].flag!]:[]);
       const storedSelectedBoard=saved?.profile?.selectedBoard??initialProfile.selectedBoard;
       const selectedBoard=legacyOrder?currentIslandIndex(storedSelectedBoard):storedSelectedBoard;
       const previousMatch:Match|null=saved?.match??null;
@@ -443,8 +457,9 @@ export function GameProvider({children}:{children:React.ReactNode}) {
         redeemedPromoCodes:Array.isArray(saved?.profile?.redeemedPromoCodes)?
           saved.profile.redeemedPromoCodes:[],
         islandOrderVersion,
-        ownedBoards:[...new Set([0,...ownedBoards])],
-        selectedBoard:ownedBoards.includes(selectedBoard)?selectedBoard:0,
+        ownedBoards:[...new Set([0,...ownedBoards,...completedIslands])],
+        selectedBoard:ownedBoards.includes(selectedBoard)||completedIslands.includes(selectedBoard)?
+          selectedBoard:0,
         passScheduleVersion:2,
         claimedFreeTiers:saved?.profile?.passScheduleVersion===2?
           saved.profile.claimedFreeTiers??[]:
@@ -473,8 +488,8 @@ export function GameProvider({children}:{children:React.ReactNode}) {
           .map((result:Profile['pendingRankedResults'][number])=>({
             ...result,clearPercent:result.clearPercent??0})),
         region:saved?.profile?.region??'GE',
-        ownedBombs:[...new Set<PropId>(['meadow',...(saved?.profile?.ownedBombs??initialProfile.ownedBombs)])],
-        ownedFlags:[...new Set<PropId>(['meadow',...(saved?.profile?.ownedFlags??initialProfile.ownedFlags)])],
+        ownedBombs:[...new Set<PropId>(['meadow',...(saved?.profile?.ownedBombs??initialProfile.ownedBombs),...completedBombs])],
+        ownedFlags:[...new Set<PropId>(['meadow',...(saved?.profile?.ownedFlags??initialProfile.ownedFlags),...completedFlags])],
         selectedBomb:saved?.profile?.selectedBomb==='obsidian'?'meadow':
           saved?.profile?.selectedBomb??initialProfile.selectedBomb,
         selectedFlag:saved?.profile?.selectedFlag==='obsidian'?'meadow':

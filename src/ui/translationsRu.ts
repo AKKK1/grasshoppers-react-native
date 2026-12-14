@@ -71,7 +71,7 @@ export const russian:Record<string,string>={
   'PLAY THIS ISLAND ›':'ИГРАТЬ НА ЭТОМ ОСТРОВЕ ›',
   'FREE & PREMIUM TRACKS':'БЕСПЛАТНЫЕ И ПРЕМИУМ-НАГРАДЫ',
   'SEASON PASS':'СЕЗОННЫЙ ПРОПУСК','REWARD':'НАГРАДА',
-  'THEME':'ТЕМА','200 GOLD':'200 ЗОЛОТА',
+  'THEME':'ТЕМА','100 GOLD':'100 ЗОЛОТА',
   'VICTORY!':'ПОБЕДА!','GAME OVER':'ИГРА ОКОНЧЕНА',
   'TEAM VICTORY':'ПОБЕДА КОМАНДЫ','TEAM DEFEAT':'ПОРАЖЕНИЕ КОМАНДЫ',
   'DRAW':'НИЧЬЯ','NO RECORD':'НЕТ РЕКОРДА',
@@ -192,4 +192,48 @@ export const russian:Record<string,string>={
   'Celestial Observatory':'Небесная обсерватория',
   'Mycelium Lanterns':'Грибные фонари','Clockwork Citadel':'Часовая цитадель',
   'Cloud Monastery':'Облачный монастырь',
+  'Online features':'Сетевые функции','How data is used':'Как используются данные',
+  '+ Boards':'+ Поля',
+  'Policy status':'Статус политики','Privacy notice · 12 December 2026':
+    'Уведомление о конфиденциальности · 12 декабря 2026 г.',
+  'Open the first tile':'Откройте первую клетку','Mark a bomb':'Отметьте бомбу',
+  'Cross the center':'Пройдите через центр','Earn more RP':'Заработайте больше рейтинговых очков',
+  'RIVAL 40%':'СОПЕРНИК 40%','YOUR 40%':'ВАША ЗОНА 40%',
+  'Open 75% to reach the center':'Откройте 75%, чтобы попасть в центр',
+  'Tap a safe tile to open it':'Нажмите безопасную клетку, чтобы открыть её',
+  'Hold the bottom right tile to flag the bomb':
+    'Удерживайте нижнюю правую клетку, чтобы поставить флаг',
+  'Safe tiles open · bomb marked':'Безопасные клетки открыты · бомба отмечена',
+  'Tap a hidden tile to reveal it. The first reveal is safe. Open several tiles quickly; the effect never locks the board.':
+    'Нажмите закрытую клетку. Первое открытие безопасно. Открывайте клетки быстро: эффект не блокирует поле.',
+  'A number counts bombs in the eight tiles touching it, including diagonals. An empty tile has no adjacent bombs.':
+    'Число показывает количество бомб в восьми соседних клетках, включая диагонали. Рядом с пустой клеткой бомб нет.',
+  'Hold a hidden tile, right click on desktop, or use Flag mode. A flag marks your deduction; it does not open the tile.':
+    'Удерживайте закрытую клетку, нажмите правую кнопку мыши или включите режим флага. Флаг отмечает бомбу, но не открывает клетку.',
+  'Reveal every safe tile. You do not need to flag every bomb. If you hit a bomb, use an available revive or try again.':
+    'Откройте все безопасные клетки. Отмечать каждую бомбу не требуется. Если вы попали на бомбу, возродитесь или начните заново.',
+  'You begin at the bottom; your rival begins at the top. The board has your 40% zone, a shared 20% center, and the rival 40% zone.':
+    'Вы начинаете снизу, соперник — сверху. Поле состоит из вашей зоны 40%, общего центра 20% и зоны соперника 40%.',
+  'Reveal 75% of the safe tiles in your own zone to unlock the shared center. Reaching it first wins a tie.':
+    'Откройте 75% безопасных клеток своей зоны, чтобы попасть в общий центр. При ничьей побеждает тот, кто добрался до центра первым.',
+  'Reveal 75% of the safe tiles in the shared center to enter your rival’s zone. The timer and both scores stay visible.':
+    'Откройте 75% безопасных клеток общего центра, чтобы войти в зону соперника. Время и очки обоих игроков остаются на экране.',
+  'Opening a numbered tile gives its number in points. An empty tile gives 0.3. Flags give no points. The higher score wins when every safe tile is open.':
+    'Клетка с числом даёт столько же очков, пустая — 0,3. Флаги очков не дают. После открытия всех безопасных клеток побеждает игрок с большим счётом.',
+  'Your own revealed tiles determine the win bonus: under 60% earns normal RP, 60–89% earns ×3, and 90% or more earns ×9. Your rival’s openings do not count.':
+    'Бонус зависит от открытых вами клеток: до 60% — обычные очки, 60–89% — ×3, от 90% — ×9. Клетки соперника не учитываются.',
+  'A bomb stuns you and consumes an attempt. The rival keeps playing during the stun. The countdown starts both sides together.':
+    'Бомба оглушает вас и забирает попытку. Во время оглушения соперник продолжает игру. Отсчёт начинается для обоих одновременно.',
+  'The game saves your player code, chosen name, progress, currency, equipment, settings, missions and match history in local app storage so you can resume play.':
+    'Игра хранит код игрока, имя, прогресс, валюту, снаряжение, настройки, задания и историю матчей на устройстве, чтобы вы могли продолжить игру.',
+  'When the development server is configured, ranked results send your player code, chosen name, character, region, match result and rating data to the leaderboard service. Friend requests use player codes. Private rooms send player codes, names, selected characters and moves to the room server and other room players.':
+    'При подключении тестового сервера в таблицу лидеров отправляются код игрока, имя, персонаж, регион, результат матча и рейтинг. Заявки в друзья используют коды игроков. В частных комнатах сервер и другие игроки получают коды, имена, персонажей и ходы.',
+  'This information supports game progress, matching, room play, friend requests and leaderboards. A public leaderboard can show your chosen name, character, region and rank.':
+    'Эти данные нужны для прогресса, подбора матчей, комнат, заявок в друзья и таблиц лидеров. В публичной таблице могут отображаться имя, персонаж, регион и ранг.',
+  'You can change your player name and character in the game. Removing the app’s local data removes the local profile. Server-side deletion and account export are not yet available in this development build.':
+    'Имя и персонажа можно изменить в игре. Удаление локальных данных приложения удалит профиль с устройства. Удаление данных на сервере и экспорт аккаунта пока недоступны в этой тестовой версии.',
+  'Rewarded ads and Google sign-in are not connected in this build. The game does not grant an ad reward until an ad provider confirms completion. If those services are added, this notice must be updated before release.':
+    'Реклама с наградой и вход через Google в этой версии не подключены. Награда за рекламу выдаётся только после подтверждения просмотра провайдером. При подключении этих сервисов уведомление нужно обновить до выпуска игры.',
+  'This is an in-app development privacy notice. The game operator must add a contact address, hosting details, retention periods and a public policy URL before store release.':
+    'Это внутриигровое уведомление для тестовой версии. До выпуска игры оператор должен указать контакты, сведения о хостинге, сроки хранения данных и публичную ссылку на политику.',
 };

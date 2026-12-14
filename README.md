@@ -35,7 +35,7 @@ npx expo export --platform web
 
 ## Test promo code
 
-New local profiles start with 5,000 gold and 100 diamonds. In a development build,
+New local profiles start with 500 gold and 10 diamonds. In a development build,
 open Shop → Featured and scroll to the promo field for a one-time test reward.
 The code can be claimed once per locally saved profile. Existing saved balances are
 preserved. To enable this test code in a non-development APK, set

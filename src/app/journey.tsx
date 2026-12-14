@@ -5,7 +5,8 @@ import {router} from 'expo-router';
 import {LinearGradient} from 'expo-linear-gradient';
 import {Art, BottomNav, Hud, Label, Scene, SceneSize, Tap, at} from '../ui/Design';
 import {images, islandArt} from '../game/assets';
-import {canEnterIsland, canEnterStage, islands, currentJourneyIsland} from '../game/catalog';
+import {canEnterStage, islands, currentJourneyIsland} from '../game/catalog';
+import {islandCollectibleRewards} from '../game/islandRewards';
 import {useGame} from '../game/store';
 import {gameFonts} from '../ui/fonts';
 
@@ -61,6 +62,7 @@ export default function Journey(){
   const {state}=useGame(), completed=state.profile.completedStages,progress=state.profile.islandProgress;
   const [island,setIsland]=useState(currentJourneyIsland(progress));
   const art=islandArt[island],done=progress[island]??0;
+  const reward=islandCollectibleRewards[island];
   const wideIsland=Number(islands[island].art)>10;
   const [fade]=useState(()=>new Animated.Value(1));
   const [float]=useState(()=>new Animated.Value(0));
@@ -116,9 +118,9 @@ export default function Journey(){
       <Text style={{fontSize:29,color:'white'}}>›</Text></Tap>}
     <Animated.View pointerEvents="none" style={[at(s,34,208,368,23),{opacity:fade}]}>
       <Text style={{color:'white',fontWeight:'800',fontSize:12*s.sx,textAlign:'center'}}>
-        {canEnterIsland(completed,island,progress)?
-          `${done} completed · Stage ${Math.min(30,done+1)} ready · 30 stages`:
-          'LOCKED · Clear the previous island to unlock'}
+        {done>=30?'Island complete · Rewards in Collection':
+          `${done}/30 complete · Stage ${done+1} ready · ${reward?.bomb||reward?.flag?
+            'Board + collectibles':'Board'} reward`}
       </Text>
     </Animated.View>
     <Animated.View pointerEvents="box-none" style={[at(s,0,0,435,975),{opacity:fade,

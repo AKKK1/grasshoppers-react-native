@@ -82,8 +82,8 @@ export function canEnterCompetitiveZone(match:Match,y:number){
 
 export function createMatch(mode: GameMode, skin: CharacterId, island = 0, stage = 1,
   difficulty: ClassicDifficulty = 'medium', bonuses: Bonus[] = []): Match {
-  const cols = 13;
-  const rows = 25;
+  const cols = 15;
+  const rows = 27;
   const mines = mode !== 'journey' ? classicMines[difficulty] :
     Math.floor(cols * rows * (0.09 + ((stage - 1) / 29) * 0.13));
   return {

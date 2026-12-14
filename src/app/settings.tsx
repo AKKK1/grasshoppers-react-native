@@ -1,6 +1,6 @@
 import React, {useState} from 'react';
 import {Pressable, Switch, TextInput, View} from 'react-native';
-import {Text} from '../ui/language';
+import {Text,useGameLanguage} from '../ui/language';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Page, Panel, Pill, txt} from '../ui/Design';
 import {useGame} from '../game/store';
@@ -8,6 +8,7 @@ import {useGame} from '../game/store';
 export default function Settings(){
   const {fromMatch}=useLocalSearchParams<{fromMatch?:string}>();
   const {state,dispatch}=useGame(),p=state.profile;
+  const language=useGameLanguage();
   const [name,setName]=useState(p.displayName);
   const [languageOpen,setLanguageOpen]=useState(false);
   const level=(title:string,key:'musicVolume'|'effectsVolume'|'vfxLevel')=><View
@@ -91,7 +92,8 @@ export default function Settings(){
       </Text>
       <View style={{flexDirection:'row',alignItems:'center',gap:7,marginTop:8}}>
         <TextInput value={name} onChangeText={setName} maxLength={20}
-          accessibilityLabel="Player name" placeholder="Choose a name"
+          accessibilityLabel="Player name" placeholder={language==='ka'?'აირჩიე სახელი':
+            language==='ru'?'Выберите имя':'Choose a name'}
           placeholderTextColor="#89aabc" style={{flex:1,color:'white',fontSize:16,
             backgroundColor:'#0a3157',borderWidth:2,borderColor:'#7dcdda',
             borderRadius:12,paddingHorizontal:12,height:43}}/>

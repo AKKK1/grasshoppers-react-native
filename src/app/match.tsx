@@ -10,11 +10,11 @@ import {Art, Label, Scene, Tap, at} from '../ui/Design';
 import {images, islandArt, spriteFrames, tileArt} from '../game/assets';
 import {Cell, Match, clearedFraction, playerClearedPercent, safeRemaining, zoneProgress} from '../game/engine';
 import {rankedClearMultiplier} from '../game/rating';
-import {Bonus, CharacterId, islands} from '../game/catalog';
+import {Bonus, CharacterId, baseVictoryCoins, islands, rewardMultiplier} from '../game/catalog';
 import {useGame} from '../game/store';
 import {CharacterAvatar, characterJumpAtlases,characterPortraits} from '../ui/CharacterArt';
 import {selectedBombArt, selectedFlagArt} from '../game/equipment';
-import {showRewardedReviveAd} from '../game/rewardedAd';
+import {showDoubleCoinsAd,showRewardedReviveAd} from '../game/rewardedAd';
 import {gameFonts} from '../ui/fonts';
 import {configureAudio} from '../game/audio';
 import {whamFrames} from '../game/whamFrames';
@@ -404,6 +404,7 @@ export default function MatchScreen(){
   const [showSettings,setShowSettings]=useState(false);
   const [leaveLoss,setLeaveLoss]=useState(false);
   const [adNotice,setAdNotice]=useState('');
+  const [adLoading,setAdLoading]=useState(false);
   const [rankConnection,setRankConnection]=useState<'unknown'|'online'|'offline'>('unknown');
   useEffect(()=>{
     if(match?.mode!=='ranked'||match.ended||!rankApiConfigured)return;
@@ -797,7 +798,7 @@ export default function MatchScreen(){
         <Pressable onPress={async()=>{
           const rewarded=await showRewardedReviveAd();
           if(rewarded)dispatch({type:'adRevive'});
-          else setAdNotice('Rewarded ads are not configured yet.');
+          else setAdNotice('Ad unavailable or not completed.');
         }} style={{backgroundColor:'#ffca44',borderRadius:12,paddingHorizontal:18,
           paddingVertical:9,marginTop:10}}>
           <Text style={{color:'#4d301b',fontWeight:'900'}}>WATCH AD TO CONTINUE</Text>
@@ -820,12 +821,12 @@ export default function MatchScreen(){
         <View style={{flexDirection:'row',gap:9,marginTop:9}}>
           <Pressable onPress={()=>dispatch({type:'goldRevive'})}
             style={{backgroundColor:'#ffd13c',padding:10,borderRadius:12}}>
-            <Text style={{color:'#54300e',fontWeight:'900'}}>200 GOLD</Text>
+            <Text style={{color:'#54300e',fontWeight:'900'}}>100 GOLD</Text>
           </Pressable>
           <Pressable onPress={async()=>{
             const rewarded=await showRewardedReviveAd();
             if(rewarded)dispatch({type:'classicAdRevive'});
-            else setAdNotice('Rewarded ads are not configured yet.');
+            else setAdNotice('Ad unavailable or not completed.');
           }} style={{backgroundColor:'#239bc7',padding:10,borderRadius:12}}>
             <Text style={{color:'white',fontWeight:'900'}}>WATCH AD</Text>
           </Pressable>
@@ -870,35 +871,30 @@ export default function MatchScreen(){
           fontWeight:'900',marginBottom:6}}>
           YOUR BOARD CLEAR {match.boardClearedPct??0}% · ELO ×{match.ratingMultiplier??1}
         </Text>}
-        {match.mode==='classic'&&match.victory&&<View style={{flexDirection:'row',
+        {offlineRewards&&match.victory&&<View style={{flexDirection:'row',
           alignItems:'center',gap:8,marginBottom:6}}>
           <Image source={images.gh_figma_coin} resizeMode="contain" style={{width:38,height:38}}/>
           <Text style={{color:'#ffe49b',fontFamily:gameFonts.display,fontSize:22}}>
-            +{match.awardedCoins??Math.floor(50*([2,1.7,1.3,1][Math.min(3,match.bonuses.length)]))} GOLD
+            +{match.awardedCoins??Math.floor(baseVictoryCoins*rewardMultiplier(match.bonuses.length))} GOLD
           </Text>
         </View>}
         {offlineRewards&&<Text style={{color:'#bceeff',fontWeight:'900',fontSize:16,
           marginBottom:5}}>+{match.awardedXp??Math.floor((match.victory?120:40)*
           ([2,1.7,1.3,1][Math.min(3,match.bonuses.length)]))} XP</Text>}
         <Text style={{color:'#bceeff',fontWeight:'800',textAlign:'center',marginBottom:8}}>{state.message}</Text>
-        {match.mode==='classic'&&match.victory&&!match.coinsDoubled&&<Pressable
+        {offlineRewards&&match.victory&&!match.coinsDoubled&&<Pressable
           onPress={async()=>{
-            const rewarded=await showRewardedReviveAd();
-            if(rewarded)dispatch({type:'doubleClassicCoins'});
-            else setAdNotice('Rewarded ads are not configured yet.');
+            if(adLoading)return;
+            setAdLoading(true);
+            setAdNotice('Loading reward ad…');
+            const rewarded=await showDoubleCoinsAd();
+            setAdLoading(false);
+            if(rewarded){setAdNotice('');dispatch({type:'doubleOfflineCoins'});}
+            else setAdNotice('Ad unavailable or not completed.');
           }} style={{backgroundColor:'#1a91bd',borderRadius:13,
             paddingHorizontal:18,paddingVertical:10,marginBottom:8}}>
           <Text style={{color:'white',fontFamily:gameFonts.bold,fontSize:14}}>
-            DOUBLE COINS · WATCH AD</Text>
-        </Pressable>}
-        {offlineRewards&&!match.xpDoubled&&<Pressable onPress={async()=>{
-          const rewarded=await showRewardedReviveAd();
-          if(rewarded)dispatch({type:'doubleOfflineXp'});
-          else setAdNotice('Rewarded ads are not configured yet.');
-        }} style={{backgroundColor:'#176a9c',borderRadius:13,paddingHorizontal:18,
-          paddingVertical:9,marginBottom:8}}>
-          <Text style={{color:'white',fontFamily:gameFonts.bold,fontSize:14}}>
-            DOUBLE XP · WATCH AD</Text>
+            {adLoading?'LOADING AD…':'DOUBLE COINS · WATCH AD'}</Text>
         </Pressable>}
         {offlineRewards&&!!adNotice&&<Text style={{color:'#ffe4ad',fontSize:11,
           marginBottom:5}}>{adNotice}</Text>}

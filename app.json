@@ -11,6 +11,7 @@
       "supportsTablet": true
     },
     "android": {
+      "package": "website.ubani.grasshoppers",
       "adaptiveIcon": {
         "backgroundColor": "#0A3F72",
         "foregroundImage": "./assets/game/app_icon_foreground_v1.png"
@@ -23,7 +24,13 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      "expo-audio"
+      "expo-audio",
+      [
+        "react-native-google-mobile-ads",
+        {
+          "androidAppId": "ca-app-pub-5626285615633904~8341243497"
+        }
+      ]
     ]
   }
 }

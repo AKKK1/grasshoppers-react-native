@@ -73,6 +73,8 @@ const georgian:Record<string,string>={
   'Keep the tile outline when hidden':'დამალვისას უჯრის კონტური დარჩება',
   'Hide the opponent on the board':'დამალე მოწინააღმდეგე დაფაზე',
   'Choose a name':'აირჩიე სახელი',
+  'Privacy notice · 12 December 2026':'კონფიდენციალურობის შეტყობინება · 2026 წლის 12 დეკემბერი',
+  '+ Boards':'+ დაფები',
   'Sign-in needs the Google OAuth client and account service.':
     'შესასვლელად საჭიროა Google OAuth და ანგარიშის სერვისი.',
   'Read how local progress and online leaderboard data are handled.':
@@ -178,7 +180,7 @@ const georgian:Record<string,string>={
   'Cloud Monastery':'ღრუბლების მონასტერი',
   'Share profile':'პროფილის გაზიარება','MATCH SETTINGS':'მატჩის პარამეტრები',
   'SKIP FOR NOW':'ახლა გამოტოვება','Try a 3 × 3 board':'სცადე 3 × 3 დაფა',
-  'THEME':'თემა','200 GOLD':'200 ოქრო','attempts left':'ცდა დარჩა',
+  'THEME':'თემა','100 GOLD':'100 ოქრო','attempts left':'ცდა დარჩა',
   '· CLEAR':'· გახსნილია','· ONLINE FRIEND':'· ონლაინ მეგობარი',
   '· Rivals':'· მეტოქეები','· SHARED':'· საერთო','· Saved locally':'· ლოკალურად შენახული',
   '· refreshes every 15 seconds':'· ახლდება ყოველ 15 წამში',
@@ -374,7 +376,35 @@ export function translate(value:string,language:'ka'|'ru'='ka'):string{
   const trimmed=value.trim();
   const translated=(language==='ka'?georgian:russian)[trimmed];
   if(translated)return value.replace(trimmed,translated);
-  if(language==='ru')return value;
+  if(language==='ru'){
+    let profile=trimmed.match(/^Local profile · (.*)$/);
+    if(profile)return `Локальный профиль · ${profile[1]}`;
+    profile=trimmed.match(/^(\d+) free changes left · (\d+) Name Change Cards$/);
+    if(profile)return `Бесплатных смен: ${profile[1]} · карт смены имени: ${profile[2]}`;
+    let match=trimmed.match(/^Promo claimed: \+([\d,]+) gold · \+([\d,]+) diamonds$/);
+    if(match)return `Промонаграда: +${match[1]} золота · +${match[2]} алмазов`;
+    match=trimmed.match(/^Need ([\d,]+) more (gold|diamonds)$/);
+    if(match)return `Нужно ещё ${match[1]} ${match[2]==='gold'?'золота':'алмазов'}`;
+    match=trimmed.match(/^Daily reward: \+([\d,]+) gold$/);
+    if(match)return `Ежедневная награда: +${match[1]} золота`;
+    match=trimmed.match(/^Mission complete: \+([\d,]+) (diamonds|gold)$/);
+    if(match)return `Задание выполнено: +${match[1]} ${match[2]==='gold'?'золота':'алмазов'}`;
+    match=trimmed.match(/^Victory! \+([\d,]+) gold · \+([\d,]+) XP/);
+    if(match)return trimmed.replace(/^Victory! \+([\d,]+) gold · \+([\d,]+) XP/,
+      `Победа! +${match[1]} золота · +${match[2]} опыта`);
+    match=trimmed.match(/^Defeat \+([\d,]+) gold · \+([\d,]+) XP/);
+    if(match)return trimmed.replace(/^Defeat \+([\d,]+) gold · \+([\d,]+) XP/,
+      `Поражение · +${match[1]} золота · +${match[2]} опыта`);
+    match=trimmed.match(/^THEME (\d+)$/);
+    if(match)return `ТЕМА ${match[1]}`;
+    match=trimmed.match(/^BUY · ([\d,]+)$/);
+    if(match)return `КУПИТЬ · ${match[1]}`;
+    return value;
+  }
+  let profile=trimmed.match(/^Local profile · (.*)$/);
+  if(profile)return `ლოკალური პროფილი · ${profile[1]}`;
+  profile=trimmed.match(/^(\d+) free changes left · (\d+) Name Change Cards$/);
+  if(profile)return `უფასო ცვლილება დარჩა: ${profile[1]} · სახელის შეცვლის ბარათი: ${profile[2]}`;
   let match=trimmed.match(/^Promo claimed: \+([\d,]+) gold · \+([\d,]+) diamonds$/);
   if(match)return `პრომო ჯილდო: +${match[1]} ოქრო · +${match[2]} ბრილიანტი`;
   match=trimmed.match(/^Need ([\d,]+) more (gold|diamonds)$/);

@@ -1,4 +1,4 @@
-import React, {useState} from 'react';
+import React, {useEffect,useState} from 'react';
 import {Image, Linking, Pressable, TextInput, View} from 'react-native';
 import {Text} from '../ui/language';
 import {router,useLocalSearchParams} from 'expo-router';
@@ -12,6 +12,7 @@ import {gameFonts} from '../ui/fonts';
 import {StoreOffer,useStoreContent} from '../game/storefront';
 import {CharacterAvatar} from '../ui/CharacterArt';
 import {testPromosEnabled} from '../game/promos';
+import {showRewardedDailyGemsAd} from '../game/rewardedAd';
 
 type Tab='Featured'|'Characters'|'Boards'|'Bombs'|'Flags'|'Gold'|'Passes';
 const tabs:Tab[]=['Featured','Characters','Boards','Bombs','Flags','Gold','Passes'];
@@ -34,6 +35,14 @@ export default function Shop(){
   const {state,dispatch}=useGame(),p=state.profile;
   const [tab,setTab]=useState<Tab>(tabs.includes(requestedTab as Tab)?requestedTab as Tab:'Featured');
   const [page,setPage]=useState(0),[shopMessage,setShopMessage]=useState('');
+  const [now,setNow]=useState(Date.now()),[adLoading,setAdLoading]=useState(false);
+  useEffect(()=>{
+    const timer=setInterval(()=>setNow(Date.now()),30000);
+    return ()=>clearInterval(timer);
+  },[]);
+  const gemCooldown=Math.max(0,(p.lastDailyGemsAt??0)+6*60*60*1000-now);
+  const gemMinutes=Math.ceil(gemCooldown/60000);
+  const gemTime=`${Math.floor(gemMinutes/60)}:${String(gemMinutes%60).padStart(2,'0')}`;
   const [promoCode,setPromoCode]=useState('');
   const content=useStoreContent();
   const offer=(id:string)=>content.offers.find(item=>item.id===id);
@@ -213,6 +222,26 @@ export default function Shop(){
         <Text style={{fontWeight:'900',color:'#4c301d',fontSize:17}}>✦ Daily bonus</Text>
         <Text style={{color:'#6d5a45',marginTop:3}}>Claim your free reward</Text>
       </Pressable>
+      <View style={{height:1,backgroundColor:'#cfb98b',marginVertical:12}}/>
+      <View style={{flexDirection:'row',alignItems:'center',gap:10}}>
+        <Image source={images.gh_figma_diamond_v2} resizeMode="contain"
+          style={{width:50,height:50}}/>
+        <View style={{flex:1}}>
+          <Text style={{fontFamily:gameFonts.bold,fontSize:16,color:'#4c3268'}}>
+            20 Diamonds</Text>
+          <Text style={{color:'#6d5a45',fontSize:12}}>Rewarded video · every 6 hours</Text>
+        </View>
+      </View>
+      <Pill title={adLoading?'LOADING AD…':gemCooldown>0?`READY IN ${gemTime}`:
+        'WATCH AD · +20 DIAMONDS'} kind="violet" onPress={async()=>{
+          if(adLoading||gemCooldown>0)return;
+          setAdLoading(true);
+          setShopMessage('Loading reward ad…');
+          const earned=await showRewardedDailyGemsAd();
+          setAdLoading(false);
+          if(earned){dispatch({type:'claimDailyAdGems'});setNow(Date.now());setShopMessage('');}
+          else setShopMessage('Ad unavailable or not completed.');
+        }} style={{height:42,marginTop:9,opacity:gemCooldown>0?.65:1}}/>
     </PremiumPanel>
     {testPromosEnabled&&tab==='Featured'&&<PremiumPanel tone="navy">
       <Text style={{fontFamily:gameFonts.display,fontSize:21,color:'#fff0b4'}}>

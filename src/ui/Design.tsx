@@ -123,14 +123,15 @@ function NavButton({s,name,route,icon,active}:{s:SceneSize;name:string;route:str
       {active&&<LinearGradient colors={['#fff3a0','#ffd326','#eea512']}
         style={{position:'absolute',width:'100%',height:'100%'}}/>}
       <Image source={images[icon]} resizeMode="contain"
-        style={{width:53*s.sx,height:49*s.sy}} />
-      <Text style={{fontWeight:'900',fontFamily:gameFonts.bold,fontSize:11*s.sx,
-        color:'#2d2343'}}>{name}</Text>
+        style={{position:'absolute',top:2*s.sy,width:53*s.sx,height:47*s.sy}} />
+      <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={.82}
+        style={{position:'absolute',bottom:2*s.sy,fontWeight:'900',fontFamily:gameFonts.bold,fontSize:12*s.sx,
+          color:'#2d2343'}}>{name}</Text>
     </Pressable>
   </Animated.View>;
 }
 export function BottomNav({s,active='Play'}:{s:SceneSize;active?:string}) {
-  return <View style={[at(s,9,897,417,76),{backgroundColor:'#062344',borderColor:'#ffdc7b',borderWidth:3,
+  return <View style={[at(s,9,891,417,76),{backgroundColor:'#062344',borderColor:'#ffdc7b',borderWidth:3,
     borderRadius:25,padding:3,shadowColor:'#071b3c',shadowOpacity:.4,shadowRadius:10,elevation:10}]}>
     <LinearGradient colors={['#fffdf1','#f8e9ca','#e5ca99']} style={{flex:1,borderRadius:19,flexDirection:'row',overflow:'hidden'}}>
       {nav.map(([name,route,icon])=><NavButton key={name} s={s} name={name}

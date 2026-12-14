@@ -1,4 +1,4 @@
-import React from 'react';
+import React, {useEffect, useState} from 'react';
 import {Image, View} from 'react-native';
 import {Text} from '../ui/language';
 import {router} from 'expo-router';
@@ -9,13 +9,20 @@ import {useGame} from '../game/store';
 
 export default function Missions(){
   const {state,dispatch}=useGame(),p=state.profile;
+  const [date,setDate]=useState(localDate());
+  useEffect(()=>{
+    const timer=setInterval(()=>setDate(current=>{
+      const next=localDate();return current===next?current:next;
+    }),30_000);
+    return()=>clearInterval(timer);
+  },[]);
   return <Page title="Missions" active="Play">
     <Panel><Text style={txt(19,'#fff0b8')}>Your next adventure</Text>
       <Text style={{color:'#d3f2f7',marginTop:6}}>Seven missions today · one 10-diamond challenge.</Text>
     </Panel>
-    {dailyMissions().map(m=>{
+    {dailyMissions(date).map(m=>{
       const value=Math.min(m.target,missionProgress(p,m.id));
-      const done=value>=m.target,claimed=p.claimedMissions.includes(`${localDate()}:${m.id}`);
+      const done=value>=m.target,claimed=p.claimedMissions.includes(`${date}:${m.id}`);
       return <Panel key={m.id} style={{borderColor:done?'#ffe387':'#91e7eb'}}>
         <View style={{flexDirection:'row',alignItems:'center',gap:8}}>
           <Image source={m.metric==='rankedWins'?
