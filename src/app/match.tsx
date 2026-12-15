@@ -14,7 +14,7 @@ import {Bonus, CharacterId, baseVictoryCoins, islands, rewardMultiplier} from '.
 import {useGame} from '../game/store';
 import {CharacterAvatar, characterJumpAtlases,characterPortraits} from '../ui/CharacterArt';
 import {selectedBombArt, selectedFlagArt} from '../game/equipment';
-import {showDoubleCoinsAd,showRewardedReviveAd} from '../game/rewardedAd';
+import {getRewardedAdError,showDoubleCoinsAd,showRewardedReviveAd} from '../game/rewardedAd';
 import {gameFonts} from '../ui/fonts';
 import {configureAudio} from '../game/audio';
 import {whamFrames} from '../game/whamFrames';
@@ -375,14 +375,15 @@ function RivalMarker({match,tile}:{match:Match;tile:number}){
 export default function MatchScreen(){
   const {state,dispatch}=useGame(),match=state.match;
   const [countdown,setCountdown]=useState(()=>match&&['ranked','event'].includes(match.mode)?2:-1);
-  const [exitFade]=useState(()=>new Animated.Value(0));
   const leaving=useRef(false);
   const leaveTo=useCallback((route:string)=>{
     if(leaving.current)return;
     leaving.current=true;
-    Animated.timing(exitFade,{toValue:1,duration:220,easing:Easing.inOut(Easing.quad),
-      useNativeDriver:true}).start(()=>{dispatch({type:'exit'});router.replace(route as any)});
-  },[dispatch,exitFade]);
+    // Keep the finished board mounted through the native full-screen fade.
+    // Clearing it first briefly showed the loading board and a cyan flash.
+    router.replace(route as any);
+    setTimeout(()=>dispatch({type:'exit'}),450);
+  },[dispatch]);
   const countdownMatchId=match?.id;
   const countdownMode=match?.mode;
   useEffect(()=>{
@@ -422,8 +423,10 @@ export default function MatchScreen(){
   const flagSfx=useAudioPlayer(require('../../assets/audio/Flagbm.wav'));
   const winSfx=useAudioPlayer(require('../../assets/audio/winA.wav'));
   const bombSfx=useAudioPlayer(require('../../assets/audio/bombA.wav'));
-  const matchMusic=useAudioPlayer(require('../../assets/audio/match-theme.mp3'));
-  const alternateMusic=useAudioPlayer(require('../../assets/audio/fulltheme.mp3'));
+  // Both source theme slots currently contain the same recording. Use the
+  // version without its eight-second opening so the cue cannot repeat on loop.
+  const matchMusic=useAudioPlayer(require('../../assets/audio/match-theme-loop.mp3'));
+  const alternateMusic=useAudioPlayer(require('../../assets/audio/match-theme-loop.mp3'));
   const startSfx=useAudioPlayer(require('../../assets/audio/Match-start.mp3'));
   const [introFinishedFor,setIntroFinishedFor]=useState<Match['id']|null>(null);
   const audioMatchId=match?.id;
@@ -453,7 +456,7 @@ export default function MatchScreen(){
   },[activeAudioMatch,audioMatchId,introResolved,effectsEnabled,startSfx,
     state.profile.musicVolume]));
 
-  // ლუპი იწყება დასრულების სიგნალის შემდეგ, არა ფიქსირებული ტაიმერით.
+  // ლუპი იწყება სტარტის რვაწამიანი მონაკვეთის შემდეგ.
   // გამორთული Sound effects-ის შემთხვევაში სტარტის ხმას გამოვტოვებთ.
   const playMatchMusic=activeAudioMatch&&state.profile.musicEnabled&&
     (introResolved||!effectsEnabled);
@@ -632,7 +635,7 @@ export default function MatchScreen(){
           <CharacterAvatar id={buddySkin} size={Math.min(46*s.sx,39*s.sy)}/>
         </Animated.View>
       </View>}
-      {competitive&&<Label s={s} text={`BOT · ${match.botName??'Rival'}`}
+      {competitive&&<Label s={s} text={match.botName??'Rival'}
         x={283} y={34} w={96} h={13} size={9} color="#fff0c3"/>
       }
       <Tap s={s} x={382} y={4} w={45} h={44} onPress={()=>{
@@ -671,7 +674,7 @@ export default function MatchScreen(){
           borderColor:'#ffbe8c',backgroundColor:'#5b2029ed',alignItems:'center',
           justifyContent:'center'}]}>
         <Text style={{color:'#fff0d6',fontSize:10*s.sx,fontWeight:'900'}}>
-          CONNECTION LOST · BOT MATCH CONTINUES · RP SYNC PENDING</Text>
+          CONNECTION LOST · MATCH CONTINUES · RP SYNC PENDING</Text>
       </View>}
       {/* The fixed viewport clips only the zoomed board. The frame sits outside it. */}
       <View onTouchStart={event=>{
@@ -798,7 +801,7 @@ export default function MatchScreen(){
         <Pressable onPress={async()=>{
           const rewarded=await showRewardedReviveAd();
           if(rewarded)dispatch({type:'adRevive'});
-          else setAdNotice('Ad unavailable or not completed.');
+          else setAdNotice(getRewardedAdError());
         }} style={{backgroundColor:'#ffca44',borderRadius:12,paddingHorizontal:18,
           paddingVertical:9,marginTop:10}}>
           <Text style={{color:'#4d301b',fontWeight:'900'}}>WATCH AD TO CONTINUE</Text>
@@ -826,7 +829,7 @@ export default function MatchScreen(){
           <Pressable onPress={async()=>{
             const rewarded=await showRewardedReviveAd();
             if(rewarded)dispatch({type:'classicAdRevive'});
-            else setAdNotice('Ad unavailable or not completed.');
+            else setAdNotice(getRewardedAdError());
           }} style={{backgroundColor:'#239bc7',padding:10,borderRadius:12}}>
             <Text style={{color:'white',fontWeight:'900'}}>WATCH AD</Text>
           </Pressable>
@@ -890,7 +893,7 @@ export default function MatchScreen(){
             const rewarded=await showDoubleCoinsAd();
             setAdLoading(false);
             if(rewarded){setAdNotice('');dispatch({type:'doubleOfflineCoins'});}
-            else setAdNotice('Ad unavailable or not completed.');
+            else setAdNotice(getRewardedAdError());
           }} style={{backgroundColor:'#1a91bd',borderRadius:13,
             paddingHorizontal:18,paddingVertical:10,marginBottom:8}}>
           <Text style={{color:'white',fontFamily:gameFonts.bold,fontSize:14}}>
@@ -1005,8 +1008,6 @@ export default function MatchScreen(){
           </Pressable>
         </View>
       </View>}
-      <Animated.View pointerEvents="none" style={[at(s,0,0,435,975),{
-        backgroundColor:'#38b5d8',opacity:exitFade}]}/>
     </>;
   }}</Scene>;
 }

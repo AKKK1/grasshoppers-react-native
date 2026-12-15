@@ -113,8 +113,8 @@ const georgian:Record<string,string>={
     'ნახე რეკლამა და მიიღე გაგრძელების ერთი ცდა.',
   'Your rival keeps clearing tiles while you recover.':
     'სანამ ძალას იკრებ, მოწინააღმდეგე უჯრებს ხსნის.',
-  'CONNECTION LOST · BOT MATCH CONTINUES · RP SYNC PENDING':
-    'კავშირი გაწყდა · ბოტთან მატჩი გრძელდება · ქულები სინქრონიზდება',
+  'CONNECTION LOST · MATCH CONTINUES · RP SYNC PENDING':
+    'კავშირი გაწყდა · მატჩი გრძელდება · ქულები სინქრონიზდება',
   'CLEAR 75% OF YOUR ZONE':'გახსენი შენი ზონის 75%',
   'PLACE FLAG ON BOMB':'მონიშნე ბომბი დროშით',
   'One board · three zones':'ერთი დაფა · სამი ზონა',
@@ -293,7 +293,7 @@ const georgian:Record<string,string>={
   'Power up your collection and unlock island boards.':
     'გაამდიდრე კოლექცია და გახსენი კუნძულების დაფები.',
   'Premium track':'პრემიუმ ჯილდოები',
-  'Preparing practice match':'სავარჯიშო მატჩი მზადდება',
+  'Finding opponent':'მეტოქეს ვეძებთ',
   'Preparing the arena…':'არენა მზადდება…',
   'RANKED LOSS':'რეიტინგული მარცხი','RANKED WIN':'რეიტინგული მოგება',
   'RIVAL 40%':'მეტოქე 40%','RIVAL ZONE LOCKED':'მეტოქის ზონა ჩაკეტილია',

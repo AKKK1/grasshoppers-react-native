@@ -12,6 +12,7 @@
     },
     "android": {
       "package": "website.ubani.grasshoppers",
+      "googleServicesFile": "./google-services.json",
       "adaptiveIcon": {
         "backgroundColor": "#0A3F72",
         "foregroundImage": "./assets/game/app_icon_foreground_v1.png"
@@ -25,6 +26,7 @@
       "expo-router",
       "expo-font",
       "expo-audio",
+      "@react-native-google-signin/google-signin",
       [
         "react-native-google-mobile-ads",
         {

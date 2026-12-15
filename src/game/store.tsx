@@ -1,5 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, {createContext, useContext, useEffect, useMemo, useReducer, useRef} from 'react';
+import React, {createContext, useContext, useEffect, useMemo, useReducer, useRef, useState} from 'react';
 import {Bonus, CharacterId, ClassicDifficulty, GameMode, PropId, baseVictoryCoins, bombProps, flagProps, characters, islands, rewardMultiplier} from './catalog';
 import {Match, createMatch, reveal, toggleFlag, activatePower, advanceBot,completeIfCleared,cellScore,
   playerClearedPercent} from './engine';
@@ -11,6 +11,8 @@ import {currentIslandIndex,islandOrderVersion,oldIslandIndex} from './islandOrde
 import {findPromoCode,testPromosEnabled} from './promos';
 import {islandCollectibleRewards} from './islandRewards';
 import {GameLanguage,LanguageContext} from '../ui/language';
+import {auth,writeCloudProfile} from './firebaseAccount';
+import {onAuthStateChanged} from 'firebase/auth';
 
 export type Profile = {
   playerCode:string; displayName:string; nameChangesUsed:number;nameCards:number;
@@ -74,6 +76,7 @@ const initialProfile:Profile = {
 const initialState:State={ready:false,profile:initialProfile,match:null,message:null};
 type Action =
   | {type:'boot';profile:Profile;match:Match|null}
+  | {type:'restoreCloud';profile:Profile}
   | {type:'start';mode:GameMode;island:number;stage:number;difficulty:ClassicDifficulty;bonuses:Bonus[]}
   | {type:'reveal';x:number;y:number}
   | {type:'flag';x:number;y:number}
@@ -177,7 +180,7 @@ function settle(state:State,match:Match):State {
       name:p.displayName,skin:p.selectedSkin,
       region:p.region}]:p.pendingRankedResults,
     rankedHistory:isRanked?[{won:match.victory,delta:ratingDelta,rating:nextRating,matchId:match.id,
-      opponent:match.botName??'Practice rival'},...p.rankedHistory].slice(0,10):p.rankedHistory,
+      opponent:match.botName??'Rival'},...p.rankedHistory].slice(0,10):p.rankedHistory,
     rankedWins:p.rankedWins+(match.mode==='ranked'&&match.victory?1:0),
     rankedLosses:p.rankedLosses+(match.mode==='ranked'&&!match.victory?1:0),
     fastestWin:match.victory?Math.min(p.fastestWin??Infinity,match.time):p.fastestWin};
@@ -198,6 +201,7 @@ function reducer(state:State,action:Action):State {
   const p=state.profile;
   switch(action.type) {
     case 'boot': return {...state,ready:true,profile:action.profile,match:action.match};
+    case 'restoreCloud': return {...state,profile:{...initialProfile,...action.profile},match:null,message:null};
     case 'start': return state.match&&!state.match.ended?state:
       {...state,match:createMatch(action.mode,p.selectedSkin,action.island,
       action.stage,action.difficulty,action.mode==='ranked'?[]:action.bonuses),message:null};
@@ -417,11 +421,33 @@ function reducer(state:State,action:Action):State {
   }
 }
 
-const GameContext=createContext<{state:State;dispatch:React.Dispatch<Action>}|null>(null);
+const GameContext=createContext<{state:State;dispatch:React.Dispatch<Action>;
+  cloudUid:string|null;connectCloud:(uid:string)=>Promise<void>;
+  disconnectCloud:()=>Promise<void>}|null>(null);
 const KEY='grasshoppers-rn-v1';
+const CLOUD_KEY='grasshoppers-cloud-uid-v1';
 export function GameProvider({children}:{children:React.ReactNode}) {
   const [state,dispatch]=useReducer(reducer,initialState);
   const syncing=useRef(false);
+  const [cloudUid,setCloudUid]=useState<string|null>(null);
+  const [authUid,setAuthUid]=useState<string|null>(null);
+  useEffect(()=>onAuthStateChanged(auth,user=>{
+    setAuthUid(user?.uid??null);
+    if(!user)setCloudUid(null);
+  }),[]);
+  useEffect(()=>{if(!authUid)return;
+    void AsyncStorage.getItem(CLOUD_KEY).then(saved=>{
+      if(saved===authUid)setCloudUid(authUid);
+    });
+  },[authUid]);
+  const connectCloud=async(uid:string)=>{
+    await AsyncStorage.setItem(CLOUD_KEY,uid);
+    setCloudUid(uid);
+  };
+  const disconnectCloud=async()=>{
+    setCloudUid(null);
+    await AsyncStorage.removeItem(CLOUD_KEY);
+  };
   useEffect(()=>{(async()=>{
     try {const raw=await AsyncStorage.getItem(KEY);const saved=raw?JSON.parse(raw):null;
       const legacyOrder=Boolean(saved?.profile)&&
@@ -509,6 +535,14 @@ export function GameProvider({children}:{children:React.ReactNode}) {
   useEffect(()=>{if(state.ready) AsyncStorage.setItem(KEY,JSON.stringify({profile:state.profile,match:state.match}));},
     [state.ready,state.profile,state.match]);
   useEffect(()=>{
+    if(!state.ready||!cloudUid||authUid!==cloudUid)return;
+    const timer=setTimeout(()=>{
+      void writeCloudProfile(cloudUid,state.profile).catch(error=>
+        console.warn('Cloud backup failed:',error));
+    },1200);
+    return()=>clearTimeout(timer);
+  },[state.ready,state.profile,cloudUid,authUid]);
+  useEffect(()=>{
     if(!state.ready||!rankApiConfigured||!state.profile.pendingRankedResults.length)return;
     const sync=async()=>{
       if(syncing.current)return;
@@ -525,7 +559,7 @@ export function GameProvider({children}:{children:React.ReactNode}) {
   useEffect(()=>{if(!matchId||matchEnded) return;
     const timer=setInterval(()=>dispatch({type:'tick'}),1000);return()=>clearInterval(timer);},
     [matchId,matchEnded]);
-  const value=useMemo(()=>({state,dispatch}),[state]);
+  const value=useMemo(()=>({state,dispatch,cloudUid,connectCloud,disconnectCloud}),[state,cloudUid]);
   return <GameContext.Provider value={value}>
     <LanguageContext.Provider value={state.profile.language}>{children}</LanguageContext.Provider>
   </GameContext.Provider>;

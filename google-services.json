@@ -1,0 +1,47 @@
+{
+  "project_info": {
+    "project_number": "76135591616",
+    "project_id": "grasshoppers-vs-mines",
+    "storage_bucket": "grasshoppers-vs-mines.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:76135591616:android:04e1586ea8f44de253c725",
+        "android_client_info": {
+          "package_name": "website.ubani.grasshoppers"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "76135591616-ld0gmscntam34b7fhbmb25faqutq4nra.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "website.ubani.grasshoppers",
+            "certificate_hash": "5e8f16062ea3cd2c4a0d547876baa6f38cabf625"
+          }
+        },
+        {
+          "client_id": "76135591616-74ti1uht6gab7qb6l03ch85litbt2tst.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAzAe1cxCNrmhjbZJq4w8gKDeD7Ig4My0Q"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "76135591616-74ti1uht6gab7qb6l03ch85litbt2tst.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

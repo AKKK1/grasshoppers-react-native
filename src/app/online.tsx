@@ -74,7 +74,7 @@ export default function Online(){
   },[isCompetitive,spin]);
   if(isCompetitive){
     const art=islandArt[state.profile.selectedBoard];
-    return <Page title={isDuo?'Finding 2v2 players':'Preparing practice match'} active="Play">
+    return <Page title={isDuo?'Finding 2v2 players':'Finding opponent'} active="Play">
       <Panel style={{alignItems:'center',paddingVertical:22}}>
         <View style={{width:132,height:132,alignItems:'center',justifyContent:'center'}}>
           <Animated.View style={{position:'absolute',width:119,height:119,borderRadius:60,

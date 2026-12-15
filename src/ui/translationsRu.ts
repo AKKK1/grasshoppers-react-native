@@ -102,8 +102,8 @@ export const russian:Record<string,string>={
   'Beat 10 bot rivals. One entry costs 2,000 gold.':
     'Победите 10 ботов. Участие стоит 2 000 золота.',
   'CLEAR 75% OF YOUR ZONE':'ОТКРОЙТЕ 75% СВОЕЙ ЗОНЫ',
-  'CONNECTION LOST · BOT MATCH CONTINUES · RP SYNC PENDING':
-    'СВЯЗЬ ПОТЕРЯНА · ИГРА С БОТОМ ИДЁТ · ОЧКИ СИНХРОНИЗИРУЮТСЯ',
+  'CONNECTION LOST · MATCH CONTINUES · RP SYNC PENDING':
+    'СВЯЗЬ ПОТЕРЯНА · МАТЧ ПРОДОЛЖАЕТСЯ · ОЧКИ СИНХРОНИЗИРУЮТСЯ',
   'Change avatar':'Сменить аватар','Choose a mode':'Выберите режим',
   'Classic · Ranked · 2v2':'Классика · Рейтинг · 2v2',
   'Connecting players…':'Подключаем игроков…',

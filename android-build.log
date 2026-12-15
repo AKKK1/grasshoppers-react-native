@@ -1,0 +1,2137 @@
+Initialized native services in: C:\Users\akaki\.gradle\native
+Initialized jansi services in: C:\Users\akaki\.gradle\native
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.4.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Starting process 'Gradle build daemon'. Working directory: C:\Users\akaki\.gradle\daemon\9.4.1 Command: C:\Program Files\Android\Android Studio\jbr\bin\java.exe --add-opens=java.base/java.lang=ALL-UNNAMED --add-opens=java.base/java.lang.invoke=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.api=ALL-UNNAMED --add-exports=jdk.compiler/com.sun.tools.javac.util=ALL-UNNAMED --add-opens=java.base/java.util=ALL-UNNAMED --add-opens=java.prefs/java.util.prefs=ALL-UNNAMED --add-opens=java.base/java.nio.charset=ALL-UNNAMED --add-opens=java.base/java.net=ALL-UNNAMED --add-opens=java.base/java.util.concurrent=ALL-UNNAMED --add-opens=java.base/java.util.concurrent.atomic=ALL-UNNAMED --add-opens=java.xml/javax.xml.namespace=ALL-UNNAMED --add-opens=java.base/java.time=ALL-UNNAMED --enable-native-access=ALL-UNNAMED -XX:MaxMetaspaceSize=512m -Xmx2048m -Dfile.encoding=UTF-8 -Duser.country=GB -Duser.language=en -Duser.variant -cp C:\Users\akaki\.gradle\wrapper\dists\gradle-9.4.1-bin\arn2x92ynaizyzdaamcbpbhtj\gradle-9.4.1\lib\gradle-daemon-main-9.4.1.jar -javaagent:C:\Users\akaki\.gradle\wrapper\dists\gradle-9.4.1-bin\arn2x92ynaizyzdaamcbpbhtj\gradle-9.4.1\lib\agents\gradle-instrumentation-agent-9.4.1.jar org.gradle.launcher.daemon.bootstrap.GradleDaemon 9.4.1
+Successfully started process 'Gradle build daemon'
+An attempt to start the daemon took 1.57 secs.
+The client will now receive all logging from the daemon (pid: 9824). The daemon log file: C:\Users\akaki\.gradle\daemon\9.4.1\daemon-9824.out.log
+Daemon will be stopped at the end of the build 
+Using 4 worker leases.
+Operational build model parameters: {cachingModelBuilding=false, configurationCache=false, configurationCacheDisabledReason=null, configurationCacheParallelLoad=false, configurationCacheParallelStore=false, configureOnDemand=false, invalidateCoupledProjects=false, isolatedProjects=false, modelAsProjectDependency=false, modelBuilding=false, parallelModelBuilding=false, parallelProjectConfiguration=false, parallelProjectExecution=true, resilientModelBuilding=false}
+Received JVM installation metadata from 'C:\Program Files\Android\Android Studio\jbr': {JAVA_HOME=C:\Program Files\Android\Android Studio\jbr, JAVA_VERSION=25.0.4, JAVA_VENDOR=JetBrains s.r.o., RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=25.0.4+-16339643-b508.27, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=25.0.4+-16339643-b508.27, VM_VENDOR=JetBrains s.r.o., OS_ARCH=amd64}
+Watching the file system is configured to be enabled if available
+Now considering [C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android] as hierarchies to watch
+File system watching is active
+Starting Build
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] })
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('expo-modules-autolinking/package.json', { paths: [require.resolve('expo/package.json')] })
+Successfully started process 'command 'node''
+Now considering [C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native\gradle-plugin, C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android] as hierarchies to watch
+Resolved plugin [id: 'org.gradle.toolchains.foojay-resolver-convention', version: '1.0.0']
+Now considering [C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-autolinking\android\expo-gradle-plugin, C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native\gradle-plugin, C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android] as hierarchies to watch
+
+> Configure project :gradle-plugin
+Evaluating project ':gradle-plugin' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native\gradle-plugin\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.2.0', apply: false]
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+
+> Configure project :gradle-plugin:react-native-gradle-plugin
+Evaluating project ':gradle-plugin:react-native-gradle-plugin' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native\gradle-plugin\react-native-gradle-plugin\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.2.0']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 8dd99f93-4527-4e42-ad98-ddf898b5cb0d is started
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :gradle-plugin:settings-plugin
+Evaluating project ':gradle-plugin:settings-plugin' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native\gradle-plugin\settings-plugin\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.2.0']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :gradle-plugin:shared
+Evaluating project ':gradle-plugin:shared' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native\gradle-plugin\shared\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.2.0']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :gradle-plugin:shared-testutil
+Evaluating project ':gradle-plugin:shared-testutil' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native\gradle-plugin\shared-testutil\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.2.0']
+Resolved plugin [id: 'com.ncorti.ktfmt.gradle', version: '0.22.0']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Resolved plugin [id: 'com.facebook.react.settings']
+
+> Configure project :expo-gradle-plugin
+Evaluating project ':expo-gradle-plugin' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-autolinking\android\expo-gradle-plugin\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.2.21', apply: false]
+Resolved plugin [id: 'java-gradle-plugin']
+
+> Configure project :expo-gradle-plugin:expo-autolinking-plugin
+Evaluating project ':expo-gradle-plugin:expo-autolinking-plugin' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-autolinking\android\expo-gradle-plugin\expo-autolinking-plugin\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Resolved plugin [id: 'java-gradle-plugin']
+Build 6e08b086-af31-4c06-b0da-8dbb4a5341ad is started
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :expo-gradle-plugin:expo-autolinking-plugin-shared
+Evaluating project ':expo-gradle-plugin:expo-autolinking-plugin-shared' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-autolinking\android\expo-gradle-plugin\expo-autolinking-plugin-shared\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Resolved plugin [id: 'org.jetbrains.kotlin.plugin.serialization', version: '1.9.24']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :expo-gradle-plugin:expo-autolinking-settings-plugin
+Evaluating project ':expo-gradle-plugin:expo-autolinking-settings-plugin' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-autolinking\android\expo-gradle-plugin\expo-autolinking-settings-plugin\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+
+> Configure project :expo-gradle-plugin:expo-max-sdk-override-plugin
+Evaluating project ':expo-gradle-plugin:expo-max-sdk-override-plugin' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-autolinking\android\expo-gradle-plugin\expo-max-sdk-override-plugin\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm']
+Resolved plugin [id: 'java-gradle-plugin']
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Resolved plugin [id: 'expo-autolinking-settings']
+Starting process 'command 'C:\Users\akaki\.gradle\jdks\eclipse_adoptium-17-amd64-windows.2\bin\java.exe''. Working directory: C:\Users\akaki\.gradle\.tmp\tmp-jvm6388404414983788611probe Command: C:\Users\akaki\.gradle\jdks\eclipse_adoptium-17-amd64-windows.2\bin\java.exe -Xmx32m -Xms32m -cp . JavaProbe
+Successfully started process 'command 'C:\Users\akaki\.gradle\jdks\eclipse_adoptium-17-amd64-windows.2\bin\java.exe''
+Received JVM installation metadata from 'C:\Users\akaki\.gradle\jdks\eclipse_adoptium-17-amd64-windows.2': {JAVA_HOME=C:\Users\akaki\.gradle\jdks\eclipse_adoptium-17-amd64-windows.2, JAVA_VERSION=17.0.21.1, JAVA_VENDOR=Eclipse Adoptium, RUNTIME_NAME=OpenJDK Runtime Environment, RUNTIME_VERSION=17.0.21.1+2, VM_NAME=OpenJDK 64-Bit Server VM, VM_VERSION=17.0.21.1+2, VM_VENDOR=Eclipse Adoptium, OS_ARCH=amd64}
+Resolve mutations for :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors (Thread[#100,included builds,5,main]) started.
+Resolve mutations for :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#103,Execution worker Thread 2,5,main]) started.
+:gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors (Thread[#100,included builds,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#103,Execution worker Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':gradle-plugin:shared:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':gradle-plugin:settings-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :gradle-plugin:shared:compileKotlin (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin (Thread[#100,included builds,5,main]) started.
+Resolve mutations for :gradle-plugin:settings-plugin:pluginDescriptors (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors (Thread[#102,Execution worker,5,main]) started.
+:gradle-plugin:settings-plugin:pluginDescriptors (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin (Thread[#100,included builds,5,main]) started.
+:gradle-plugin:shared:compileKotlin (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :gradle-plugin:settings-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':gradle-plugin:settings-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:settings-plugin:pluginDescriptors' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :gradle-plugin:settings-plugin:processResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:processResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:processResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-settings-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:processResources' as it is up-to-date.
+
+> Task :gradle-plugin:settings-plugin:processResources UP-TO-DATE
+Caching disabled for task ':gradle-plugin:settings-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:settings-plugin:processResources' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:compileKotlin' as it is up-to-date.
+
+> Task :gradle-plugin:shared:compileKotlin UP-TO-DATE
+Caching disabled for task ':gradle-plugin:shared:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':gradle-plugin:shared:compileKotlin' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava (Thread[#100,included builds,5,main]) started.
+Resolve mutations for :gradle-plugin:shared:compileJava (Thread[#101,included builds Thread 2,5,main]) started.
+:gradle-plugin:shared:compileJava (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava (Thread[#100,included builds,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:compileJava' as it has no source files and no previous output files.
+
+> Task :gradle-plugin:shared:compileJava NO-SOURCE
+Skipping task ':gradle-plugin:shared:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :gradle-plugin:shared:processResources (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:processResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:gradle-plugin:shared:processResources (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:processResources NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:processResources' as it has no source files and no previous output files.
+
+> Task :gradle-plugin:shared:processResources NO-SOURCE
+Skipping task ':gradle-plugin:shared:processResources' as it has no source files and no previous output files.
+Resolve mutations for :gradle-plugin:shared:classes (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:classes (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:classes (Thread[#103,Execution worker Thread 2,5,main]) started.
+:gradle-plugin:shared:classes (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:shared:classes UP-TO-DATE
+Skipping task ':gradle-plugin:shared:classes' as it has no actions.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:classes UP-TO-DATE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:classes' as it has no actions.
+Resolve mutations for :gradle-plugin:shared:jar (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin-shared:jar (Thread[#103,Execution worker Thread 2,5,main]) started.
+:gradle-plugin:shared:jar (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin-shared:jar (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :gradle-plugin:shared:jar UP-TO-DATE
+Caching disabled for task ':gradle-plugin:shared:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:shared:jar' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin-shared:jar UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin-shared:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin-shared:jar' as it is up-to-date.
+work action resolve expo-autolinking-plugin-shared-1.0.jar (project :expo-gradle-plugin:expo-autolinking-plugin-shared) (Thread[#103,Execution worker Thread 2,5,main]) started.
+work action resolve shared.jar (project :gradle-plugin:shared) (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :gradle-plugin:settings-plugin:compileKotlin (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin (Thread[#103,Execution worker Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:compileKotlin (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':gradle-plugin:settings-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':gradle-plugin:settings-plugin:compileKotlin' as it is up-to-date.
+Resolve mutations for :gradle-plugin:settings-plugin:compileJava (Thread[#101,included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:compileJava (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:compileJava NO-SOURCE
+Skipping task ':gradle-plugin:settings-plugin:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :gradle-plugin:settings-plugin:classes (Thread[#101,included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:classes (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:classes UP-TO-DATE
+Skipping task ':gradle-plugin:settings-plugin:classes' as it has no actions.
+Resolve mutations for :gradle-plugin:settings-plugin:jar (Thread[#101,included builds Thread 2,5,main]) started.
+:gradle-plugin:settings-plugin:jar (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :gradle-plugin:settings-plugin:jar UP-TO-DATE
+Caching disabled for task ':gradle-plugin:settings-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:settings-plugin:jar' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:compileKotlin' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:classes (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:classes (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:classes UP-TO-DATE
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:classes' as it has no actions.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-settings-plugin:jar (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-settings-plugin:jar (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-settings-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-settings-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-settings-plugin:jar' as it is up-to-date.
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('expo-modules-autolinking/package.json', { paths: [require.resolve('expo/package.json')] })
+Successfully started process 'command 'node''
+Starting process 'command 'cmd''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: cmd /c node --no-warnings --eval require('expo/bin/autolinking') expo-modules-autolinking resolve --platform android --json
+Successfully started process 'command 'cmd''
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('@react-native/gradle-plugin/package.json', { paths: [require.resolve('react-native/package.json')] })
+Successfully started process 'command 'node''
+Settings evaluated using settings file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android\settings.gradle'.
+Now considering [C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-core\expo-module-gradle-plugin, C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-autolinking\android\expo-gradle-plugin, C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native\gradle-plugin, C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android] as hierarchies to watch
+Projects loaded. Root project using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android\build.gradle'.
+Included projects: [root project 'Grasshoppers vs Mines', project ':app', project ':expo', project ':expo-constants', project ':expo-dom-webview', project ':expo-log-box', project ':expo-modules-core', project ':react-native-async-storage_async-storage', project ':react-native-gesture-handler', project ':react-native-google-mobile-ads', project ':react-native-google-signin_google-signin', project ':react-native-reanimated', project ':react-native-safe-area-context', project ':react-native-screens', project ':react-native-worklets']
+Registering project ':expo-gradle-plugin' in composite build. Will substitute for module ':expo-gradle-plugin'.
+Registering project ':expo-gradle-plugin:expo-autolinking-plugin' in composite build. Will substitute for module 'expo.modules:expo-autolinking-plugin'.
+Registering project ':expo-gradle-plugin:expo-autolinking-plugin-shared' in composite build. Will substitute for module 'expo.modules:expo-autolinking-plugin-shared'.
+Registering project ':expo-gradle-plugin:expo-autolinking-settings-plugin' in composite build. Will substitute for module 'expo.modules:expo-autolinking-settings-plugin'.
+Registering project ':expo-gradle-plugin:expo-max-sdk-override-plugin' in composite build. Will substitute for module 'expo.modules:expo-max-sdk-override-plugin'.
+
+> Configure project :expo-module-gradle-plugin
+Evaluating project ':expo-module-gradle-plugin' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-core\expo-module-gradle-plugin\build.gradle.kts'.
+Resolved plugin [id: 'org.jetbrains.kotlin.jvm', version: '2.2.21']
+Resolved plugin [id: 'java-gradle-plugin']
+Build b96702d2-063a-4f04-b812-379e871d00fb is started
+Using Kotlin Gradle Plugin gradle813 variant
+kotlin scripting plugin: created the scripting discovery configuration: kotlinScriptDef
+kotlin scripting plugin: created the scripting discovery configuration: testKotlinScriptDef
+Registering project ':expo-module-gradle-plugin' in composite build. Will substitute for module 'expo.modules:expo-module-gradle-plugin'.
+Registering project ':gradle-plugin' in composite build. Will substitute for module ':gradle-plugin-root'.
+Registering project ':gradle-plugin:react-native-gradle-plugin' in composite build. Will substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Registering project ':gradle-plugin:settings-plugin' in composite build. Will substitute for module 'com.facebook.react:settings-plugin'.
+Registering project ':gradle-plugin:shared' in composite build. Will substitute for module 'com.facebook.react:shared'.
+Registering project ':gradle-plugin:shared-testutil' in composite build. Will substitute for module 'com.facebook.react:shared-testutil'.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#104,Execution worker Thread 3,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#104,Execution worker Thread 3,5,main]) started.
+work action resolve expo-autolinking-plugin-shared-1.0.jar (project :expo-gradle-plugin:expo-autolinking-plugin-shared) (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:compileKotlin (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+
+> Task :expo-module-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-module-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-module-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-module-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module-gradle-plugin:processResources' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:compileKotlin' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:pluginDescriptors' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:processResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-max-sdk-override-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:processResources' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:classes (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:classes (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:classes UP-TO-DATE
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:classes' as it has no actions.
+Resolve mutations for :expo-gradle-plugin:expo-max-sdk-override-plugin:jar (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-max-sdk-override-plugin:jar (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:compileKotlin' as it is up-to-date.
+
+> Task :gradle-plugin:react-native-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':gradle-plugin:react-native-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':gradle-plugin:react-native-gradle-plugin:compileKotlin' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:compileJava (Thread[#104,Execution worker Thread 3,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:compileJava (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-max-sdk-override-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-max-sdk-override-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-max-sdk-override-plugin:jar' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:compileJava NO-SOURCE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:compileJava' as it has no source files and no previous output files.
+
+> Task :gradle-plugin:react-native-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':gradle-plugin:react-native-gradle-plugin:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors (Thread[#104,Execution worker Thread 3,5,main]) started.
+other build task :gradle-plugin:react-native-gradle-plugin:compileJava (Thread[#102,Execution worker,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :gradle-plugin:react-native-gradle-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':gradle-plugin:react-native-gradle-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:react-native-gradle-plugin:pluginDescriptors' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:pluginDescriptors' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:processResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:processResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:processResources UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:processResources' as it is up-to-date.
+
+> Task :gradle-plugin:react-native-gradle-plugin:processResources UP-TO-DATE
+Caching disabled for task ':gradle-plugin:react-native-gradle-plugin:processResources' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:react-native-gradle-plugin:processResources' as it is up-to-date.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:classes (Thread[#104,Execution worker Thread 3,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:classes (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:classes UP-TO-DATE
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:classes' as it has no actions.
+
+> Task :gradle-plugin:react-native-gradle-plugin:classes UP-TO-DATE
+Skipping task ':gradle-plugin:react-native-gradle-plugin:classes' as it has no actions.
+Resolve mutations for :expo-gradle-plugin:expo-autolinking-plugin:jar (Thread[#104,Execution worker Thread 3,5,main]) started.
+:expo-gradle-plugin:expo-autolinking-plugin:jar (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :gradle-plugin:react-native-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':gradle-plugin:react-native-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':gradle-plugin:react-native-gradle-plugin:jar' as it is up-to-date.
+
+> Task :expo-gradle-plugin:expo-autolinking-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-gradle-plugin:expo-autolinking-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-gradle-plugin:expo-autolinking-plugin:jar' as it is up-to-date.
+work action resolve main (project :gradle-plugin:react-native-gradle-plugin) (Thread[#103,Execution worker Thread 2,5,main]) started.
+work action resolve main (project :gradle-plugin:react-native-gradle-plugin) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:compileKotlin (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-module-gradle-plugin:compileKotlin (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-module-gradle-plugin:compileKotlin UP-TO-DATE
+Caching disabled for task ':expo-module-gradle-plugin:compileKotlin' because:
+  Build cache is disabled
+Skipping task ':expo-module-gradle-plugin:compileKotlin' as it is up-to-date.
+Resolve mutations for :expo-module-gradle-plugin:compileJava (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-module-gradle-plugin:compileJava (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-module-gradle-plugin:compileJava NO-SOURCE
+Skipping task ':expo-module-gradle-plugin:compileJava' as it has no source files and no previous output files.
+Resolve mutations for :expo-module-gradle-plugin:classes (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-module-gradle-plugin:classes (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-module-gradle-plugin:classes UP-TO-DATE
+Skipping task ':expo-module-gradle-plugin:classes' as it has no actions.
+Resolve mutations for :expo-module-gradle-plugin:jar (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-module-gradle-plugin:jar (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-module-gradle-plugin:jar UP-TO-DATE
+Caching disabled for task ':expo-module-gradle-plugin:jar' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':expo-module-gradle-plugin:jar' as it is up-to-date.
+
+> Configure project :
+Evaluating root project 'Grasshoppers vs Mines' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android\build.gradle'.
+Found project 'project :expo-gradle-plugin:expo-autolinking-plugin' as substitute for module 'expo.modules:expo-autolinking-plugin'.
+Found project 'project :expo-gradle-plugin:expo-max-sdk-override-plugin' as substitute for module 'expo.modules:expo-max-sdk-override-plugin'.
+Found project 'project :expo-module-gradle-plugin' as substitute for module 'expo.modules:expo-module-gradle-plugin'.
+Found project 'project :gradle-plugin:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Found project 'project :expo-gradle-plugin:expo-autolinking-plugin-shared' as substitute for module 'expo.modules:expo-autolinking-plugin-shared'.
+Found project 'project :gradle-plugin:react-native-gradle-plugin' as substitute for module 'com.facebook.react:react-native-gradle-plugin'.
+Found project 'project :expo-gradle-plugin:expo-autolinking-plugin-shared' as substitute for module 'expo.modules:expo-autolinking-plugin-shared'.
+Ignoring listeners of task graph ready event, as this build (:expo-gradle-plugin) has already executed work.
+Ignoring listeners of task graph ready event, as this build (:gradle-plugin) has already executed work.
+destroyer locations for task group 0 (Thread[#100,included builds,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-module-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#115,included builds Thread 3,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:checkKotlinGradlePluginConfigurationErrors (Thread[#115,included builds Thread 3,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:compileKotlin (Thread[#115,included builds Thread 3,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:compileKotlin (Thread[#115,included builds Thread 3,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:pluginDescriptors (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-module-gradle-plugin:pluginDescriptors (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :expo-module-gradle-plugin:processResources (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-module-gradle-plugin:processResources (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:compileJava (Thread[#115,included builds Thread 3,5,main]) started.
+other build task :gradle-plugin:react-native-gradle-plugin:compileKotlin (Thread[#101,included builds Thread 2,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:compileJava (Thread[#115,included builds Thread 3,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:pluginDescriptors (Thread[#115,included builds Thread 3,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:pluginDescriptors (Thread[#115,included builds Thread 3,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:processResources (Thread[#115,included builds Thread 3,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:processResources (Thread[#115,included builds Thread 3,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:classes (Thread[#115,included builds Thread 3,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:classes (Thread[#115,included builds Thread 3,5,main]) started.
+Resolve mutations for :gradle-plugin:react-native-gradle-plugin:jar (Thread[#115,included builds Thread 3,5,main]) started.
+:gradle-plugin:react-native-gradle-plugin:jar (Thread[#115,included builds Thread 3,5,main]) started.
+[32m[ExpoRootProject][0m The Kotlin Gradle plugin used by this build is [32m2.2.10[0m, but the version catalog declares [33m2.2.0[0m. Using the plugin version.
+[32m[ExpoRootProject][0m Using the following versions:
+  - buildTools:  [32m37.0.0[0m
+  - minSdk:      [32m24[0m
+  - compileSdk:  [32m37[0m
+  - targetSdk:   [32m36[0m
+  - ndk:         [32m27.1.12297006[0m
+  - kotlin:      [32m2.2.10[0m
+  - ksp:         [32m2.2.10-2.0.2[0m
+
+> Configure project :app
+Evaluating project ':app' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android\app\build.gradle'.
+WARNING: The option setting 'android.builtInKotlin=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+WARNING: The option setting 'android.newDsl=false' is deprecated.
+The current default is 'true'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+Using default execution profile
+ ℹ️  [33mApplying gradle plugin[0m '[32mexpo-max-sdk-override-plugin[0m'
+  [expo-max-sdk-override-plugin] This plugin will find all permissions declared with `android:maxSdkVersion`. If there exists a declaration with the `android:maxSdkVersion` annotation and another one without, the plugin will remove the annotation from the final merged manifest. In order to see a log with the changes run a clean build of the app.
+Build febc9761-01d8-464f-9f7d-87bcc1b5e402 is started
+Using Kotlin Gradle Plugin gradle813 variant
+WARNING: API 'applicationVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling applicationVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'testVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling testVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+WARNING: API 'unitTestVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling unitTestVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+
+> Configure project :expo-dom-webview
+Evaluating project ':expo-dom-webview' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@expo\dom-webview\android\build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+
+> Configure project :expo-log-box
+Evaluating project ':expo-log-box' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@expo\log-box\android\build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+
+> Configure project :expo-constants
+Evaluating project ':expo-constants' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-constants\android\build.gradle'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'expo-module-gradle-plugin']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-constants\android Command: node -e console.log(require('path').dirname(require.resolve('expo-constants/package.json')));
+Successfully started process 'command 'node''
+
+> Configure project :expo
+Evaluating project ':expo' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo\android\build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+WARNING: API 'libraryVariants' is obsolete and has been replaced with 'AndroidComponentsExtension'.
+It will be removed in version 10.0 of the Android Gradle plugin.
+The legacy variant API is disabled by default in AGP 9.0, but can be re-enabled by adding 
+    android.newDsl=false
+to this project's gradle.properties file.
+For more information, see http://developer.android.com/build/r/new-dsl.
+
+To determine what is calling libraryVariants, use -Pandroid.debug.obsoleteApi=true on the command line to display more information.
+
+Using expo modules
+  - [32mexpo-dom-webview[0m (58.0.2)
+  - [32mexpo-log-box[0m (58.0.15)
+  - [32mexpo-constants[0m (58.0.16)
+
+> Configure project :react-native-worklets
+Evaluating project ':react-native-worklets' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-worklets\android\build.gradle.kts'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'maven-publish']
+Resolved plugin [id: 'com.diffplug.spotless', version: '8.1.0']
+Resolved plugin [id: 'org.jetbrains.kotlin.android', apply: false]
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+
+> Configure project :expo-modules-core
+Evaluating project ':expo-modules-core' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-modules-core\android\build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+Linking react-native-worklets native libs into expo-modules-core build tasks
+task ':react-native-worklets:mergeDebugNativeLibs'
+task ':react-native-worklets:mergeReleaseNativeLibs'
+
+> Configure project :expo
+  - [32mexpo-modules-core[0m (58.2.1)
+  - [33m[📦][0m [32mexpo-asset[0m (58.0.21)
+  - [33m[📦][0m [32mexpo-audio[0m (58.0.12)
+  - [33m[📦][0m [32mexpo-clipboard[0m (58.0.4)
+  - [33m[📦][0m [32mexpo-file-system[0m (58.0.16)
+  - [33m[📦][0m [32mexpo-font[0m (58.0.12)
+  - [33m[📦][0m [32mexpo-haptics[0m (58.0.8)
+  - [33m[📦][0m [32mexpo-keep-awake[0m (58.0.4)
+  - [33m[📦][0m [32mexpo-linear-gradient[0m (58.0.4)
+  - [33m[📦][0m [32mexpo-linking[0m (58.0.17)
+  - [33m[📦][0m [32mexpo-router[0m (58.0.34)
+  - [33m[📦][0m [32mexpo-status-bar[0m (58.0.5)
+
+
+> Configure project :react-native-async-storage_async-storage
+Evaluating project ':react-native-async-storage_async-storage' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native-async-storage\async-storage\android\build.gradle'.
+Using default execution profile
+[AsyncStorage] Config used: {kotlinVersion=2.2.10, kspVersion=1.9.24-1.0.20, roomVersion=2.6.1, minSdkVersion=24, targetSdkVersion=36, compileSdkVersion=37, useNextStorage=false, databaseSizeMB=6, isNewArchitectureEnabled=true, useDedicatedExecutor=false}
+
+> Configure project :react-native-gesture-handler
+Evaluating project ':react-native-gesture-handler' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-gesture-handler\android\build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+
+> Configure project :react-native-google-mobile-ads
+Evaluating project ':react-native-google-mobile-ads' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-google-mobile-ads\android\build.gradle'.
+Resolved plugin [id: 'io.invertase.gradle.build', version: '1.5']
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+:react-native-google-mobile-ads package.json found at C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-google-mobile-ads\package.json
+:react-native-google-mobile-ads app.json found at C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\app.json
+:react-native-google-mobile-ads app.json found with no react-native-google-mobile-ads config, skipping
+
+
+
+
+**************************************************************************************************************
+
+
+
+
+WARNING: react-native-google-mobile-ads requires an 'android_app_id' property inside a 'react-native-google-mobile-ads' key in your app.json.
+         No android_app_id property was found in this location. The native Google Mobile Ads SDK will crash on startup without it.
+         You can safely ignore this warning if you are using our Expo config plugin.
+
+
+
+
+**************************************************************************************************************
+
+
+
+
+:react-native-google-mobile-ads:googleMobileAds.sdk using default value: 25.5.0
+:react-native-google-mobile-ads:googleMobileAds.sdk using default value: 25.5.0
+:react-native-google-mobile-ads:ads.consent using default value: 4.0.0
+:react-native-google-mobile-ads package.json found at C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-google-mobile-ads\package.json
+:react-native-google-mobile-ads:version set from package.json: 17.6.0 (17,6,0 - 17006000)
+:react-native-google-mobile-ads:android.compileSdk using custom value: 37
+:react-native-google-mobile-ads:android.targetSdk using custom value: 36
+:react-native-google-mobile-ads:android.minSdk using custom value: 24
+
+> Configure project :react-native-google-signin_google-signin
+Evaluating project ':react-native-google-signin_google-signin' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\@react-native-google-signin\google-signin\android\build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+
+> Configure project :react-native-reanimated
+Evaluating project ':react-native-reanimated' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-reanimated\android\build.gradle.kts'.
+Resolved plugin [id: 'com.android.library']
+Resolved plugin [id: 'maven-publish']
+Resolved plugin [id: 'com.diffplug.spotless', version: '8.4.0']
+Resolved plugin [id: 'org.jetbrains.kotlin.android', apply: false]
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --print require.resolve('react-native/package.json')
+Successfully started process 'command 'node''
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+
+> Configure project :react-native-safe-area-context
+Evaluating project ':react-native-safe-area-context' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-safe-area-context\android\build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+
+> Configure project :react-native-screens
+Evaluating project ':react-native-screens' using build file 'C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-screens\android\build.gradle'.
+Using default execution profile
+Using Kotlin Gradle Plugin gradle813 variant
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+C/C++: android.ndkVersion from module build.gradle is [27.1.12297006]
+C/C++: android.ndkPath from module build.gradle is not set
+C/C++: ndk.dir in local.properties is not set
+C/C++: Not considering ANDROID_NDK_HOME because support was removed after deprecation period.
+C/C++: sdkFolder is C:\Users\akaki\AppData\Local\Android\Sdk
+All projects evaluated.
+Task path ':app:assembleDebug' matched project ':app'
+Task name matched 'assembleDebug'
+Selected primary task 'assembleDebug' from project :app
+Adding -Xuse-inline-scopes-numbers Kotlin compiler flag for task :app:compileDebugKotlin
+Registered task dependencies: app:debugCompileClasspath
+Skipping misunderstood TO dep string: project :react-native-async-storage_async-storage
+Skipping misunderstood TO dep string: project :react-native-google-signin_google-signin
+Skipping misunderstood TO dep string: project :expo
+Skipping misunderstood TO dep string: project :expo-dom-webview
+Skipping misunderstood TO dep string: project :expo-log-box
+Skipping misunderstood TO dep string: project :expo-constants
+Skipping misunderstood TO dep string: project :expo-modules-core
+Skipping misunderstood TO dep string: org.jetbrains.kotlin:kotlin-stdlib
+Skipping misunderstood TO dep string: org.jetbrains.kotlin:kotlin-stdlib
+Skipping misunderstood TO dep string: org.jetbrains.kotlin:kotlin-stdlib
+Skipping misunderstood TO dep string: project :react-native-gesture-handler
+Skipping misunderstood TO dep string: project :react-native-google-mobile-ads
+Skipping misunderstood TO dep string: com.facebook.react:react-android
+Skipping misunderstood TO dep string: org.jetbrains.kotlin:kotlin-stdlib
+Skipping misunderstood TO dep string: project :react-native-reanimated
+Skipping misunderstood TO dep string: project :react-native-safe-area-context
+Skipping misunderstood TO dep string: project :react-native-screens
+Skipping misunderstood TO dep string: project :react-native-worklets
+Skipping misunderstood TO dep string: com.facebook.react:react-android
+Skipping misunderstood TO dep string: com.facebook.react:hermes-android
+Starting dependency analysis
+Registered task dependencies: app:kotlinCompilerPluginClasspathDebug
+Starting dependency analysis
+Registered task dependencies: app:kotlinCompilerClasspath
+Starting dependency analysis
+Tasks to be executed: [task ':app:generateAutolinkingNewArchitectureFiles', task ':app:generateAutolinkingPackageList', task ':app:generateCodegenSchemaFromJavaScript', task ':app:generateCodegenArtifactsFromSchema', task ':app:generateReactNativeEntryPoint', task ':expo:generateInlineModules', task ':expo:generatePackagesList', task ':expo:preBuild', task ':expo-constants:preBuild', task ':expo-dom-webview:preBuild', task ':expo-log-box:preBuild', task ':expo-modules-core:decompressPrebuiltNativeLibs', task ':expo-modules-core:preBuild', task ':react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript', task ':react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema', task ':react-native-async-storage_async-storage:preBuild', task ':react-native-gesture-handler:generateCodegenSchemaFromJavaScript', task ':react-native-gesture-handler:generateCodegenArtifactsFromSchema', task ':react-native-gesture-handler:preBuild', task ':react-native-google-mobile-ads:generateCodegenSchemaFromJavaScript', task ':react-native-google-mobile-ads:generateCodegenArtifactsFromSchema', task ':react-native-google-mobile-ads:preBuild', task ':react-native-google-signin_google-signin:generateCodegenSchemaFromJavaScript', task ':react-native-google-signin_google-signin:generateCodegenArtifactsFromSchema', task ':react-native-google-signin_google-signin:preBuild', task ':react-native-reanimated:assertMinimalReactNativeVersionTask', task ':react-native-reanimated:assertWorkletsVersionTask', task ':react-native-reanimated:generateCodegenSchemaFromJavaScript', task ':react-native-reanimated:generateCodegenArtifactsFromSchema', task ':react-native-reanimated:prepareReanimatedHeadersForPrefabs', task ':react-native-reanimated:preBuild', task ':react-native-safe-area-context:generateCodegenSchemaFromJavaScript', task ':react-native-safe-area-context:generateCodegenArtifactsFromSchema', task ':react-native-safe-area-context:preBuild', task ':react-native-screens:generateCodegenSchemaFromJavaScript', task ':react-native-screens:generateCodegenArtifactsFromSchema', task ':react-native-screens:preBuild', task ':react-native-worklets:assertMinimalReactNativeVersionTask', task ':react-native-worklets:generateCodegenSchemaFromJavaScript', task ':react-native-worklets:generateCodegenArtifactsFromSchema', task ':react-native-worklets:prepareWorkletsHeadersForPrefabs', task ':react-native-worklets:preBuild', task ':app:preBuild', task ':app:preDebugBuild', task ':app:mergeDebugNativeDebugMetadata', task ':app:checkKotlinGradlePluginConfigurationErrors', task ':app:generateDebugBuildConfig', task ':app:generateDebugResValues', task ':app:generateDebugResources', task ':app:processDebugGoogleServices', task ':app:packageDebugResources', task ':expo:preDebugBuild', task ':expo:processDebugNavigationResources', task ':expo-constants:createDebugExpoConfig', task ':expo-constants:createExpoFingerprint', task ':expo-constants:preDebugBuild', task ':expo-constants:processDebugNavigationResources', task ':expo-dom-webview:preDebugBuild', task ':expo-dom-webview:processDebugNavigationResources', task ':expo-log-box:preDebugBuild', task ':expo-log-box:processDebugNavigationResources', task ':expo-modules-core:preDebugBuild', task ':expo-modules-core:processDebugNavigationResources', task ':react-native-async-storage_async-storage:preDebugBuild', task ':react-native-async-storage_async-storage:processDebugNavigationResources', task ':react-native-gesture-handler:preDebugBuild', task ':react-native-gesture-handler:processDebugNavigationResources', task ':react-native-google-mobile-ads:preDebugBuild', task ':react-native-google-mobile-ads:processDebugNavigationResources', task ':react-native-google-signin_google-signin:preDebugBuild', task ':react-native-google-signin_google-signin:processDebugNavigationResources', task ':react-native-reanimated:preDebugBuild', task ':react-native-reanimated:processDebugNavigationResources', task ':react-native-safe-area-context:preDebugBuild', task ':react-native-safe-area-context:processDebugNavigationResources', task ':react-native-screens:preDebugBuild', task ':react-native-screens:processDebugNavigationResources', task ':react-native-worklets:preDebugBuild', task ':react-native-worklets:processDebugNavigationResources', task ':app:processDebugNavigationResources', task ':app:parseDebugLocalResources', task ':app:generateDebugRFile', task ':expo:checkKotlinGradlePluginConfigurationErrors', task ':expo:generateDebugResources', task ':expo:packageDebugResources', task ':expo:parseDebugLocalResources', task ':expo:generateDebugRFile', task ':expo-constants:checkKotlinGradlePluginConfigurationErrors', task ':expo-constants:generateDebugResources', task ':expo-constants:packageDebugResources', task ':expo-constants:parseDebugLocalResources', task ':expo-constants:generateDebugRFile', task ':expo-modules-core:checkKotlinGradlePluginConfigurationErrors', task ':expo-modules-core:generateDebugBuildConfig', task ':expo-modules-core:generateDebugResources', task ':expo-modules-core:packageDebugResources', task ':expo-modules-core:parseDebugLocalResources', task ':expo-modules-core:generateDebugRFile', task ':react-native-worklets:checkKotlinGradlePluginConfigurationErrors', task ':react-native-worklets:generateDebugBuildConfig', task ':react-native-worklets:generateDebugResources', task ':react-native-worklets:packageDebugResources', task ':react-native-worklets:parseDebugLocalResources', task ':react-native-worklets:generateDebugRFile', task ':react-native-worklets:compileDebugKotlin', task ':react-native-worklets:javaPreCompileDebug', task ':react-native-worklets:compileDebugJavaWithJavac', task ':react-native-worklets:bundleLibCompileToJarDebug', task ':expo-modules-core:compileDebugKotlin', task ':expo-modules-core:javaPreCompileDebug', task ':expo-modules-core:compileDebugJavaWithJavac', task ':expo-modules-core:bundleLibCompileToJarDebug', task ':expo-constants:compileDebugKotlin', task ':expo-constants:javaPreCompileDebug', task ':expo-constants:compileDebugJavaWithJavac', task ':expo-constants:bundleLibCompileToJarDebug', task ':expo-dom-webview:checkKotlinGradlePluginConfigurationErrors', task ':expo-dom-webview:generateDebugResources', task ':expo-dom-webview:packageDebugResources', task ':expo-dom-webview:parseDebugLocalResources', task ':expo-dom-webview:generateDebugRFile', task ':expo-dom-webview:compileDebugKotlin', task ':expo-dom-webview:javaPreCompileDebug', task ':expo-dom-webview:compileDebugJavaWithJavac', task ':expo-dom-webview:bundleLibCompileToJarDebug', task ':expo-log-box:checkKotlinGradlePluginConfigurationErrors', task ':expo-log-box:generateDebugBuildConfig', task ':expo-log-box:generateDebugResources', task ':expo-log-box:packageDebugResources', task ':expo-log-box:parseDebugLocalResources', task ':expo-log-box:generateDebugRFile', task ':expo-log-box:compileDebugKotlin', task ':expo-log-box:javaPreCompileDebug', task ':expo-log-box:compileDebugJavaWithJavac', task ':expo-log-box:bundleLibCompileToJarDebug', task ':expo:compileDebugKotlin', task ':expo:javaPreCompileDebug', task ':expo:compileDebugJavaWithJavac', task ':expo:bundleLibCompileToJarDebug', task ':react-native-async-storage_async-storage:generateDebugBuildConfig', task ':react-native-async-storage_async-storage:generateDebugResources', task ':react-native-async-storage_async-storage:packageDebugResources', task ':react-native-async-storage_async-storage:parseDebugLocalResources', task ':react-native-async-storage_async-storage:generateDebugRFile', task ':react-native-async-storage_async-storage:javaPreCompileDebug', task ':react-native-async-storage_async-storage:compileDebugJavaWithJavac', task ':react-native-async-storage_async-storage:bundleLibCompileToJarDebug', task ':react-native-gesture-handler:checkKotlinGradlePluginConfigurationErrors', task ':react-native-gesture-handler:generateDebugBuildConfig', task ':react-native-gesture-handler:generateDebugResources', task ':react-native-gesture-handler:packageDebugResources', task ':react-native-gesture-handler:parseDebugLocalResources', task ':react-native-gesture-handler:generateDebugRFile', task ':react-native-reanimated:checkKotlinGradlePluginConfigurationErrors', task ':react-native-reanimated:generateDebugBuildConfig', task ':react-native-reanimated:generateDebugResources', task ':react-native-reanimated:packageDebugResources', task ':react-native-reanimated:parseDebugLocalResources', task ':react-native-reanimated:generateDebugRFile', task ':react-native-reanimated:compileDebugKotlin', task ':react-native-reanimated:javaPreCompileDebug', task ':react-native-reanimated:compileDebugJavaWithJavac', task ':react-native-reanimated:bundleLibCompileToJarDebug', task ':react-native-gesture-handler:compileDebugKotlin', task ':react-native-gesture-handler:javaPreCompileDebug', task ':react-native-gesture-handler:compileDebugJavaWithJavac', task ':react-native-gesture-handler:bundleLibCompileToJarDebug', task ':react-native-google-mobile-ads:checkKotlinGradlePluginConfigurationErrors', task ':react-native-google-mobile-ads:generateDebugBuildConfig', task ':react-native-google-mobile-ads:generateDebugResources', task ':react-native-google-mobile-ads:packageDebugResources', task ':react-native-google-mobile-ads:parseDebugLocalResources', task ':react-native-google-mobile-ads:generateDebugRFile', task ':react-native-google-mobile-ads:compileDebugKotlin', task ':react-native-google-mobile-ads:javaPreCompileDebug', task ':react-native-google-mobile-ads:compileDebugJavaWithJavac', task ':react-native-google-mobile-ads:bundleLibCompileToJarDebug', task ':react-native-google-signin_google-signin:checkKotlinGradlePluginConfigurationErrors', task ':react-native-google-signin_google-signin:generateDebugBuildConfig', task ':react-native-google-signin_google-signin:generateDebugResources', task ':react-native-google-signin_google-signin:packageDebugResources', task ':react-native-google-signin_google-signin:parseDebugLocalResources', task ':react-native-google-signin_google-signin:generateDebugRFile', task ':react-native-google-signin_google-signin:compileDebugKotlin', task ':react-native-google-signin_google-signin:javaPreCompileDebug', task ':react-native-google-signin_google-signin:compileDebugJavaWithJavac', task ':react-native-google-signin_google-signin:bundleLibCompileToJarDebug', task ':react-native-safe-area-context:checkKotlinGradlePluginConfigurationErrors', task ':react-native-safe-area-context:generateDebugBuildConfig', task ':react-native-safe-area-context:generateDebugResources', task ':react-native-safe-area-context:packageDebugResources', task ':react-native-safe-area-context:parseDebugLocalResources', task ':react-native-safe-area-context:generateDebugRFile', task ':react-native-safe-area-context:compileDebugKotlin', task ':react-native-safe-area-context:javaPreCompileDebug', task ':react-native-safe-area-context:compileDebugJavaWithJavac', task ':react-native-safe-area-context:bundleLibCompileToJarDebug', task ':react-native-screens:checkKotlinGradlePluginConfigurationErrors', task ':react-native-screens:generateDebugBuildConfig', task ':react-native-screens:generateDebugResources', task ':react-native-screens:packageDebugResources', task ':react-native-screens:parseDebugLocalResources', task ':react-native-screens:generateDebugRFile', task ':react-native-screens:compileDebugKotlin', task ':react-native-screens:javaPreCompileDebug', task ':react-native-screens:compileDebugJavaWithJavac', task ':react-native-screens:bundleLibCompileToJarDebug', task ':app:compileDebugKotlin', task ':app:javaPreCompileDebug', task ':app:compileDebugJavaWithJavac', task ':app:generateDebugAssets', task ':expo:generateDebugAssets', task ':expo:mergeDebugAssets', task ':expo-constants:generateDebugAssets', task ':expo-constants:mergeDebugAssets', task ':expo-dom-webview:generateDebugAssets', task ':expo-dom-webview:mergeDebugAssets', task ':expo-log-box:generateDebugAssets', task ':expo-log-box:mergeDebugAssets', task ':expo-modules-core:generateDebugAssets', task ':expo-modules-core:mergeDebugAssets', task ':react-native-async-storage_async-storage:generateDebugAssets', task ':react-native-async-storage_async-storage:mergeDebugAssets', task ':react-native-gesture-handler:generateDebugAssets', task ':react-native-gesture-handler:mergeDebugAssets', task ':react-native-google-mobile-ads:generateDebugAssets', task ':react-native-google-mobile-ads:mergeDebugAssets', task ':react-native-google-signin_google-signin:generateDebugAssets', task ':react-native-google-signin_google-signin:mergeDebugAssets', task ':react-native-reanimated:generateDebugAssets', task ':react-native-reanimated:mergeDebugAssets', task ':react-native-safe-area-context:generateDebugAssets', task ':react-native-safe-area-context:mergeDebugAssets', task ':react-native-screens:generateDebugAssets', task ':react-native-screens:mergeDebugAssets', task ':react-native-worklets:generateDebugAssets', task ':react-native-worklets:mergeDebugAssets', task ':app:mergeDebugAssets', task ':app:compressDebugAssets', task ':app:generateDebugGlobalSynthetics', task ':app:processDebugJavaRes', task ':expo:processDebugJavaRes', task ':expo-constants:processDebugJavaRes', task ':expo-dom-webview:processDebugJavaRes', task ':expo-log-box:processDebugJavaRes', task ':expo-modules-core:processDebugJavaRes', task ':react-native-async-storage_async-storage:processDebugJavaRes', task ':react-native-gesture-handler:processDebugJavaRes', task ':react-native-google-mobile-ads:processDebugJavaRes', task ':react-native-google-signin_google-signin:processDebugJavaRes', task ':react-native-reanimated:processDebugJavaRes', task ':react-native-safe-area-context:processDebugJavaRes', task ':react-native-screens:processDebugJavaRes', task ':react-native-worklets:processDebugJavaRes', task ':app:mergeDebugJavaResource', task ':app:checkDebugDuplicateClasses', task ':app:desugarDebugFileDependencies', task ':app:mergeExtDexDebug', task ':react-native-google-signin_google-signin:bundleLibRuntimeToDirDebug', task ':react-native-gesture-handler:bundleLibRuntimeToDirDebug', task ':react-native-google-mobile-ads:bundleLibRuntimeToDirDebug', task ':react-native-reanimated:bundleLibRuntimeToDirDebug', task ':react-native-safe-area-context:bundleLibRuntimeToDirDebug', task ':react-native-screens:bundleLibRuntimeToDirDebug', task ':expo:bundleLibRuntimeToDirDebug', task ':expo-modules-core:bundleLibRuntimeToDirDebug', task ':react-native-worklets:bundleLibRuntimeToDirDebug', task ':react-native-async-storage_async-storage:bundleLibRuntimeToDirDebug', task ':expo-log-box:bundleLibRuntimeToDirDebug', task ':expo-dom-webview:bundleLibRuntimeToDirDebug', task ':expo-constants:bundleLibRuntimeToDirDebug', task ':app:mergeLibDexDebug', task ':expo:writeDebugAarMetadata', task ':expo-constants:writeDebugAarMetadata', task ':expo-dom-webview:writeDebugAarMetadata', task ':expo-log-box:writeDebugAarMetadata', task ':expo-modules-core:writeDebugAarMetadata', task ':react-native-async-storage_async-storage:writeDebugAarMetadata', task ':react-native-gesture-handler:writeDebugAarMetadata', task ':react-native-google-mobile-ads:writeDebugAarMetadata', task ':react-native-google-signin_google-signin:writeDebugAarMetadata', task ':react-native-reanimated:writeDebugAarMetadata', task ':react-native-safe-area-context:writeDebugAarMetadata', task ':react-native-screens:writeDebugAarMetadata', task ':react-native-worklets:writeDebugAarMetadata', task ':app:checkDebugAarMetadata', task ':app:mapDebugSourceSetPaths', task ':app:compileDebugNavigationResources', task ':app:mergeDebugResources', task ':app:createDebugCompatibleScreenManifests', task ':app:extractDeepLinksDebug', task ':expo:extractDeepLinksDebug', task ':expo:processDebugManifest', task ':expo-constants:extractDeepLinksDebug', task ':expo-constants:processDebugManifest', task ':expo-dom-webview:extractDeepLinksDebug', task ':expo-dom-webview:processDebugManifest', task ':expo-log-box:extractDeepLinksDebug', task ':expo-log-box:processDebugManifest', task ':expo-modules-core:extractDeepLinksDebug', task ':expo-modules-core:processDebugManifest', task ':react-native-async-storage_async-storage:extractDeepLinksDebug', task ':react-native-async-storage_async-storage:processDebugManifest', task ':react-native-gesture-handler:extractDeepLinksDebug', task ':react-native-gesture-handler:processDebugManifest', task ':react-native-google-mobile-ads:extractDeepLinksDebug', task ':react-native-google-mobile-ads:processDebugManifest', task ':react-native-google-signin_google-signin:extractDeepLinksDebug', task ':react-native-google-signin_google-signin:processDebugManifest', task ':react-native-reanimated:extractDeepLinksDebug', task ':react-native-reanimated:processDebugManifest', task ':react-native-safe-area-context:extractDeepLinksDebug', task ':react-native-safe-area-context:processDebugManifest', task ':react-native-screens:extractDeepLinksDebug', task ':react-native-screens:processDebugManifest', task ':react-native-worklets:extractDeepLinksDebug', task ':react-native-worklets:processDebugManifest', task ':app:processDebugMainManifest', task ':app:expoDebugOverrideMaxSdkConflicts', task ':app:processDebugManifest', task ':app:processDebugManifestForPackage', task ':expo:mapDebugSourceSetPaths', task ':expo:compileDebugLibraryResources', task ':expo-constants:mapDebugSourceSetPaths', task ':expo-constants:compileDebugLibraryResources', task ':expo-dom-webview:mapDebugSourceSetPaths', task ':expo-dom-webview:compileDebugLibraryResources', task ':expo-log-box:mapDebugSourceSetPaths', task ':expo-log-box:compileDebugLibraryResources', task ':expo-modules-core:mapDebugSourceSetPaths', task ':expo-modules-core:compileDebugLibraryResources', task ':react-native-async-storage_async-storage:mapDebugSourceSetPaths', task ':react-native-async-storage_async-storage:compileDebugLibraryResources', task ':react-native-gesture-handler:mapDebugSourceSetPaths', task ':react-native-gesture-handler:compileDebugLibraryResources', task ':react-native-google-mobile-ads:mapDebugSourceSetPaths', task ':react-native-google-mobile-ads:compileDebugLibraryResources', task ':react-native-google-signin_google-signin:mapDebugSourceSetPaths', task ':react-native-google-signin_google-signin:compileDebugLibraryResources', task ':react-native-reanimated:mapDebugSourceSetPaths', task ':react-native-reanimated:compileDebugLibraryResources', task ':react-native-safe-area-context:mapDebugSourceSetPaths', task ':react-native-safe-area-context:compileDebugLibraryResources', task ':react-native-screens:mapDebugSourceSetPaths', task ':react-native-screens:compileDebugLibraryResources', task ':react-native-worklets:mapDebugSourceSetPaths', task ':react-native-worklets:compileDebugLibraryResources', task ':app:processDebugResources', task ':app:dexBuilderDebug', task ':app:mergeProjectDexDebug', task ':react-native-worklets:configureCMakeDebug[arm64-v8a]', task ':react-native-worklets:buildCMakeDebug[arm64-v8a][worklets]', task ':react-native-worklets:configureCMakeDebug[armeabi-v7a]', task ':react-native-worklets:buildCMakeDebug[armeabi-v7a][worklets]', task ':react-native-worklets:configureCMakeDebug[x86]', task ':react-native-worklets:buildCMakeDebug[x86][worklets]', task ':react-native-worklets:configureCMakeDebug[x86_64]', task ':react-native-worklets:buildCMakeDebug[x86_64][worklets]', task ':react-native-worklets:externalNativeBuildDebug', task ':react-native-worklets:generateJsonModelDebug', task ':react-native-worklets:prefabDebugConfigurePackage', task ':react-native-reanimated:configureCMakeDebug[arm64-v8a]', task ':react-native-reanimated:configureCMakeDebug[armeabi-v7a]', task ':react-native-reanimated:configureCMakeDebug[x86]', task ':react-native-reanimated:configureCMakeDebug[x86_64]', task ':react-native-reanimated:generateJsonModelDebug', task ':react-native-reanimated:prefabDebugConfigurePackage', task ':app:configureCMakeDebug[arm64-v8a]', task ':react-native-worklets:prefabDebugPackage', task ':react-native-reanimated:buildCMakeDebug[arm64-v8a][reanimated]', task ':react-native-reanimated:buildCMakeDebug[armeabi-v7a][reanimated]', task ':react-native-reanimated:buildCMakeDebug[x86][reanimated]', task ':react-native-reanimated:buildCMakeDebug[x86_64][reanimated]', task ':react-native-worklets:mergeDebugJniLibFolders', task ':react-native-worklets:mergeDebugNativeLibs', task ':react-native-worklets:copyDebugJniLibsProjectOnly', task ':react-native-reanimated:externalNativeBuildDebug', task ':react-native-reanimated:prefabDebugPackage', task ':app:buildCMakeDebug[arm64-v8a]', task ':app:configureCMakeDebug[armeabi-v7a]', task ':app:buildCMakeDebug[armeabi-v7a]', task ':app:configureCMakeDebug[x86]', task ':app:buildCMakeDebug[x86]', task ':app:configureCMakeDebug[x86_64]', task ':app:buildCMakeDebug[x86_64]', task ':app:mergeDebugJniLibFolders', task ':expo:mergeDebugJniLibFolders', task ':expo:mergeDebugNativeLibs', task ':expo:copyDebugJniLibsProjectOnly', task ':expo-constants:mergeDebugJniLibFolders', task ':expo-constants:mergeDebugNativeLibs', task ':expo-constants:copyDebugJniLibsProjectOnly', task ':expo-dom-webview:mergeDebugJniLibFolders', task ':expo-dom-webview:mergeDebugNativeLibs', task ':expo-dom-webview:copyDebugJniLibsProjectOnly', task ':expo-log-box:mergeDebugJniLibFolders', task ':expo-log-box:mergeDebugNativeLibs', task ':expo-log-box:copyDebugJniLibsProjectOnly', task ':expo-modules-core:unpackExpoModulesV2Cpp', task ':expo-modules-core:configureCMakeDebug[arm64-v8a]', task ':expo-modules-core:buildCMakeDebug[arm64-v8a]', task ':expo-modules-core:configureCMakeDebug[armeabi-v7a]', task ':expo-modules-core:buildCMakeDebug[armeabi-v7a]', task ':expo-modules-core:configureCMakeDebug[x86]', task ':expo-modules-core:buildCMakeDebug[x86]', task ':expo-modules-core:configureCMakeDebug[x86_64]', task ':expo-modules-core:buildCMakeDebug[x86_64]', task ':expo-modules-core:mergeDebugJniLibFolders', task ':expo-modules-core:mergeDebugNativeLibs', task ':expo-modules-core:copyDebugJniLibsProjectOnly', task ':react-native-async-storage_async-storage:mergeDebugJniLibFolders', task ':react-native-async-storage_async-storage:mergeDebugNativeLibs', task ':react-native-async-storage_async-storage:copyDebugJniLibsProjectOnly', task ':react-native-gesture-handler:configureCMakeDebug[arm64-v8a]', task ':react-native-gesture-handler:buildCMakeDebug[arm64-v8a]', task ':react-native-gesture-handler:configureCMakeDebug[armeabi-v7a]', task ':react-native-gesture-handler:buildCMakeDebug[armeabi-v7a]', task ':react-native-gesture-handler:configureCMakeDebug[x86]', task ':react-native-gesture-handler:buildCMakeDebug[x86]', task ':react-native-gesture-handler:configureCMakeDebug[x86_64]', task ':react-native-gesture-handler:buildCMakeDebug[x86_64]', task ':react-native-gesture-handler:mergeDebugJniLibFolders', task ':react-native-gesture-handler:mergeDebugNativeLibs', task ':react-native-gesture-handler:copyDebugJniLibsProjectOnly', task ':react-native-google-mobile-ads:mergeDebugJniLibFolders', task ':react-native-google-mobile-ads:mergeDebugNativeLibs', task ':react-native-google-mobile-ads:copyDebugJniLibsProjectOnly', task ':react-native-google-signin_google-signin:mergeDebugJniLibFolders', task ':react-native-google-signin_google-signin:mergeDebugNativeLibs', task ':react-native-google-signin_google-signin:copyDebugJniLibsProjectOnly', task ':react-native-reanimated:mergeDebugJniLibFolders', task ':react-native-reanimated:mergeDebugNativeLibs', task ':react-native-reanimated:copyDebugJniLibsProjectOnly', task ':react-native-safe-area-context:mergeDebugJniLibFolders', task ':react-native-safe-area-context:mergeDebugNativeLibs', task ':react-native-safe-area-context:copyDebugJniLibsProjectOnly', task ':react-native-screens:configureCMakeDebug[arm64-v8a]', task ':react-native-screens:buildCMakeDebug[arm64-v8a]', task ':react-native-screens:configureCMakeDebug[armeabi-v7a]', task ':react-native-screens:buildCMakeDebug[armeabi-v7a]', task ':react-native-screens:configureCMakeDebug[x86]', task ':react-native-screens:buildCMakeDebug[x86]', task ':react-native-screens:configureCMakeDebug[x86_64]', task ':react-native-screens:buildCMakeDebug[x86_64]', task ':react-native-screens:mergeDebugJniLibFolders', task ':react-native-screens:mergeDebugNativeLibs', task ':react-native-screens:copyDebugJniLibsProjectOnly', task ':app:mergeDebugNativeLibs', task ':app:stripDebugDebugSymbols', task ':app:validateSigningDebug', task ':app:writeDebugAppMetadata', task ':app:writeDebugSigningConfigVersions', task ':app:packageDebug', task ':app:createDebugApkListingFileRedirect', task ':app:assembleDebug']
+Tasks that were excluded: []
+work action Parameters of ClassesDirToClassesTransform (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :expo:generateInlineModules (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-constants:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+:expo-constants:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+:expo:generateInlineModules (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-dom-webview:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+:expo-dom-webview:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+work action Parameters of DexingNoClasspathTransform (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-constants:preBuild UP-TO-DATE
+Skipping task ':expo-constants:preBuild' as it has no actions.
+
+> Task :expo-dom-webview:preBuild UP-TO-DATE
+Skipping task ':expo-dom-webview:preBuild' as it has no actions.
+Resolve mutations for :expo-log-box:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :expo-modules-core:decompressPrebuiltNativeLibs (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-modules-core:decompressPrebuiltNativeLibs (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-log-box:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :expo-log-box:preBuild UP-TO-DATE
+Skipping task ':expo-log-box:preBuild' as it has no actions.
+Resolve mutations for :react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript (Thread[#104,Execution worker Thread 3,5,main]) started.
+work action Parameters of DexingOutputSplitTransform (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :app:generateAutolinkingNewArchitectureFiles (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-modules-core:decompressPrebuiltNativeLibs UP-TO-DATE
+Custom actions are attached to task ':expo-modules-core:decompressPrebuiltNativeLibs'.
+Caching disabled for task ':expo-modules-core:decompressPrebuiltNativeLibs' because:
+  Build cache is disabled
+  Gradle would require more information to cache this task
+Skipping task ':expo-modules-core:decompressPrebuiltNativeLibs' as it is up-to-date.
+Resolve mutations for :expo-modules-core:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-modules-core:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :expo-modules-core:preBuild UP-TO-DATE
+Skipping task ':expo-modules-core:preBuild' as it has no actions.
+Resolve mutations for :react-native-gesture-handler:generateCodegenSchemaFromJavaScript (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-gesture-handler:generateCodegenSchemaFromJavaScript (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript (Thread[#104,Execution worker Thread 3,5,main]) started.
+:app:generateAutolinkingNewArchitectureFiles (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript UP-TO-DATE
+Caching disabled for task ':react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-async-storage_async-storage:generateCodegenSchemaFromJavaScript' as it is up-to-date.
+Resolve mutations for :react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-gesture-handler:generateCodegenSchemaFromJavaScript UP-TO-DATE
+Caching disabled for task ':react-native-gesture-handler:generateCodegenSchemaFromJavaScript' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-gesture-handler:generateCodegenSchemaFromJavaScript' as it is up-to-date.
+Resolve mutations for :react-native-gesture-handler:generateCodegenArtifactsFromSchema (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :app:generateAutolinkingNewArchitectureFiles UP-TO-DATE
+Caching disabled for task ':app:generateAutolinkingNewArchitectureFiles' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':app:generateAutolinkingNewArchitectureFiles' as it is up-to-date.
+Resolve mutations for :app:generateAutolinkingPackageList (Thread[#102,Execution worker,5,main]) started.
+:react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema (Thread[#104,Execution worker Thread 3,5,main]) started.
+:app:generateAutolinkingPackageList (Thread[#102,Execution worker,5,main]) started.
+:react-native-gesture-handler:generateCodegenArtifactsFromSchema (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema UP-TO-DATE
+Caching disabled for task ':react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-async-storage_async-storage:generateCodegenArtifactsFromSchema' as it is up-to-date.
+Resolve mutations for :react-native-async-storage_async-storage:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-async-storage_async-storage:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:preBuild UP-TO-DATE
+Skipping task ':react-native-async-storage_async-storage:preBuild' as it has no actions.
+Resolve mutations for :react-native-google-mobile-ads:generateCodegenSchemaFromJavaScript (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-mobile-ads:generateCodegenSchemaFromJavaScript (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-gesture-handler:generateCodegenArtifactsFromSchema UP-TO-DATE
+Caching disabled for task ':react-native-gesture-handler:generateCodegenArtifactsFromSchema' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-gesture-handler:generateCodegenArtifactsFromSchema' as it is up-to-date.
+Resolve mutations for :react-native-gesture-handler:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-gesture-handler:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :react-native-google-mobile-ads:generateCodegenSchemaFromJavaScript SKIPPED
+Skipping task ':react-native-google-mobile-ads:generateCodegenSchemaFromJavaScript' as task onlyIf 'Task satisfies onlyIf spec' is false.
+
+> Task :react-native-gesture-handler:preBuild UP-TO-DATE
+Skipping task ':react-native-gesture-handler:preBuild' as it has no actions.
+Resolve mutations for :react-native-google-signin_google-signin:generateCodegenSchemaFromJavaScript (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :react-native-google-mobile-ads:generateCodegenArtifactsFromSchema (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-signin_google-signin:generateCodegenSchemaFromJavaScript (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-google-mobile-ads:generateCodegenArtifactsFromSchema (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-google-mobile-ads:generateCodegenArtifactsFromSchema SKIPPED
+Skipping task ':react-native-google-mobile-ads:generateCodegenArtifactsFromSchema' as task onlyIf 'Task satisfies onlyIf spec' is false.
+Resolve mutations for :react-native-google-mobile-ads:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-mobile-ads:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-google-mobile-ads:preBuild UP-TO-DATE
+Skipping task ':react-native-google-mobile-ads:preBuild' as it has no actions.
+Resolve mutations for :react-native-reanimated:assertMinimalReactNativeVersionTask (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:assertMinimalReactNativeVersionTask (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-google-signin_google-signin:generateCodegenSchemaFromJavaScript UP-TO-DATE
+Caching disabled for task ':react-native-google-signin_google-signin:generateCodegenSchemaFromJavaScript' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-google-signin_google-signin:generateCodegenSchemaFromJavaScript' as it is up-to-date.
+Resolve mutations for :react-native-google-signin_google-signin:generateCodegenArtifactsFromSchema (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-google-signin_google-signin:generateCodegenArtifactsFromSchema (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :react-native-google-signin_google-signin:generateCodegenArtifactsFromSchema UP-TO-DATE
+Caching disabled for task ':react-native-google-signin_google-signin:generateCodegenArtifactsFromSchema' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-google-signin_google-signin:generateCodegenArtifactsFromSchema' as it is up-to-date.
+Resolve mutations for :react-native-google-signin_google-signin:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-google-signin_google-signin:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :react-native-google-signin_google-signin:preBuild UP-TO-DATE
+Skipping task ':react-native-google-signin_google-signin:preBuild' as it has no actions.
+Resolve mutations for :react-native-safe-area-context:generateCodegenSchemaFromJavaScript (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :app:generateAutolinkingPackageList UP-TO-DATE
+Caching disabled for task ':app:generateAutolinkingPackageList' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':app:generateAutolinkingPackageList' as it is up-to-date.
+Resolve mutations for :app:generateCodegenSchemaFromJavaScript (Thread[#102,Execution worker,5,main]) started.
+:react-native-safe-area-context:generateCodegenSchemaFromJavaScript (Thread[#101,included builds Thread 2,5,main]) started.
+:app:generateCodegenSchemaFromJavaScript (Thread[#102,Execution worker,5,main]) started.
+
+> Task :app:generateCodegenSchemaFromJavaScript SKIPPED
+Skipping task ':app:generateCodegenSchemaFromJavaScript' as task onlyIf 'Task satisfies onlyIf spec' is false.
+Resolve mutations for :app:generateCodegenArtifactsFromSchema (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-safe-area-context:generateCodegenSchemaFromJavaScript UP-TO-DATE
+Caching disabled for task ':react-native-safe-area-context:generateCodegenSchemaFromJavaScript' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-safe-area-context:generateCodegenSchemaFromJavaScript' as it is up-to-date.
+Resolve mutations for :react-native-safe-area-context:generateCodegenArtifactsFromSchema (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-safe-area-context:generateCodegenArtifactsFromSchema (Thread[#101,included builds Thread 2,5,main]) started.
+:app:generateCodegenArtifactsFromSchema (Thread[#102,Execution worker,5,main]) started.
+
+> Task :app:generateCodegenArtifactsFromSchema SKIPPED
+Skipping task ':app:generateCodegenArtifactsFromSchema' as task onlyIf 'Task satisfies onlyIf spec' is false.
+Resolve mutations for :app:generateReactNativeEntryPoint (Thread[#102,Execution worker,5,main]) started.
+:app:generateReactNativeEntryPoint (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-safe-area-context:generateCodegenArtifactsFromSchema UP-TO-DATE
+Caching disabled for task ':react-native-safe-area-context:generateCodegenArtifactsFromSchema' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-safe-area-context:generateCodegenArtifactsFromSchema' as it is up-to-date.
+Resolve mutations for :react-native-safe-area-context:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-safe-area-context:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :react-native-safe-area-context:preBuild UP-TO-DATE
+Skipping task ':react-native-safe-area-context:preBuild' as it has no actions.
+Resolve mutations for :react-native-screens:generateCodegenSchemaFromJavaScript (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-screens:generateCodegenSchemaFromJavaScript (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :app:generateReactNativeEntryPoint UP-TO-DATE
+Caching disabled for task ':app:generateReactNativeEntryPoint' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':app:generateReactNativeEntryPoint' as it is up-to-date.
+Resolve mutations for :react-native-worklets:assertMinimalReactNativeVersionTask (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:assertMinimalReactNativeVersionTask (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-screens:generateCodegenSchemaFromJavaScript UP-TO-DATE
+Caching disabled for task ':react-native-screens:generateCodegenSchemaFromJavaScript' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-screens:generateCodegenSchemaFromJavaScript' as it is up-to-date.
+Resolve mutations for :react-native-screens:generateCodegenArtifactsFromSchema (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-screens:generateCodegenArtifactsFromSchema (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :react-native-screens:generateCodegenArtifactsFromSchema UP-TO-DATE
+Caching disabled for task ':react-native-screens:generateCodegenArtifactsFromSchema' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-screens:generateCodegenArtifactsFromSchema' as it is up-to-date.
+Resolve mutations for :react-native-screens:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+:react-native-screens:preBuild (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :react-native-screens:preBuild UP-TO-DATE
+Skipping task ':react-native-screens:preBuild' as it has no actions.
+Resolve mutations for :app:checkKotlinGradlePluginConfigurationErrors (Thread[#101,included builds Thread 2,5,main]) started.
+:app:checkKotlinGradlePluginConfigurationErrors (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :app:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':app:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :app:processDebugGoogleServices (Thread[#101,included builds Thread 2,5,main]) started.
+:app:processDebugGoogleServices (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :app:processDebugGoogleServices UP-TO-DATE
+Caching disabled for task ':app:processDebugGoogleServices' because:
+  Build cache is disabled
+Skipping task ':app:processDebugGoogleServices' as it is up-to-date.
+Resolve mutations for :expo-constants:createDebugExpoConfig (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-constants:createDebugExpoConfig (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :react-native-reanimated:assertMinimalReactNativeVersionTask
+Caching disabled for task ':react-native-reanimated:assertMinimalReactNativeVersionTask' because:
+  Build cache is disabled
+Task ':react-native-reanimated:assertMinimalReactNativeVersionTask' is not up-to-date because:
+  Task has not declared any outputs despite executing actions.
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-reanimated\android Command: node ./../scripts/validate-react-native-version.js 0.88.1
+Successfully started process 'command 'node''
+Resolve mutations for :react-native-reanimated:assertWorkletsVersionTask (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:assertWorkletsVersionTask (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-worklets:assertMinimalReactNativeVersionTask
+Caching disabled for task ':react-native-worklets:assertMinimalReactNativeVersionTask' because:
+  Build cache is disabled
+Task ':react-native-worklets:assertMinimalReactNativeVersionTask' is not up-to-date because:
+  Task has not declared any outputs despite executing actions.
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-worklets\android Command: node ./../scripts/validate-react-native-version.js 0.88.1
+Successfully started process 'command 'node''
+Resolve mutations for :react-native-worklets:generateCodegenSchemaFromJavaScript (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:generateCodegenSchemaFromJavaScript (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-worklets:generateCodegenSchemaFromJavaScript UP-TO-DATE
+Caching disabled for task ':react-native-worklets:generateCodegenSchemaFromJavaScript' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-worklets:generateCodegenSchemaFromJavaScript' as it is up-to-date.
+Resolve mutations for :react-native-worklets:generateCodegenArtifactsFromSchema (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:generateCodegenArtifactsFromSchema (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-worklets:generateCodegenArtifactsFromSchema UP-TO-DATE
+Caching disabled for task ':react-native-worklets:generateCodegenArtifactsFromSchema' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-worklets:generateCodegenArtifactsFromSchema' as it is up-to-date.
+Resolve mutations for :react-native-worklets:prepareWorkletsHeadersForPrefabs (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:prepareWorkletsHeadersForPrefabs (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo:generateInlineModules
+Caching disabled for task ':expo:generateInlineModules' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Task ':expo:generateInlineModules' is not up-to-date because:
+  Task.upToDateWhen is false.
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: node --no-warnings --eval require('expo/bin/autolinking') expo-modules-autolinking mirror-kotlin-inline-modules --kotlin-files-mirror-directory C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo\android\src\main\java\inline\modules --inline-modules-list-directory C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo\android\build\inline\modules --watched-directories-serialized []
+Successfully started process 'command 'node''
+Resolve mutations for :expo:generatePackagesList (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo:generatePackagesList (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo:generatePackagesList UP-TO-DATE
+Caching disabled for task ':expo:generatePackagesList' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':expo:generatePackagesList' as it is up-to-date.
+Resolve mutations for :expo:preBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo:preBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo:preBuild
+Skipping task ':expo:preBuild' as it has no actions.
+Resolve mutations for :expo:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo:preDebugBuild
+Skipping task ':expo:preDebugBuild' as it has no actions.
+Resolve mutations for :expo:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':expo:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':expo:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :expo) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-dom-webview:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-dom-webview:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-dom-webview:preDebugBuild UP-TO-DATE
+Skipping task ':expo-dom-webview:preDebugBuild' as it has no actions.
+Resolve mutations for :expo-dom-webview:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-worklets:prepareWorkletsHeadersForPrefabs UP-TO-DATE
+Caching disabled for task ':react-native-worklets:prepareWorkletsHeadersForPrefabs' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native-worklets:prepareWorkletsHeadersForPrefabs' as it is up-to-date.
+Resolve mutations for :react-native-worklets:preBuild (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:preBuild (Thread[#102,Execution worker,5,main]) started.
+:expo-dom-webview:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-worklets:preBuild
+Skipping task ':react-native-worklets:preBuild' as it has no actions.
+Resolve mutations for :expo-log-box:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+:expo-log-box:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-log-box:preDebugBuild UP-TO-DATE
+Skipping task ':expo-log-box:preDebugBuild' as it has no actions.
+Resolve mutations for :expo-log-box:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+:expo-log-box:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-dom-webview:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':expo-dom-webview:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':expo-dom-webview:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :expo-dom-webview) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-modules-core:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-modules-core:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-log-box:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':expo-log-box:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':expo-log-box:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :expo-log-box) (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :react-native-async-storage_async-storage:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-modules-core:preDebugBuild UP-TO-DATE
+Skipping task ':expo-modules-core:preDebugBuild' as it has no actions.
+:react-native-async-storage_async-storage:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :expo-modules-core:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:preDebugBuild UP-TO-DATE
+Skipping task ':react-native-async-storage_async-storage:preDebugBuild' as it has no actions.
+Resolve mutations for :react-native-async-storage_async-storage:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+:expo-modules-core:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-async-storage_async-storage:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':react-native-async-storage_async-storage:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':react-native-async-storage_async-storage:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :react-native-async-storage_async-storage) (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-modules-core:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :expo-modules-core) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :react-native-gesture-handler:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :react-native-google-mobile-ads:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+:react-native-gesture-handler:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-google-mobile-ads:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-gesture-handler:preDebugBuild UP-TO-DATE
+Skipping task ':react-native-gesture-handler:preDebugBuild' as it has no actions.
+
+> Task :react-native-google-mobile-ads:preDebugBuild UP-TO-DATE
+Skipping task ':react-native-google-mobile-ads:preDebugBuild' as it has no actions.
+Resolve mutations for :react-native-gesture-handler:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-gesture-handler:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :react-native-google-mobile-ads:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+:react-native-google-mobile-ads:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-gesture-handler:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':react-native-gesture-handler:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':react-native-gesture-handler:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :react-native-gesture-handler) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :react-native-google-signin_google-signin:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-google-signin_google-signin:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-google-mobile-ads:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':react-native-google-mobile-ads:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':react-native-google-mobile-ads:processDebugNavigationResources' as it is up-to-date.
+
+> Task :react-native-google-signin_google-signin:preDebugBuild UP-TO-DATE
+Skipping task ':react-native-google-signin_google-signin:preDebugBuild' as it has no actions.
+Resolve mutations for :react-native-google-signin_google-signin:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+work action resolve debug (project :react-native-google-mobile-ads) (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :react-native-safe-area-context:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+:react-native-google-signin_google-signin:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-safe-area-context:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-safe-area-context:preDebugBuild UP-TO-DATE
+Skipping task ':react-native-safe-area-context:preDebugBuild' as it has no actions.
+Resolve mutations for :react-native-safe-area-context:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+:react-native-safe-area-context:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-google-signin_google-signin:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':react-native-google-signin_google-signin:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':react-native-google-signin_google-signin:processDebugNavigationResources' as it is up-to-date.
+
+> Task :react-native-safe-area-context:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':react-native-safe-area-context:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':react-native-safe-area-context:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :react-native-safe-area-context) (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :react-native-screens:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+work action resolve debug (project :react-native-google-signin_google-signin) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :react-native-worklets:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-screens:preDebugBuild (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:preDebugBuild (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-worklets:preDebugBuild
+Skipping task ':react-native-worklets:preDebugBuild' as it has no actions.
+
+> Task :react-native-screens:preDebugBuild UP-TO-DATE
+Skipping task ':react-native-screens:preDebugBuild' as it has no actions.
+Resolve mutations for :react-native-screens:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :react-native-worklets:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:processDebugNavigationResources (Thread[#102,Execution worker,5,main]) started.
+:react-native-screens:processDebugNavigationResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-worklets:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':react-native-worklets:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':react-native-worklets:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :react-native-worklets) (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :expo:checkKotlinGradlePluginConfigurationErrors (Thread[#102,Execution worker,5,main]) started.
+:expo:checkKotlinGradlePluginConfigurationErrors (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo:generateDebugResources (Thread[#102,Execution worker,5,main]) started.
+:expo:generateDebugResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-screens:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':react-native-screens:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':react-native-screens:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :react-native-screens) (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo:generateDebugResources UP-TO-DATE
+Caching disabled for task ':expo:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo:generateDebugResources' as it is up-to-date.
+Resolve mutations for :expo-modules-core:checkKotlinGradlePluginConfigurationErrors (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo:packageDebugResources (Thread[#102,Execution worker,5,main]) started.
+:expo-modules-core:checkKotlinGradlePluginConfigurationErrors (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-modules-core:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-modules-core:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo-modules-core:generateDebugBuildConfig (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-modules-core:generateDebugBuildConfig (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo:packageDebugResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-modules-core:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :expo-modules-core:generateDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-modules-core:generateDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo:packageDebugResources UP-TO-DATE
+Caching disabled for task ':expo:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo:packageDebugResources' as it is up-to-date.
+work action resolve packageDebugResources (project :expo) (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :expo:parseDebugLocalResources (Thread[#102,Execution worker,5,main]) started.
+:expo:parseDebugLocalResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-modules-core:generateDebugResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugResources' as it is up-to-date.
+Resolve mutations for :expo-modules-core:packageDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-modules-core:packageDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-modules-core:packageDebugResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:packageDebugResources' as it is up-to-date.
+work action resolve packageDebugResources (project :expo-modules-core) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-modules-core:parseDebugLocalResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-modules-core:parseDebugLocalResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':expo:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':expo:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :expo:generateDebugRFile (Thread[#102,Execution worker,5,main]) started.
+:expo:generateDebugRFile (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-modules-core:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':expo-modules-core:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :expo-modules-core:generateDebugRFile (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-modules-core:generateDebugRFile (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':expo:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':expo:generateDebugRFile' as it is up-to-date.
+work action resolve package-aware-r.txt (project :expo) (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :react-native-worklets:checkKotlinGradlePluginConfigurationErrors (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:checkKotlinGradlePluginConfigurationErrors (Thread[#102,Execution worker,5,main]) started.
+
+> Task :react-native-worklets:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native-worklets:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :react-native-worklets:generateDebugBuildConfig (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:generateDebugBuildConfig (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-modules-core:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':expo-modules-core:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:generateDebugRFile' as it is up-to-date.
+work action resolve package-aware-r.txt (project :expo-modules-core) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-modules-core:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-modules-core:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-worklets:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':react-native-worklets:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':react-native-worklets:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :react-native-worklets:generateDebugResources (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:generateDebugResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-modules-core:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':expo-modules-core:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':expo-modules-core:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :expo-dom-webview:checkKotlinGradlePluginConfigurationErrors (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-dom-webview:checkKotlinGradlePluginConfigurationErrors (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-dom-webview:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-dom-webview:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo-dom-webview:generateDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-dom-webview:generateDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-worklets:generateDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-worklets:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-worklets:generateDebugResources' as it is up-to-date.
+Resolve mutations for :react-native-worklets:packageDebugResources (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:packageDebugResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-dom-webview:generateDebugResources UP-TO-DATE
+Caching disabled for task ':expo-dom-webview:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-dom-webview:generateDebugResources' as it is up-to-date.
+Resolve mutations for :expo-dom-webview:packageDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-dom-webview:packageDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-worklets:packageDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-worklets:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-worklets:packageDebugResources' as it is up-to-date.
+work action resolve packageDebugResources (project :react-native-worklets) (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :react-native-worklets:parseDebugLocalResources (Thread[#102,Execution worker,5,main]) started.
+:react-native-worklets:parseDebugLocalResources (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-dom-webview:packageDebugResources UP-TO-DATE
+Caching disabled for task ':expo-dom-webview:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-dom-webview:packageDebugResources' as it is up-to-date.
+work action resolve packageDebugResources (project :expo-dom-webview) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-dom-webview:parseDebugLocalResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-dom-webview:parseDebugLocalResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-worklets:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':react-native-worklets:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':react-native-worklets:parseDebugLocalResources' as it is up-to-date.
+
+> Task :expo-dom-webview:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':expo-dom-webview:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':expo-dom-webview:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :react-native-worklets:generateDebugRFile (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :expo-dom-webview:generateDebugRFile (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-dom-webview:generateDebugRFile (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-worklets:generateDebugRFile (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-dom-webview:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':expo-dom-webview:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':expo-dom-webview:generateDebugRFile' as it is up-to-date.
+
+> Task :react-native-worklets:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':react-native-worklets:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':react-native-worklets:generateDebugRFile' as it is up-to-date.
+work action resolve package-aware-r.txt (project :react-native-worklets) (Thread[#102,Execution worker,5,main]) started.
+work action resolve package-aware-r.txt (project :expo-dom-webview) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :react-native-worklets:compileDebugKotlin (Thread[#102,Execution worker,5,main]) started.
+Resolve mutations for :expo-dom-webview:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-dom-webview:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-worklets:compileDebugKotlin (Thread[#102,Execution worker,5,main]) started.
+
+> Task :expo-dom-webview:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':expo-dom-webview:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':expo-dom-webview:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :expo-log-box:checkKotlinGradlePluginConfigurationErrors (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-log-box:checkKotlinGradlePluginConfigurationErrors (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-log-box:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':expo-log-box:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :expo-log-box:generateDebugBuildConfig (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-log-box:generateDebugBuildConfig (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-log-box:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':expo-log-box:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':expo-log-box:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :expo-log-box:generateDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-log-box:generateDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-reanimated:assertWorkletsVersionTask
+Caching disabled for task ':react-native-reanimated:assertWorkletsVersionTask' because:
+  Build cache is disabled
+Task ':react-native-reanimated:assertWorkletsVersionTask' is not up-to-date because:
+  Task has not declared any outputs despite executing actions.
+Starting process 'command 'node''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\react-native-reanimated\android Command: node ./../scripts/validate-worklets-build.js
+Successfully started process 'command 'node''
+Resolve mutations for :react-native-reanimated:generateCodegenSchemaFromJavaScript (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:generateCodegenSchemaFromJavaScript (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :expo-log-box:generateDebugResources UP-TO-DATE
+Caching disabled for task ':expo-log-box:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-log-box:generateDebugResources' as it is up-to-date.
+Resolve mutations for :expo-log-box:packageDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-log-box:packageDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-reanimated:generateCodegenSchemaFromJavaScript UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:generateCodegenSchemaFromJavaScript' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-reanimated:generateCodegenSchemaFromJavaScript' as it is up-to-date.
+Resolve mutations for :react-native-reanimated:generateCodegenArtifactsFromSchema (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:generateCodegenArtifactsFromSchema (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :expo-log-box:packageDebugResources UP-TO-DATE
+Caching disabled for task ':expo-log-box:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':expo-log-box:packageDebugResources' as it is up-to-date.
+work action resolve packageDebugResources (project :expo-log-box) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-log-box:parseDebugLocalResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-log-box:parseDebugLocalResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-reanimated:generateCodegenArtifactsFromSchema UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:generateCodegenArtifactsFromSchema' because:
+  Build cache is disabled
+  Caching has not been enabled for the task
+Skipping task ':react-native-reanimated:generateCodegenArtifactsFromSchema' as it is up-to-date.
+Resolve mutations for :react-native-reanimated:prepareReanimatedHeadersForPrefabs (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:prepareReanimatedHeadersForPrefabs (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :expo-log-box:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':expo-log-box:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':expo-log-box:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :expo-log-box:generateDebugRFile (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-log-box:generateDebugRFile (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-log-box:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':expo-log-box:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':expo-log-box:generateDebugRFile' as it is up-to-date.
+work action resolve package-aware-r.txt (project :expo-log-box) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :expo-log-box:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo-log-box:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo-log-box:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':expo-log-box:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':expo-log-box:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :expo:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+:expo:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :expo:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':expo:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':expo:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :react-native-async-storage_async-storage:generateDebugBuildConfig (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-async-storage_async-storage:generateDebugBuildConfig (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':react-native-async-storage_async-storage:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':react-native-async-storage_async-storage:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :react-native-async-storage_async-storage:generateDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-async-storage_async-storage:generateDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:generateDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-async-storage_async-storage:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-async-storage_async-storage:generateDebugResources' as it is up-to-date.
+Resolve mutations for :react-native-async-storage_async-storage:packageDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-async-storage_async-storage:packageDebugResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:packageDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-async-storage_async-storage:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-async-storage_async-storage:packageDebugResources' as it is up-to-date.
+work action resolve packageDebugResources (project :react-native-async-storage_async-storage) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :react-native-async-storage_async-storage:parseDebugLocalResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-async-storage_async-storage:parseDebugLocalResources (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':react-native-async-storage_async-storage:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':react-native-async-storage_async-storage:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :react-native-async-storage_async-storage:generateDebugRFile (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-async-storage_async-storage:generateDebugRFile (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':react-native-async-storage_async-storage:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':react-native-async-storage_async-storage:generateDebugRFile' as it is up-to-date.
+work action resolve package-aware-r.txt (project :react-native-async-storage_async-storage) (Thread[#103,Execution worker Thread 2,5,main]) started.
+Resolve mutations for :react-native-async-storage_async-storage:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-async-storage_async-storage:javaPreCompileDebug (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':react-native-async-storage_async-storage:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':react-native-async-storage_async-storage:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :react-native-async-storage_async-storage:compileDebugJavaWithJavac (Thread[#103,Execution worker Thread 2,5,main]) started.
+:react-native-async-storage_async-storage:compileDebugJavaWithJavac (Thread[#103,Execution worker Thread 2,5,main]) started.
+
+> Task :react-native-reanimated:prepareReanimatedHeadersForPrefabs UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:prepareReanimatedHeadersForPrefabs' because:
+  Build cache is disabled
+  Not worth caching
+Skipping task ':react-native-reanimated:prepareReanimatedHeadersForPrefabs' as it is up-to-date.
+Resolve mutations for :react-native-reanimated:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:preBuild
+Skipping task ':react-native-reanimated:preBuild' as it has no actions.
+Resolve mutations for :app:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+:app:preBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :app:preBuild
+Skipping task ':app:preBuild' as it has no actions.
+Resolve mutations for :app:preDebugBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+:app:preDebugBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :app:preDebugBuild
+Skipping task ':app:preDebugBuild' as it has no actions.
+Resolve mutations for :app:mergeDebugNativeDebugMetadata (Thread[#104,Execution worker Thread 3,5,main]) started.
+:app:mergeDebugNativeDebugMetadata (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :app:mergeDebugNativeDebugMetadata NO-SOURCE
+Skipping task ':app:mergeDebugNativeDebugMetadata' as it has no source files and no previous output files.
+Resolve mutations for :app:generateDebugBuildConfig (Thread[#104,Execution worker Thread 3,5,main]) started.
+:app:generateDebugBuildConfig (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :app:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':app:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':app:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :app:generateDebugResValues (Thread[#104,Execution worker Thread 3,5,main]) started.
+:app:generateDebugResValues (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :app:generateDebugResValues UP-TO-DATE
+Caching disabled for task ':app:generateDebugResValues' because:
+  Build cache is disabled
+Skipping task ':app:generateDebugResValues' as it is up-to-date.
+Resolve mutations for :app:generateDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:app:generateDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :app:generateDebugResources UP-TO-DATE
+Caching disabled for task ':app:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':app:generateDebugResources' as it is up-to-date.
+Resolve mutations for :app:packageDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:app:packageDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :app:packageDebugResources UP-TO-DATE
+Caching disabled for task ':app:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':app:packageDebugResources' as it is up-to-date.
+Resolve mutations for :react-native-reanimated:preDebugBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:preDebugBuild (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:preDebugBuild
+Skipping task ':react-native-reanimated:preDebugBuild' as it has no actions.
+Resolve mutations for :react-native-reanimated:processDebugNavigationResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:processDebugNavigationResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':react-native-reanimated:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :react-native-reanimated) (Thread[#104,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :react-native-gesture-handler:checkKotlinGradlePluginConfigurationErrors (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-gesture-handler:checkKotlinGradlePluginConfigurationErrors (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-gesture-handler:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native-gesture-handler:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :react-native-gesture-handler:generateDebugBuildConfig (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-gesture-handler:generateDebugBuildConfig (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-gesture-handler:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':react-native-gesture-handler:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':react-native-gesture-handler:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :react-native-gesture-handler:generateDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-gesture-handler:generateDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-gesture-handler:generateDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-gesture-handler:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-gesture-handler:generateDebugResources' as it is up-to-date.
+Resolve mutations for :react-native-gesture-handler:packageDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-gesture-handler:packageDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-gesture-handler:packageDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-gesture-handler:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-gesture-handler:packageDebugResources' as it is up-to-date.
+work action resolve packageDebugResources (project :react-native-gesture-handler) (Thread[#104,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :react-native-gesture-handler:parseDebugLocalResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-gesture-handler:parseDebugLocalResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-gesture-handler:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':react-native-gesture-handler:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':react-native-gesture-handler:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :react-native-gesture-handler:generateDebugRFile (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-gesture-handler:generateDebugRFile (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-gesture-handler:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':react-native-gesture-handler:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':react-native-gesture-handler:generateDebugRFile' as it is up-to-date.
+work action resolve package-aware-r.txt (project :react-native-gesture-handler) (Thread[#104,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :react-native-reanimated:checkKotlinGradlePluginConfigurationErrors (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:checkKotlinGradlePluginConfigurationErrors (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native-reanimated:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :react-native-reanimated:generateDebugBuildConfig (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:generateDebugBuildConfig (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':react-native-reanimated:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :react-native-reanimated:generateDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:generateDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:generateDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-reanimated:generateDebugResources' as it is up-to-date.
+Resolve mutations for :react-native-reanimated:packageDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:packageDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:packageDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-reanimated:packageDebugResources' as it is up-to-date.
+work action resolve packageDebugResources (project :react-native-reanimated) (Thread[#104,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :react-native-reanimated:parseDebugLocalResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:parseDebugLocalResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':react-native-reanimated:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :react-native-reanimated:generateDebugRFile (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:generateDebugRFile (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':react-native-reanimated:generateDebugRFile' as it is up-to-date.
+work action resolve package-aware-r.txt (project :react-native-reanimated) (Thread[#104,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :react-native-reanimated:javaPreCompileDebug (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-reanimated:javaPreCompileDebug (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-reanimated:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':react-native-reanimated:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':react-native-reanimated:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :react-native-gesture-handler:javaPreCompileDebug (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-gesture-handler:javaPreCompileDebug (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-gesture-handler:javaPreCompileDebug UP-TO-DATE
+Caching disabled for task ':react-native-gesture-handler:javaPreCompileDebug' because:
+  Build cache is disabled
+Skipping task ':react-native-gesture-handler:javaPreCompileDebug' as it is up-to-date.
+Resolve mutations for :react-native-google-mobile-ads:checkKotlinGradlePluginConfigurationErrors (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-mobile-ads:checkKotlinGradlePluginConfigurationErrors (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-google-mobile-ads:checkKotlinGradlePluginConfigurationErrors SKIPPED
+Skipping task ':react-native-google-mobile-ads:checkKotlinGradlePluginConfigurationErrors' as task onlyIf 'errorDiagnostics are present' is false.
+Resolve mutations for :react-native-google-mobile-ads:generateDebugBuildConfig (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-mobile-ads:generateDebugBuildConfig (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-google-mobile-ads:generateDebugBuildConfig UP-TO-DATE
+Caching disabled for task ':react-native-google-mobile-ads:generateDebugBuildConfig' because:
+  Build cache is disabled
+Skipping task ':react-native-google-mobile-ads:generateDebugBuildConfig' as it is up-to-date.
+Resolve mutations for :react-native-google-mobile-ads:generateDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-mobile-ads:generateDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-google-mobile-ads:generateDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-google-mobile-ads:generateDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-google-mobile-ads:generateDebugResources' as it is up-to-date.
+Resolve mutations for :react-native-google-mobile-ads:packageDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-mobile-ads:packageDebugResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-google-mobile-ads:packageDebugResources UP-TO-DATE
+Caching disabled for task ':react-native-google-mobile-ads:packageDebugResources' because:
+  Build cache is disabled
+Skipping task ':react-native-google-mobile-ads:packageDebugResources' as it is up-to-date.
+work action resolve packageDebugResources (project :react-native-google-mobile-ads) (Thread[#104,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :react-native-google-mobile-ads:parseDebugLocalResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-mobile-ads:parseDebugLocalResources (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-google-mobile-ads:parseDebugLocalResources UP-TO-DATE
+Caching disabled for task ':react-native-google-mobile-ads:parseDebugLocalResources' because:
+  Build cache is disabled
+Skipping task ':react-native-google-mobile-ads:parseDebugLocalResources' as it is up-to-date.
+Resolve mutations for :react-native-google-mobile-ads:generateDebugRFile (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-mobile-ads:generateDebugRFile (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :react-native-google-mobile-ads:generateDebugRFile UP-TO-DATE
+Caching disabled for task ':react-native-google-mobile-ads:generateDebugRFile' because:
+  Build cache is disabled
+Skipping task ':react-native-google-mobile-ads:generateDebugRFile' as it is up-to-date.
+work action resolve package-aware-r.txt (project :react-native-google-mobile-ads) (Thread[#104,Execution worker Thread 3,5,main]) started.
+Resolve mutations for :react-native-google-mobile-ads:compileDebugKotlin (Thread[#104,Execution worker Thread 3,5,main]) started.
+:react-native-google-mobile-ads:compileDebugKotlin (Thread[#104,Execution worker Thread 3,5,main]) started.
+
+> Task :expo-constants:createDebugExpoConfig
+Custom actions are attached to task ':expo-constants:createDebugExpoConfig'.
+Caching disabled for task ':expo-constants:createDebugExpoConfig' because:
+  Build cache is disabled
+  Gradle would require more information to cache this task
+Task ':expo-constants:createDebugExpoConfig' is not up-to-date because:
+  Task.upToDateWhen is false.
+Starting process 'command 'cmd''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: cmd /c node C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-constants/scripts/getAppConfig.js C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-constants\android\build\generated\assets\expo-constants\debug android false development
+Successfully started process 'command 'cmd''
+env: load .env.local
+env: export EXPO_PUBLIC_RANK_API_TOKEN EXPO_PUBLIC_RANK_API_URL
+Resolve mutations for :expo-constants:createExpoFingerprint (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-constants:createExpoFingerprint (Thread[#101,included builds Thread 2,5,main]) started.
+No 'iosAppId' was provided. The native Google Mobile Ads SDK will crash on iOS without it.
+
+> Task :react-native-worklets:compileDebugKotlin
+Downloading https://repo.maven.apache.org/maven2/com/facebook/react/react-android/0.88.1/react-android-0.88.1-debug.aar to C:\Users\akaki\.gradle\.tmp\gradle_download6204237582572532504bin
+
+> Task :expo-constants:createExpoFingerprint
+Custom actions are attached to task ':expo-constants:createExpoFingerprint'.
+Caching disabled for task ':expo-constants:createExpoFingerprint' because:
+  Build cache is disabled
+  Gradle would require more information to cache this task
+Task ':expo-constants:createExpoFingerprint' is not up-to-date because:
+  Task.upToDateWhen is false.
+Starting process 'command 'cmd''. Working directory: C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android Command: cmd /c node C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-constants/scripts/createFingerprintFile.js C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\android C:\Users\akaki\Desktop\AC3AK1 GRASSHOPPERS\grasshoppers-react-native\node_modules\expo-constants\android\build\generated\assets\expo-constants-fingerprint android
+Successfully started process 'command 'cmd''
+Resolve mutations for :expo-constants:preDebugBuild (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-constants:preDebugBuild (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :expo-constants:preDebugBuild
+Skipping task ':expo-constants:preDebugBuild' as it has no actions.
+Resolve mutations for :expo-constants:processDebugNavigationResources (Thread[#101,included builds Thread 2,5,main]) started.
+:expo-constants:processDebugNavigationResources (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :expo-constants:processDebugNavigationResources UP-TO-DATE
+Caching disabled for task ':expo-constants:processDebugNavigationResources' because:
+  Build cache is disabled
+Skipping task ':expo-constants:processDebugNavigationResources' as it is up-to-date.
+work action resolve debug (project :expo-constants) (Thread[#101,included builds Thread 2,5,main]) started.
+Resolve mutations for :app:processDebugNavigationResources (Thread[#101,included builds Thread 2,5,main]) started.
+:app:processDebugNavigationResources (Thread[#101,included builds Thread 2,5,main]) started.
+
+> Task :react-native-async-storage_async-storage:compileDebugJavaWithJavac
+> Task :react-native-google-mobile-ads:compileDebugKotlin
+> Task :app:processDebugNavigationResources

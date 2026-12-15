@@ -1,7 +1,7 @@
 import { Bonus, ClassicDifficulty, GameMode, CharacterId, classicMines } from './catalog';
 
 // Practice rivals use a small, attributed set of public Counter-Strike handles.
-const botHandles=['ZywOo','donk','ropz','m0NESY','sh1ro','flameZ','frozen','Spinx',
+const botHandles=['ZywOo','donk','ropz','m0NESY','sh1ro','flameZ','Spinx',
   'Twistzz','XANTARES','NiKo','b1t'];
 const botSkins:CharacterId[]=['firefighter','tennis','dancer','pilot','shadow_hacker',
   'doctor','explorer','champion','musician','painter'];

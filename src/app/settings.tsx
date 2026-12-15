@@ -1,16 +1,55 @@
-import React, {useState} from 'react';
-import {Pressable, Switch, TextInput, View} from 'react-native';
+import React, {useEffect,useState} from 'react';
+import {Alert,Pressable, Switch, TextInput, View} from 'react-native';
 import {Text,useGameLanguage} from '../ui/language';
 import {router, useLocalSearchParams} from 'expo-router';
 import {Page, Panel, Pill, txt} from '../ui/Design';
 import {useGame} from '../game/store';
+import {auth,readCloudProfile,signInWithGoogle,signOutGoogle,writeCloudProfile} from '../game/firebaseAccount';
+import {onAuthStateChanged} from 'firebase/auth';
 
 export default function Settings(){
   const {fromMatch}=useLocalSearchParams<{fromMatch?:string}>();
-  const {state,dispatch}=useGame(),p=state.profile;
+  const {state,dispatch,cloudUid,connectCloud,disconnectCloud}=useGame(),p=state.profile;
   const language=useGameLanguage();
   const [name,setName]=useState(p.displayName);
   const [languageOpen,setLanguageOpen]=useState(false);
+  const [accountEmail,setAccountEmail]=useState<string|null>(auth.currentUser?.email??null);
+  const [accountBusy,setAccountBusy]=useState(false);
+  const [accountError,setAccountError]=useState<string|null>(null);
+  useEffect(()=>onAuthStateChanged(auth,user=>setAccountEmail(user?.email??null)),[]);
+  const connectAccount=async()=>{
+    if(accountBusy)return;
+    setAccountBusy(true);setAccountError(null);
+    try{
+      const user=await signInWithGoogle();
+      if(!user)return;
+      const saved=await readCloudProfile(user.uid);
+      if(!saved){
+        await writeCloudProfile(user.uid,state.profile);
+        await connectCloud(user.uid);
+        Alert.alert('Cloud backup ready','Your current progress is now linked to this Google account.');
+      }else{
+        Alert.alert('Saved progress found','Choose which progress to keep. This replaces the other copy.',[
+          {text:'Not now',style:'cancel'},
+          {text:'Use this device',onPress:()=>{void (async()=>{
+            try{await writeCloudProfile(user.uid,state.profile);await connectCloud(user.uid)}
+            catch(error){setAccountError(String(error))}
+          })()}},
+          {text:'Restore cloud',onPress:()=>{void (async()=>{
+            try{dispatch({type:'restoreCloud',profile:saved});await connectCloud(user.uid)}
+            catch(error){setAccountError(String(error))}
+          })()}},
+        ]);
+      }
+    }catch(error){setAccountError(error instanceof Error?error.message:String(error))}
+    finally{setAccountBusy(false)}
+  };
+  const logOut=async()=>{
+    setAccountBusy(true);setAccountError(null);
+    try{await disconnectCloud();await signOutGoogle()}
+    catch(error){setAccountError(error instanceof Error?error.message:String(error))}
+    finally{setAccountBusy(false)}
+  };
   const level=(title:string,key:'musicVolume'|'effectsVolume'|'vfxLevel')=><View
     style={{marginTop:14}}>
     <View style={{flexDirection:'row',justifyContent:'space-between'}}>
@@ -83,9 +122,10 @@ export default function Settings(){
       {row('Show rival character','Hide the opponent on the board','showRivalCharacter')}
     </Panel>
     <Panel><Text style={txt(18)}>Account</Text>
-      <Text style={{color:'#c9e7fa',marginTop:9}}>Local profile · {p.playerCode}</Text>
+      <Text style={{color:'#c9e7fa',marginTop:9}}>Player code · {p.playerCode}</Text>
       <Text style={{color:'#bcd7e7',fontSize:12,marginTop:5}}>
-        Progress is saved on this device.</Text>
+        {cloudUid?'Progress is saved on this device and your Google account.':
+          'Progress is currently saved on this device.'}</Text>
       <Text style={[txt(16,'#fff0c1'),{marginTop:14}]}>Player name</Text>
       <Text style={{color:'#b9dcea',fontSize:11,marginTop:3}}>
         {Math.max(0,2-p.nameChangesUsed)} free changes left · {p.nameCards} Name Change Cards
@@ -105,19 +145,26 @@ export default function Settings(){
         style={{height:43,marginTop:8}}/>}
       {!!state.message&&<Text style={{color:'#ffe49f',fontSize:11,marginTop:5}}>
         {state.message}</Text>}
-      <View accessibilityLabel="Google sign-in unavailable" style={{marginTop:14,opacity:.55,
+      <Pressable accessibilityRole="button" accessibilityLabel="Sign in with Google"
+        disabled={accountBusy} onPress={()=>void connectAccount()}
+        style={{marginTop:14,opacity:accountBusy?.55:1,
         height:43,borderRadius:15,borderWidth:2,borderColor:'#ffe3a3',backgroundColor:'#f4dfbc',
         alignItems:'center',justifyContent:'center'}}>
-        <Text style={{fontWeight:'900',color:'#4a2811'}}>SIGN IN WITH GOOGLE</Text>
-      </View>
+        <Text style={{fontWeight:'900',color:'#4a2811'}}>{accountBusy?'PLEASE WAIT':
+          cloudUid?'CHANGE GOOGLE ACCOUNT':'SIGN IN WITH GOOGLE'}</Text>
+      </Pressable>
       <Text style={{color:'#b9dcea',fontSize:11,marginTop:7}}>
-        Sign-in needs the Google OAuth client and account service.</Text>
-      <View accessibilityLabel="Log out unavailable" style={{marginTop:12,opacity:.55,
+        {accountEmail?`Signed in: ${accountEmail}`:'Sign in to back up and restore your progress.'}</Text>
+      {accountError&&<Text style={{color:'#ffb7a4',fontSize:12,marginTop:7}}>{accountError}</Text>}
+      <Pressable accessibilityRole="button" accessibilityLabel="Log out"
+        disabled={accountBusy||!accountEmail} onPress={()=>void logOut()}
+        style={{marginTop:12,opacity:accountEmail&&!accountBusy?1:.55,
         height:40,borderRadius:15,borderWidth:2,borderColor:'#86def2',backgroundColor:'#176aa1',
         alignItems:'center',justifyContent:'center'}}>
         <Text style={{fontWeight:'900',color:'white'}}>LOG OUT</Text>
-      </View>
-      <Text style={{color:'#b9dcea',fontSize:11,marginTop:7}}>No online account is signed in.</Text>
+      </Pressable>
+      <Text style={{color:'#b9dcea',fontSize:11,marginTop:7}}>
+        Logging out keeps this device’s local progress.</Text>
     </Panel>
     <Panel><Text style={txt(18)}>Privacy</Text>
       <Text style={{color:'#c9e7fa',marginVertical:8}}>

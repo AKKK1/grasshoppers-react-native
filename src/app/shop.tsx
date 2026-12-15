@@ -12,7 +12,7 @@ import {gameFonts} from '../ui/fonts';
 import {StoreOffer,useStoreContent} from '../game/storefront';
 import {CharacterAvatar} from '../ui/CharacterArt';
 import {testPromosEnabled} from '../game/promos';
-import {showRewardedDailyGemsAd} from '../game/rewardedAd';
+import {getRewardedAdError,showRewardedDailyGemsAd} from '../game/rewardedAd';
 
 type Tab='Featured'|'Characters'|'Boards'|'Bombs'|'Flags'|'Gold'|'Passes';
 const tabs:Tab[]=['Featured','Characters','Boards','Bombs','Flags','Gold','Passes'];
@@ -35,12 +35,14 @@ export default function Shop(){
   const {state,dispatch}=useGame(),p=state.profile;
   const [tab,setTab]=useState<Tab>(tabs.includes(requestedTab as Tab)?requestedTab as Tab:'Featured');
   const [page,setPage]=useState(0),[shopMessage,setShopMessage]=useState('');
-  const [now,setNow]=useState(Date.now()),[adLoading,setAdLoading]=useState(false);
+  const [now,setNow]=useState(0),[adLoading,setAdLoading]=useState(false);
   useEffect(()=>{
+    const initial=setTimeout(()=>setNow(Date.now()),0);
     const timer=setInterval(()=>setNow(Date.now()),30000);
-    return ()=>clearInterval(timer);
+    return ()=>{clearTimeout(initial);clearInterval(timer);};
   },[]);
-  const gemCooldown=Math.max(0,(p.lastDailyGemsAt??0)+6*60*60*1000-now);
+  const gemCooldown=now===0?(p.lastDailyGemsAt?6*60*60*1000:0):
+    Math.max(0,(p.lastDailyGemsAt??0)+6*60*60*1000-now);
   const gemMinutes=Math.ceil(gemCooldown/60000);
   const gemTime=`${Math.floor(gemMinutes/60)}:${String(gemMinutes%60).padStart(2,'0')}`;
   const [promoCode,setPromoCode]=useState('');
@@ -240,7 +242,7 @@ export default function Shop(){
           const earned=await showRewardedDailyGemsAd();
           setAdLoading(false);
           if(earned){dispatch({type:'claimDailyAdGems'});setNow(Date.now());setShopMessage('');}
-          else setShopMessage('Ad unavailable or not completed.');
+          else setShopMessage(getRewardedAdError());
         }} style={{height:42,marginTop:9,opacity:gemCooldown>0?.65:1}}/>
     </PremiumPanel>
     {testPromosEnabled&&tab==='Featured'&&<PremiumPanel tone="navy">

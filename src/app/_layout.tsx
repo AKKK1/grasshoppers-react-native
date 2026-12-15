@@ -10,6 +10,7 @@ export default function RootLayout(){
   if(!fontsReady)return null;
   return <GestureHandlerRootView style={{flex:1}}><GameProvider>
     <StatusBar hidden />
-    <Stack screenOptions={{headerShown:false,animation:'fade',contentStyle:{backgroundColor:'#0a2545'}}}/>
+    <Stack screenOptions={{headerShown:false,animation:'fade',animationTypeForReplace:'push',
+      contentStyle:{backgroundColor:'#0a2545'}}}/>
   </GameProvider></GestureHandlerRootView>;
 }
